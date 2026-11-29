@@ -26,26 +26,26 @@ Neighbouring docs (not repeated here):
 
 ## 1. Module map
 
-| Folder / file                     | Kind                 | Responsibility                                                                                |
-| --------------------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `schema.ts`                       | pure (Zod)           | Authority for test content shape; the model mirrors it.                                       |
-| `constants.ts`                    | pure                 | Enums, question types and widgets, timers, limits, voices, API paths.                         |
-| `publicView.ts`                   | pure                 | Allow-list copy of a test for learners (no keys before submit).                               |
-| `attempts/`                       | pure + `server-only` | Start/resume, autosave, submit, expiry, audio clock, evidence, part check, history queries.   |
-| `scoring/`                        | pure                 | Answer key, normalisation, word limits, raw score, band tables, overall and writing rounding. |
-| `stats/`                          | pure + aggregate     | Accuracy per (skill, question type), weakest three.                                           |
-| `drill/`                          | pure + `server-only` | One-question-type drills assembled from published tests.                                      |
-| `writing/`                        | pure + `server-only` | Prompt box parsing, sample answer split, AI examiner, grading with a daily cap.               |
-| `generation/`                     | pure + `server-only` | Prompt builders, strict AI schemas, one-step section jobs with repair, admin assist.          |
-| `audio/`                          | pure + `server-only` | TTS per script line, WAV assembly with exact line offsets, Cloudinary upload.                 |
-| `consistency/checkTest.ts`        | pure                 | Deterministic rules: errors block publish, warnings need confirmation.                        |
-| `markdown/parse.ts`               | pure                 | Small Markdown subset AST with `{{qN}}` slots, never emits HTML.                              |
-| `tests/`                          | pure + `server-only` | Lean doc mappers, cached readers, admin CRUD, publish/archive/unarchive/delete.               |
-| `vocab/`                          | pure + `server-only` | Ordered word list per test slug, learner state overlay.                                       |
-| `services/`                       | `server-only`        | Page loaders (home, runner, result) for the signed-in learner.                                |
-| Paper-layout helpers (section 13) | pure                 | `instructionText`, `judgementInstruction`, `listeningContext`, `passageIntro`, and five more. |
-| `http.ts`                         | route plumbing       | `IeltsDecision` -> `NextResponse`, localized messages, JSON body, auth failures.              |
-| `fixtures/sampleTest.ts`          | fixture              | `IELTS_SAMPLE_TEST`, an original Academic test that passes `checkTest` with no errors.        |
+| Folder / file                     | Kind                 | Responsibility                                                                                            |
+| --------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `schema.ts`                       | pure (Zod)           | Authority for test content shape; the model mirrors it.                                                   |
+| `constants.ts`                    | pure                 | Enums, question types and widgets, timers, limits, voices, API paths.                                     |
+| `publicView.ts`                   | pure                 | Allow-list copy of a test for learners (no keys before submit).                                           |
+| `attempts/`                       | pure + `server-only` | Start/resume, autosave, submit, expiry, audio clock, evidence, part check, history queries.               |
+| `scoring/`                        | pure                 | Answer key, normalisation, word limits, raw score, part check, band tables, overall and writing rounding. |
+| `stats/`                          | pure + aggregate     | Accuracy per (skill, question type), weakest three.                                                       |
+| `drill/`                          | pure + `server-only` | One-question-type drills assembled from published tests.                                                  |
+| `writing/`                        | pure + `server-only` | Prompt box parsing, sample answer split, AI examiner, grading with a daily cap.                           |
+| `generation/`                     | pure + `server-only` | Prompt builders, strict AI schemas, one-step section jobs with repair, admin assist.                      |
+| `audio/`                          | pure + `server-only` | TTS per script line, WAV assembly with exact line offsets, Cloudinary upload.                             |
+| `consistency/checkTest.ts`        | pure                 | Deterministic rules: errors block publish, warnings need confirmation.                                    |
+| `markdown/parse.ts`               | pure                 | Small Markdown subset AST with `{{qN}}` slots, never emits HTML.                                          |
+| `tests/`                          | pure + `server-only` | Lean doc mappers, cached readers, admin CRUD, publish/archive/unarchive/delete.                           |
+| `vocab/`                          | pure + `server-only` | Ordered word list per test slug, learner state overlay.                                                   |
+| `services/`                       | `server-only`        | Page loaders (home, runner, result) for the signed-in learner.                                            |
+| Paper-layout helpers (section 13) | pure                 | `instructionText`, `judgementInstruction`, `listeningContext`, `passageIntro`, and five more.             |
+| `http.ts`                         | route plumbing       | `IeltsDecision` -> `NextResponse`, localized messages, JSON body, auth failures.                          |
+| `fixtures/sampleTest.ts`          | fixture              | `IELTS_SAMPLE_TEST`, an original Academic test that passes `checkTest` with no errors.                    |
 
 ```mermaid
 flowchart LR
@@ -190,6 +190,12 @@ The learner copy is built by copying allowed fields, never by deleting
 forbidden ones, so a new schema field stays server-side until it is added
 here.
 
+One exception sits beside the public sections, not inside them: a practice
+Listening / Reading page also ships the skill's answer key
+(`IeltsRunnerPageData.answerKey`) so "check this part" needs no request.
+Practice already shows the right answers on a check, so this reveals nothing
+new there; a mock or a drill never receives a key before submit.
+
 | Removed before submit                               | When                                                              |
 | --------------------------------------------------- | ----------------------------------------------------------------- |
 | `answers`, `correctKeys`, `evidence`, `explanation` | always                                                            |
@@ -257,6 +263,18 @@ Key behaviours in `attempts/attemptService.ts`:
   gets `409 staleStart`. Otherwise an open `in_progress` attempt with the same
   test, version, skill, mode and scope is resumed; else a new one is created.
   A duplicate-key race returns the winner.
+- **Last answers carried over** (`readLastFinished`, `carryLastAnswers`). A
+  new `practice` attempt is created with the `answers` of the owner's latest
+  finished practice attempt at the same test version and skill (any scope;
+  practice and mock answers never mix, so a mock's answers are never
+  carried), with `savedSeq` 0, so "Go" after a submit opens on the previous answers
+  instead of a blank sheet. An open practice attempt that never got them
+  (left open before a first submit, or older than this rule) gets them when
+  it is resumed or its start key is replayed: they are laid under its own
+  answers in one write guarded by `savedSeq`. `carriedFrom` (the finished
+  attempt's id) marks it done, so it happens once and an answer cleared
+  afterwards stays cleared. A `mock` always starts empty. Earlier attempts
+  are kept as they are.
 - **Autosave** (`saveAttemptAnswers`). Set-desired-state: the update matches
   only `status: 'in_progress'`, `savedSeq < seq` and deadline + grace not past.
   A stale `seq` or an already-submitted attempt is a 200 with
@@ -283,6 +301,9 @@ Key behaviours in `attempts/attemptService.ts`:
   whether it is NOT GIVEN (`403 guidedPracticeOnly` otherwise);
   `checkPracticePart` scores one part from the answers on screen and stores
   nothing (`403 checkPracticeOnly`; Writing uses the task check in section 8).
+  The practice runner no longer calls it: it scores the part in the browser
+  with the same pure `checkPartAnswers` (`scoring/checkPart.ts`) from the
+  answer key its page ships (section 16), so the marks show at once.
 
 ### 5.3 Mock deadlines (`attempts/deadline.ts`)
 
@@ -319,6 +340,20 @@ attempts have `testId: null`, `testVersion: 0` and a title
   `overallEstimate` (section 6.4).
 - `readIeltsTestBands` - best band per test and skill (`bestBandsByTest`) so
   the catalogue can mark tests done.
+- `readLatestTestResults(ownerId, testSlug, mode)` - the owner's latest
+  finished attempt per skill of one test slug in one mode (`practice` or
+  `mock`: each mode has its own results; one query per skill), shaped by
+  `toSkillResult` in
+  `attempts/testResults.ts` (pure): band, raw / total, right / wrong / blank
+  counts and the score of each part (`result.perPart`, with `answered`, the
+  part's non-blank answers: 0 means the part was left untouched) for Listening and
+  Reading, each task's band for Writing. The test page reads both modes, for
+  the "Latest result" row and the part pills of each skill card. The same
+  file holds `overallOfResults` (mean of the banded skills through
+  `roundOverallBand`, null without a band), `ieltsBoardHref(testSlug, mode)`
+  (`/ielts/<slug>/result`, with `?mode=mock` for a mock) and
+  `ieltsResultHref` (the board of the attempt's mode, or the attempt's own
+  result for a drill).
 
 ---
 
@@ -695,7 +730,7 @@ the learner's own `UserVocabItem` state when signed in;
 | Loader               | Returns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `loadIeltsHomeData`  | Catalogue, attempt summaries, overall estimate, best bands per test, weakness stats for the signed-in learner (`requirePageUser`), `isAdmin`, and `error` (`notConfigured` without `MONGODB_URI`, `loadFailed` on exceptions).                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `loadRunnerPageData` | Public sections of one skill (all parts; `?part=` only picks the starting part), `prevSkill` / `nextSkill` in L, R, W order present in the test; null for a bad slug, skill or part. Mock omits the transcript.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `loadRunnerPageData` | Public sections of one skill (all parts; `?part=` only picks the starting part), `prevSkill` / `nextSkill` in L, R, W order present in the test; null for a bad slug, skill or part. Mock omits the transcript. Practice Listening / Reading also gets `answerKey` (`buildAnswerKey` of the skill) so the part check runs in the browser; mock, drill and Writing get `null`.                                                                                                                                                                                                                                                                                              |
 | `loadResultPageData` | The owner's attempt (via `readAttemptForOwner`, which may expire and finalize it), public sections, and when finished: review rows (given, accepted, outcome, `overLimit`, explanation, evidence, section key), Writing tasks (prompt, visual, sample answer, essay), `savedTerms` (review words, `reviewWordOf` in `services/reviewWord.ts`, already on the learner's learning list, `learning` or `mastered`, via `listSavedTermsForUser`; a word marked "already know" can still be saved) and `grammarLinks` (per lesson a correction names: `notes` when passed, `lesson` when open, `locked`, from the learner's grammar path). In progress: sections only, no keys. |
 
 ---

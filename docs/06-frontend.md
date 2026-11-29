@@ -751,15 +751,16 @@ Like every page, the IELTS routes need a signed-in learner (proxy gate plus the 
 layout); `AttemptLoader` starts or resumes the attempt through the API without any
 identity bootstrap, and attempt pages only load attempts the current user owns.
 
-| URL                                     | File                                             | Renders                                                                                                                                                                    | Notes                                                         |
-| --------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `/ielts`                                | `src/app/(app)/ielts/page.tsx`                   | `IeltsHome` (data from `loadIeltsHomeData()`)                                                                                                                              | Catalogue; admins get links to `/admin/ielts`.                |
-| `/ielts/[slug]`                         | `src/app/(app)/ielts/[slug]/page.tsx`            | `PageHeader inTopbar` (track line as subtitle, admin Edit this test action), `TestJourney`, `TestLaunchers` (one mode switch, folding skill rows), folded `TestVocabPanel` | Slug validated; mock blocked when listening audio is missing. |
-| `/ielts/[slug]/[skill]`                 | `.../[skill]/page.tsx`                           | `.ielts-exam` stage + `AttemptLoader mode="practice"`                                                                                                                      | `?part=`; previous / next skill links.                        |
-| `/ielts/[slug]/[skill]/mock`            | `.../mock/page.tsx`                              | Stage + `AttemptLoader mode="mock"`                                                                                                                                        | Never ships the listening transcript.                         |
-| `/ielts/drill/[attemptId]`              | `src/app/(app)/ielts/drill/[attemptId]/page.tsx` | Stage + `IeltsRunner`                                                                                                                                                      | Redirects to the attempt once it is finished.                 |
-| `/ielts/attempts/[attemptId]`           | `.../attempts/[attemptId]/page.tsx`              | Breadcrumb `PageHeader`, `IeltsResultHead`, `ObjectiveResult` or `WritingResult`                                                                                           | Redirects back to the runner while in progress.               |
-| `/admin/ielts`, `/admin/ielts/[testId]` | `src/app/admin/ielts/**`                         | `AdminTestCatalogue` + `CreateTestPanel`; `TestEditor`                                                                                                                     | Admin guard (proxy and admin layout).                         |
+| URL                                     | File                                             | Renders                                                                                                                                                                    | Notes                                                                                      |
+| --------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `/ielts`                                | `src/app/(app)/ielts/page.tsx`                   | `IeltsHome` (data from `loadIeltsHomeData()`)                                                                                                                              | Catalogue; admins get links to `/admin/ielts`.                                             |
+| `/ielts/[slug]`                         | `src/app/(app)/ielts/[slug]/page.tsx`            | `PageHeader inTopbar` (track line as subtitle, admin Edit this test action), `TestJourney`, `TestLaunchers` (one mode switch, short skill cards) , folded `TestVocabPanel` | Slug validated; mock blocked when listening audio is missing.                              |
+| `/ielts/[slug]/[skill]`                 | `.../[skill]/page.tsx`                           | `.ielts-exam` stage + `AttemptLoader mode="practice"`                                                                                                                      | `?part=`; previous / next skill links.                                                     |
+| `/ielts/[slug]/[skill]/mock`            | `.../mock/page.tsx`                              | Stage + `AttemptLoader mode="mock"`                                                                                                                                        | Never ships the listening transcript.                                                      |
+| `/ielts/[slug]/result`                  | `.../[slug]/result/page.tsx`                     | Breadcrumb `PageHeader`, `TestResultBoard` (data from `readLatestTestResults`)                                                                                             | Every submit and the Overall link land here. One mode per page: practice, or `?mode=mock`. |
+| `/ielts/drill/[attemptId]`              | `src/app/(app)/ielts/drill/[attemptId]/page.tsx` | Stage + `IeltsRunner`                                                                                                                                                      | Redirects to the attempt once it is finished.                                              |
+| `/ielts/attempts/[attemptId]`           | `.../attempts/[attemptId]/page.tsx`              | Breadcrumb `PageHeader`, `IeltsResultHead`, `ObjectiveResult` or `WritingResult`                                                                                           | Redirects back to the runner while in progress.                                            |
+| `/admin/ielts`, `/admin/ielts/[testId]` | `src/app/admin/ielts/**`                         | `AdminTestCatalogue` + `CreateTestPanel`; `TestEditor`                                                                                                                     | Admin guard (proxy and admin layout).                                                      |
 
 `src/app/(app)/ielts/loading.tsx` (journey card and metro lines), `[slug]/loading.tsx`,
 `[skill]/loading.tsx` and `drill/[attemptId]/loading.tsx` (`RunnerSkeleton` in
@@ -779,9 +780,25 @@ attempts, weak spots), then `TestPath` (books as metro lines of test stations)
 and a `persistent` `ContinueFloat` that is always on screen and scrolls to the
 next test station, bouncing it (`nudge`). The test page renders
 `TestLaunchers` (`SkillLauncher.tsx`: one Practice / Mock `Segmented` for the
-test, every skill as an open card side by side from sm, minutes only on the full
-test; the next skill from `nextSkillOf` wears the pink ring and the page's one
-`ink` Go, the others `paper`; a mock that cannot start shows only its reason)
+test with an Overall pill link beside it (the overall band from
+`overallOfResults`, to the result board of that mode, `ieltsBoardHref`;
+shown once a skill has a result in the mode), then every skill as a short
+card side by side from sm with nothing to pick, in two click zones (each
+tints on hover): the top (icon, name and a quiet line, the section count in
+practice or the minutes in mock) opens that skill in the chosen mode; the
+bottom opens that skill's review `/ielts/attempts/[attemptId]` and holds the
+"Latest result" row (the band or score) and one round pill per part of the
+skill whether done or not (the part's name and its right answers, e.g.
+`Part 1 9/10`, for Writing the task's band; an empty dashed pill while the
+part is untouched or the task not graded). Without a result the bottom is
+not a link. Then the page's one Go, a big `ink` pill with a pink ring that
+names the skill it opens: the next skill from `nextSkillOf`, else the first
+skill, skipping a mock that cannot start; that skill's card wears the same
+pink ring, and a mock that cannot start has no top link and shows its reason
+on its card. Everything a result feeds follows the switch (`TestLauncherSkill`
+carries `latest` and `parts` per mode, and `nextSkill` and `overall` are per
+mode too): practice and mock keep separate results from
+`readLatestTestResults`, so a test never sat as a mock reads empty there)
 and `TestVocabPanel`. Skill names come from
 `t.ielts.skills`.
 
@@ -802,10 +819,17 @@ full-screen stage outside `PageShell` that paints its own surface
 | `useAttemptAnswers`, `useMockDeadline`               | Answers in state with a localStorage snapshot and debounced outbox autosave; mock countdown with a five-minute warning.                                                                                                                                                                                                                                   |
 
 The top notice bar is for exam-wide messages (time, submit) and closes with a
-44px `IconButton`; a check error shows in `CheckPartPanel` under the part it
-checked, and "no evidence" beside the question's eye button
+44px `IconButton`; "no evidence" shows beside the question's eye button
 (`IeltsAnswerContext.evidenceNote`). Practice adds Guided mode, evidence, check
-part / task, reset part, the transcript and skill links; mock adds the countdown, a leave warning and forces
+part / task, reset part, the transcript and skill links. "Check part" is scored
+in the browser (`checkPartAnswers` with the `answerKey` prop, no request, so
+no busy or error state); editing an answer afterwards drops only that
+question's mark (`numbersSharingAnswer` in `questionIndex.ts`: a choose-TWO
+set shares one answer, so its marks go together). The button is a toggle:
+"Check Part N", then "Hide results" (pressed again with nothing changed, it
+removes the part's marks and score), or "Check again" once an answer of the
+part was edited (`partChecks[part].edited`). A resumed attempt opens with no
+notice: the filled answers show where it stands; mock adds the countdown, a leave warning and forces
 spell check off; drill has neither set of extras.
 
 ### 10.4 Review, widgets, visuals and editor
@@ -815,10 +839,20 @@ spell check off; drill has neither set of extras.
   chips in the `stats` slot, the test step, one next stop into the next skill
   or back to the list; the page passes `writingBand` for Writing and
   `result.band` otherwise, and the score reads `-` when there is none),
-  `ObjectiveResult` (opens on wrong answers when there are any, else on all;
+  `TestResultBoard` (the test's result board, a three column grid from sm
+  laid out like the Jumpinto score page: the first skill beside a wide Overall
+  card on the IELTS gradient (the rounded mean of the banded skills centred,
+  the target and how many skills have a band on one quiet line under it; it
+  leads the column on phones), then the other skills, the last one stretched
+  over what its row has left; every card has its name in the top left and the
+  number centred, a skill card with the latest band or score and its right /
+  wrong / blank counts as icons beside it, or each Writing task's band and
+  "Not graded yet"; a taken skill opens `/ielts/attempts/[attemptId]`, a
+  skill not taken opens its runner in the board's `mode`), `ObjectiveResult` (opens on All; each
+  row is tinted whole, `bg-lesson-correct/10` when right and `bg-danger-soft`
+  when wrong or blank;
   the weakest type and `DrillButton` in the Answers card header; compact rows
-  of number, struck given answer -> green key and an icon-only `ReviewMark
-wordSrOnly`; the Wrong filter shows evidence and explanation inline, All and
+  of number, struck given answer -> green key and a `ReviewMark`; the Wrong filter shows evidence and explanation inline, All and
   Blank fold each row behind the whole row; `LineDictation` and a labelled
   `SaveWordButton` share one row, the save starting saved for words in
   `savedTerms` (only words on the learning list, `learning` or `mastered`, from
@@ -835,8 +869,9 @@ wordSrOnly`; the Wrong filter shows evidence and explanation inline, All and
   while locked (`grammarLinks`); exports `WritingFeedbackDetails`).
 - Widgets (`widgets/`): `GroupBlock` (one question group in the paper layout),
   `IeltsMarkdown` (safe Markdown subset with answer slots), `SlotInput`,
-  `QuestionNumberBadge`, `EvidenceIconButton`, `ReviewMark` (colour always with an
-  icon and a word), `SampleAnswerPanel`, `WritingPrompt`, and the
+  `QuestionNumberBadge`, `EvidenceIconButton`, `ReviewMark` (a tick, a cross or a dashed circle,
+  colour always with its icon; the word is for screen readers and the
+  tooltip only), `SampleAnswerPanel`, `WritingPrompt`, and the
   `IeltsAnswerContext`.
 - `visual/TaskVisual.tsx`: Task 1 line, bar and pie charts as plain SVG, tables
   and images, always on white exam paper (`EXAM_PAPER`) so they read in the night

@@ -138,3 +138,18 @@ here; this is the single canonical copy (no Claude-side duplicate).
   `userId: null` branches in several dictation and vocabulary services;
   `isAccountBlocked` only used by tests; the read-only video detail route
   answers `videoUpdateFailed` on 500.
+- 2026-11-29: IELTS result board and practice changes (one Go and two-zone
+  skill cards on the test page, the board at `/ielts/[slug]/result` with
+  `?mode=mock`, practice answers carried from the last finished practice
+  attempt, part check scored in the browser). A sync touched 02, 03, 04, 06
+  and 09; the driver did it alone (small, section-level edits). New mappings:
+  `src/modules/ielts/attempts/testResults.ts` and
+  `src/modules/ielts/scoring/checkPart.ts` -> 09 (5.5 queries, 5.2 practice
+  only); `src/app/(app)/ielts/[slug]/result/**` and
+  `src/components/ielts/review/TestResultBoard.tsx` -> 06 (routes table,
+  10.4) and 02 (folder map); a new field on `IeltsAttemptModel` -> 03 (3.22);
+  a removed helper in `src/requests/ieltsApi.ts` -> 04 (both the route table
+  and the request helper list).
+- Owner rule (2026-11-29): sync `docs/` only when the owner asks, never after
+  each prompt. During a run of small changes, leave the docs alone and say a
+  sync is pending.

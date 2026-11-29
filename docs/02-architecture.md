@@ -607,6 +607,7 @@ src/app/
     grammar/            page (path), practice/, lessons/[lessonId]/{,notes/,review/},
                         units/[unitId]/checkpoint/
     ielts/              page (catalogue), [slug]/, [slug]/[skill]/, [slug]/[skill]/mock/,
+                        [slug]/result/ (result board, ?mode=mock),
                         attempts/[attemptId]/, drill/[attemptId]/
   admin/                Admin (proxy admin gate + layout re-check)
     layout.tsx, page.tsx, error.tsx
