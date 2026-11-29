@@ -140,8 +140,9 @@ export function SkeletonTopicStrip() {
 }
 
 /**
- * The IELTS test page: the Practice / Mock switch, the three skill launchers
- * side by side from sm (a swipeable row on phones), then the words panel.
+ * The IELTS test page: the Practice / Mock switch, the three short skill
+ * cards side by side from sm (a swipeable row on phones), the one big Go,
+ * then the words panel.
  */
 export function SkeletonIeltsTest() {
   return (
@@ -150,11 +151,12 @@ export function SkeletonIeltsTest() {
       <div className="flex gap-2 overflow-hidden sm:grid sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
           <SkeletonBlock
-            className="h-64 w-[80%] shrink-0 sm:w-auto"
+            className="h-36 w-[80%] shrink-0 sm:w-auto"
             key={index}
           />
         ))}
       </div>
+      <Skeleton className="mt-2 h-16 w-full justify-self-center rounded-full sm:w-96" />
       <SkeletonPanel lines={4} />
     </>
   )

@@ -2,10 +2,11 @@ import 'server-only'
 
 import { IeltsAttemptModel } from '@/models/ielts/IeltsAttemptModel'
 
-import type {
-  IeltsAttemptMode,
-  IeltsAttemptStatus,
-  IeltsSkill,
+import {
+  type IeltsAttemptMode,
+  type IeltsAttemptStatus,
+  IELTS_SKILLS,
+  type IeltsSkill,
 } from '../constants'
 import { type IeltsBandedAttempt, overallEstimate } from '../scoring/overall'
 import {
@@ -13,6 +14,7 @@ import {
   type IeltsTestBandRow,
   type IeltsTestBands,
 } from './testBands'
+import { type IeltsTestResults, toSkillResult } from './testResults'
 
 /** One row of the learner's history (no answers, no key). */
 export interface IeltsAttemptSummary {
@@ -93,6 +95,49 @@ export async function listIeltsAttempts(
     .lean()
 
   return rows.map(row => toSummary(row as LeanRow))
+}
+
+/**
+ * The owner's latest finished attempt at each skill of a test in one mode,
+ * for the test page and its result board. Practice and mock never mix: each
+ * mode has its own results. One small query per skill, so a skill redone
+ * many times never pushes the others out of a shared limit.
+ */
+export async function readLatestTestResults(
+  ownerId: string,
+  testSlug: string,
+  mode: 'practice' | 'mock'
+): Promise<IeltsTestResults> {
+  const rows = await Promise.all(
+    IELTS_SKILLS.map(skill =>
+      IeltsAttemptModel.findOne(
+        { ownerId, testSlug, skill, mode, status: { $ne: 'in_progress' } },
+        {
+          skill: 1,
+          'result.raw': 1,
+          'result.total': 1,
+          'result.band': 1,
+          'result.perQuestion.outcome': 1,
+          'result.perQuestion.part': 1,
+          'result.perPart': 1,
+          writingBand: 1,
+          writingFeedback: 1,
+        }
+      )
+        .sort({ startedAt: -1 })
+        .lean()
+    )
+  )
+  const results: IeltsTestResults = {}
+
+  for (const row of rows)
+    if (row) {
+      const result = toSkillResult(row as LeanRow)
+
+      results[result.skill] = result
+    }
+
+  return results
 }
 
 /** Overall estimate from the owner's full-skill banded attempts. */

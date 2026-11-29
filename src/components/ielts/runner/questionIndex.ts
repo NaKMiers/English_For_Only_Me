@@ -28,6 +28,24 @@ export function buildQuestionIndex(
     .sort((left, right) => left.number - right.number)
 }
 
+/**
+ * The question numbers that share the answer stored under `number`: the
+ * question alone, or every number of its choose-TWO set. An edit makes only
+ * these marks stale.
+ */
+export function numbersSharingAnswer(
+  index: IeltsQuestionEntry[],
+  number: number
+): number[] {
+  const setStart = index.find(entry => entry.number === number)?.setStart
+
+  if (setStart === null || setStart === undefined) return [number]
+
+  return index
+    .filter(entry => entry.setStart === setStart)
+    .map(entry => entry.number)
+}
+
 export function isAnswered(entry: IeltsQuestionEntry, answers: IeltsAnswers) {
   if (entry.setStart !== null) {
     const raw = answers[String(entry.setStart)]

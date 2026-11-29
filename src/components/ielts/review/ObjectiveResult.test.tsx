@@ -54,12 +54,13 @@ describe('ObjectiveResult', () => {
       />
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Wrong' }))
     expect(screen.getByText('The text says harbour.')).toBeVisible()
     // No fold buttons in this filter.
     expect(document.querySelector('[aria-expanded]')).toBeNull()
   })
 
-  test('All folds each row, and the whole row opens it', () => {
+  test('opens on All: each row folds, and the whole row opens it', () => {
     render(
       <ObjectiveResult
         attempt={attempt}
@@ -68,7 +69,10 @@ describe('ObjectiveResult', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
     expect(screen.queryByText('Paragraph B.')).toBeNull()
 
     const trigger = document.querySelector(
@@ -100,6 +104,23 @@ describe('ObjectiveResult', () => {
     expect(markWord?.className).toContain('sr-only')
     // No wide table that scrolls sideways.
     expect(document.querySelector('table')).toBeNull()
+  })
+
+  test('the whole row is tinted: green when right, red when wrong or blank', () => {
+    render(
+      <ObjectiveResult
+        attempt={attempt}
+        rows={[...rows, row(3, 'blank', 'Paragraph C.')]}
+        sections={[]}
+      />
+    )
+
+    const rowClass = (number: number) =>
+      document.querySelector(`[data-review-row="${number}"]`)!.className
+
+    expect(rowClass(1)).toContain('bg-danger-soft')
+    expect(rowClass(2)).toContain('bg-lesson-correct/10')
+    expect(rowClass(3)).toContain('bg-danger-soft')
   })
 
   test('what to drill sits in the Answers header, no separate Next card', () => {

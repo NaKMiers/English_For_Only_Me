@@ -7,24 +7,26 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { PageShell } from '@/components/common/PageShell'
 import { hasMongoDbUri } from '@/constants/environments'
 import { format, plural } from '@/i18n/format'
-import type { Messages } from '@/i18n/messages'
 import { getMessages } from '@/i18n/server'
 import { connectDatabase } from '@/lib/db/connectDatabase'
 import { requirePageUser } from '@/lib/auth/currentUser'
 import {
-  type IeltsAttemptSummary,
   listIeltsAttempts,
+  readLatestTestResults,
 } from '@/modules/ielts/attempts/attemptQueries'
 import { bandsFromAttempts } from '@/modules/ielts/attempts/testBands'
 import {
-  IELTS_SKILLS,
-  IELTS_TIMERS,
-  type IeltsSkill,
-} from '@/modules/ielts/constants'
-import type { IeltsSection } from '@/modules/ielts/schema'
+  ieltsBoardHref,
+  type IeltsSkillResult,
+  overallOfResults,
+} from '@/modules/ielts/attempts/testResults'
+import { IELTS_SKILLS, IELTS_TIMERS } from '@/modules/ielts/constants'
 import { readPublishedIeltsTest } from '@/modules/ielts/tests/testReaders'
 import { listIeltsTestVocabForLearner } from '@/modules/ielts/vocab/testVocabService'
-import { TestLaunchers } from '@/components/ielts/catalogue/SkillLauncher'
+import {
+  type Mode,
+  TestLaunchers,
+} from '@/components/ielts/catalogue/SkillLauncher'
 import { nextSkillOf } from '@/components/ielts/catalogue/testPath'
 import { TestVocabPanel } from '@/components/ielts/catalogue/TestVocabPanel'
 import { ExamSheet } from '@/components/ielts/ui'
@@ -42,26 +44,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: format(t.ielts.meta.testTitle, { slug }) }
 }
 
-type IeltsText = Messages['ielts']
-
-function partLabel(t: IeltsText, section: IeltsSection) {
-  if (section.skill === 'writing')
-    return format(t.parts.task, {
-      part: section.writing?.task ?? section.order,
-    })
-
-  return format(
-    section.skill === 'listening' ? t.parts.part : t.parts.passage,
-    { part: section.order }
-  )
-}
-
-function lastAttempt(attempts: IeltsAttemptSummary[], skill: IeltsSkill) {
-  return attempts.find(
-    attempt => attempt.skill === skill && attempt.status !== 'in_progress'
-  )
-}
-
 export default async function IeltsTestPage({ params }: Props) {
   const [{ slug }, messages] = await Promise.all([params, getMessages()])
   const t = messages.ielts
@@ -69,11 +51,18 @@ export default async function IeltsTestPage({ params }: Props) {
   if (!hasMongoDbUri() || !/^[a-z0-9-]{1,80}$/.test(slug)) notFound()
 
   const [user] = await Promise.all([requirePageUser(), connectDatabase()])
-  const [test, attempts, vocab] = await Promise.all([
-    readPublishedIeltsTest(slug),
-    listIeltsAttempts(user.id, { testSlug: slug, limit: 20 }),
-    listIeltsTestVocabForLearner({ slug, userId: user.id }),
-  ])
+  // Practice and mock keep separate results: the page shows the ones of the
+  // mode picked on the switch, so a test never sat as a mock reads empty
+  // there.
+  const [test, attempts, practiceResults, mockResults, vocab] =
+    await Promise.all([
+      readPublishedIeltsTest(slug),
+      listIeltsAttempts(user.id, { testSlug: slug, limit: 20 }),
+      readLatestTestResults(user.id, slug, 'practice'),
+      readLatestTestResults(user.id, slug, 'mock'),
+      listIeltsTestVocabForLearner({ slug, userId: user.id }),
+    ])
+  const results = { practice: practiceResults, mock: mockResults }
 
   if (!test) notFound()
 
@@ -81,10 +70,25 @@ export default async function IeltsTestPage({ params }: Props) {
   const testSkills = IELTS_SKILLS.filter(skill =>
     test.sections.some(section => section.skill === skill)
   )
-  const nextSkill = nextSkillOf(
-    { id: test.id, skills: testSkills.map(skill => ({ skill })) },
-    bandsFromAttempts(test.id, attempts)
-  )
+  const nextSkillIn = (mode: Mode) =>
+    nextSkillOf(
+      { id: test.id, skills: testSkills.map(skill => ({ skill })) },
+      bandsFromAttempts(
+        test.id,
+        attempts.filter(attempt => attempt.mode === mode)
+      )
+    )
+  // The way to the result board, once the mode has a result to show.
+  const overallIn = (mode: Mode) => {
+    const overall = overallOfResults(results[mode])
+
+    return Object.keys(results[mode]).length
+      ? {
+          href: ieltsBoardHref(slug, mode),
+          value: overall !== null ? overall.toFixed(1) : '-',
+        }
+      : null
+  }
   const breadcrumb = [
     { href: '/ielts', label: messages.common.modules.ielts.title },
     { label: test.title },
@@ -130,24 +134,80 @@ export default async function IeltsTestPage({ params }: Props) {
         />
 
         <TestLaunchers
-          nextSkill={nextSkill}
+          nextSkill={{
+            practice: nextSkillIn('practice'),
+            mock: nextSkillIn('mock'),
+          }}
+          overall={{
+            practice: overallIn('practice'),
+            mock: overallIn('mock'),
+          }}
           skills={IELTS_SKILLS.flatMap(skill => {
             const parts = test.sections
               .filter(section => section.skill === skill)
               .sort((left, right) => left.order - right.order)
-            const last = lastAttempt(attempts, skill)
+            const partText =
+              skill === 'listening' ? t.parts.part : t.parts.passage
             const audioMissing =
               skill === 'listening' &&
               parts.some(section => !section.listening?.audio?.url)
 
             if (!parts.length) return []
 
+            // Straight to this skill's review; the board with every skill
+            // is behind the Overall link.
+            const latestOf = (last: IeltsSkillResult | undefined) =>
+              last
+                ? {
+                    href: `/ielts/attempts/${last.attemptId}`,
+                    label:
+                      last.band !== null
+                        ? format(t.testPage.latestBand, {
+                            band: last.band.toFixed(1),
+                          })
+                        : last.raw !== null
+                          ? `${last.raw}/${last.total}`
+                          : t.testPage.view,
+                  }
+                : null
+            // Every part of the skill, done or not: right answers out of
+            // the part's questions, or for Writing the task's band. No
+            // value while the part is untouched or the task not graded.
+            const partsOf = (last: IeltsSkillResult | undefined) =>
+              parts.map(section => {
+                if (skill === 'writing') {
+                  const task = section.writing?.task ?? section.order
+                  const band =
+                    last?.tasks.find(item => item.task === task)?.band ?? null
+
+                  return {
+                    label: format(t.parts.task, { part: task }),
+                    part: task,
+                    value: band !== null ? band.toFixed(1) : null,
+                  }
+                }
+
+                const score = last?.parts.find(
+                  item => item.part === section.order
+                )
+
+                return {
+                  label: format(partText, { part: section.order }),
+                  part: section.order,
+                  value:
+                    score && score.answered > 0
+                      ? `${score.raw}/${score.total}`
+                      : null,
+                }
+              })
+
             return [
               {
-                fullMeta: {
-                  practice: format(t.testPage.allSections[skill], {
-                    count: parts.length,
-                  }),
+                meta: {
+                  practice: plural(
+                    t.testPage.sectionCount[skill],
+                    parts.length
+                  ),
                   mock:
                     skill === 'listening'
                       ? t.testPage.audioOnce
@@ -158,25 +218,15 @@ export default async function IeltsTestPage({ params }: Props) {
                               : IELTS_TIMERS.writingSkill) / 60,
                         }),
                 },
-                latest: last
-                  ? {
-                      href: `/ielts/attempts/${last.id}`,
-                      label:
-                        last.band !== null
-                          ? format(t.testPage.latestBand, {
-                              band: last.band.toFixed(1),
-                            })
-                          : last.raw !== null
-                            ? `${last.raw}/${last.total}`
-                            : t.testPage.view,
-                    }
-                  : null,
+                latest: {
+                  practice: latestOf(results.practice[skill]),
+                  mock: latestOf(results.mock[skill]),
+                },
                 mockBlockedReason: audioMissing ? t.testPage.mockBlocked : null,
-                parts: parts.map(section => ({
-                  label: partLabel(t, section),
-                  part: section.order,
-                })),
-                partsNoun: plural(t.testPage.sectionCount[skill], parts.length),
+                parts: {
+                  practice: partsOf(results.practice[skill]),
+                  mock: partsOf(results.mock[skill]),
+                },
                 skill,
                 slug,
                 title: t.skills[skill],

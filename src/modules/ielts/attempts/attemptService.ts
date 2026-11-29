@@ -14,6 +14,7 @@ import {
   type IeltsAnswerKey,
 } from '../scoring/answerKey'
 import { bandTableFor, rawToBand } from '../scoring/bandTables'
+import { checkPartAnswers } from '../scoring/checkPart'
 import { normalizeIeltsKey } from '../scoring/normalize'
 import { scoreObjective, type IeltsAnswers } from '../scoring/scoreObjective'
 import {
@@ -64,6 +65,9 @@ type LeanAttempt = Record<string, unknown> & {
   deadlineAt: Date | null
   answers: IeltsAnswers
   audioEvents: IeltsAudioEvent[]
+  savedSeq?: number
+  testId?: Types.ObjectId | null
+  carriedFrom?: Types.ObjectId | null
 }
 
 function scopeOf(attempt: Pick<LeanAttempt, 'scope'>): IeltsAttemptScope {
@@ -295,6 +299,87 @@ function needsFinalize(attempt: LeanAttempt) {
     : !attempt.result
 }
 
+/**
+ * The owner's latest finished practice attempt at a skill of one test
+ * version. Practice only: practice and mock answers never mix, so a mock's
+ * answers are not carried into practice (and a mock always starts empty).
+ */
+async function readLastFinished({
+  ownerId,
+  skill,
+  testId,
+  testVersion,
+}: {
+  ownerId: string
+  skill: IeltsSection['skill']
+  testId: Types.ObjectId
+  testVersion: number
+}) {
+  return (await IeltsAttemptModel.findOne(
+    {
+      ownerId,
+      testId,
+      testVersion,
+      skill,
+      mode: 'practice',
+      status: { $ne: 'in_progress' },
+    },
+    { answers: 1 }
+  )
+    .sort({ startedAt: -1 })
+    .lean()) as { _id: Types.ObjectId; answers?: IeltsAnswers } | null
+}
+
+/**
+ * Practice continues from the learner's last finished practice attempt at
+ * the skill.
+ * A new attempt is created on those answers; an open one that never got them
+ * (started before a first submit, or before this rule existed) gets them
+ * here, laid under its own answers. `carriedFrom` marks it done, so it runs
+ * once and an answer the learner clears later stays cleared. A mock is a
+ * timed sitting and is never touched. Returns the attempt as it now stands.
+ */
+async function carryLastAnswers(attempt: LeanAttempt): Promise<LeanAttempt> {
+  if (
+    attempt.mode !== 'practice' ||
+    attempt.status !== 'in_progress' ||
+    attempt.carriedFrom ||
+    !attempt.testId
+  )
+    return attempt
+
+  const previous = await readLastFinished({
+    ownerId: attempt.ownerId,
+    skill: attempt.skill as IeltsSection['skill'],
+    testId: attempt.testId,
+    testVersion: attempt.testVersion,
+  })
+
+  if (!previous || Object.keys(previous.answers ?? {}).length === 0)
+    return attempt
+
+  // The seq guard skips the write when an autosave landed in between; the
+  // next open tries again.
+  const carried = await IeltsAttemptModel.findOneAndUpdate(
+    {
+      _id: attempt._id,
+      ownerId: attempt.ownerId,
+      status: 'in_progress',
+      carriedFrom: null,
+      savedSeq: Number(attempt.savedSeq ?? 0),
+    },
+    {
+      $set: {
+        answers: { ...previous.answers, ...(attempt.answers ?? {}) },
+        carriedFrom: previous._id,
+      },
+    },
+    { new: true }
+  ).lean()
+
+  return (carried as unknown as LeanAttempt | null) ?? attempt
+}
+
 function requireAudio(sections: IeltsSection[]) {
   return sections.every(section => Boolean(section.listening?.audio?.url))
 }
@@ -313,10 +398,10 @@ export async function startOrResumeAttempt({
     mode: 'created' | 'resumed' | 'idempotent'
   }>
 > {
-  const replay = await IeltsAttemptModel.findOne({
+  let replay = (await IeltsAttemptModel.findOne({
     ownerId,
     idempotencyKey: input.idempotencyKey,
-  }).lean()
+  }).lean()) as unknown as LeanAttempt | null
 
   const test = await readPublishedIeltsTest(input.testSlug)
 
@@ -329,6 +414,8 @@ export async function startOrResumeAttempt({
       replay.testVersion !== test.version
     )
       return ieltsMessageError(409, 'staleStart')
+
+    replay = await carryLastAnswers(replay)
 
     return {
       ok: true,
@@ -372,11 +459,26 @@ export async function startOrResumeAttempt({
     .lean()) as unknown as LeanAttempt | null
 
   if (open) {
+    await carryLastAnswers(open)
+
     const current = await readAttemptForOwner(ownerId, String(open._id), now)
 
     if (current?.status === 'in_progress')
       return { ok: true, data: { attempt: current, mode: 'resumed' } }
   }
+
+  // Practice opens on the answers of the learner's last finished attempt at
+  // this skill, so "Go" after a submit continues from them instead of a
+  // blank sheet. A mock is a timed sitting and always starts empty.
+  const previous =
+    input.mode === 'practice'
+      ? await readLastFinished({
+          ownerId,
+          skill: input.skill,
+          testId: new Types.ObjectId(test.id),
+          testVersion: test.version,
+        })
+      : null
 
   const deadlineAt =
     input.mode === 'mock'
@@ -408,7 +510,8 @@ export async function startOrResumeAttempt({
       status: 'in_progress',
       startedAt: now,
       deadlineAt,
-      answers: {},
+      answers: previous?.answers ?? {},
+      carriedFrom: previous?._id ?? null,
       savedSeq: 0,
     })
 
@@ -711,22 +814,8 @@ export async function checkPracticePart({
 
   if (!section) return ieltsMessageError(404, 'partNotInAttempt')
 
-  const result = scoreObjective(buildAnswerKey([section]), answers)
-
   return {
     ok: true,
-    data: {
-      part,
-      raw: result.raw,
-      total: result.total,
-      questions: result.perQuestion.map(
-        ({ accepted, number, outcome, overLimit }) => ({
-          accepted,
-          number,
-          outcome,
-          overLimit,
-        })
-      ),
-    },
+    data: checkPartAnswers(buildAnswerKey([section]), part, answers),
   }
 }

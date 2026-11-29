@@ -24,15 +24,14 @@ import { format, plural } from '@/i18n/format'
 import type { Messages } from '@/i18n/messages'
 import { cn } from '@/lib/utils'
 import type { IeltsAttemptRecord } from '@/modules/ielts/attempts/attemptRecords'
+import { ieltsResultHref } from '@/modules/ielts/attempts/testResults'
 import { IELTS_SKILL_LABELS } from '@/modules/ielts/constants'
 import { passageIntro } from '@/modules/ielts/passageIntro'
 import type { IeltsPublicSection } from '@/modules/ielts/publicView'
 import { sharedGroupHeaders } from '@/modules/ielts/sharedGroupHeaders'
-import {
-  checkIeltsPartApi,
-  ieltsErrorMessage,
-  readIeltsEvidenceApi,
-} from '@/requests/ieltsApi'
+import type { IeltsAnswerKey } from '@/modules/ielts/scoring/answerKey'
+import { checkPartAnswers } from '@/modules/ielts/scoring/checkPart'
+import { readIeltsEvidenceApi } from '@/requests/ieltsApi'
 
 import {
   IeltsAnswerContext,
@@ -47,7 +46,11 @@ import { ListeningMaterial, ListeningPlayer } from './ListeningPane'
 import { PassagePane, type IeltsHighlight } from './PassagePane'
 import { QuestionNavigator } from './QuestionNavigator'
 import { useResizableSplit } from './ResizableSplit'
-import { buildQuestionIndex, countBlanks } from './questionIndex'
+import {
+  buildQuestionIndex,
+  countBlanks,
+  numbersSharingAnswer,
+} from './questionIndex'
 import { ExamButton } from '../ui'
 import { IconButton } from '@/components/ui/IconButton'
 import { RunnerToolbar, ToolbarToggle } from './RunnerToolbar'
@@ -56,6 +59,11 @@ import { useAttemptAnswers } from './useAttemptAnswers'
 import { useMockDeadline } from './useMockDeadline'
 
 interface Props {
+  /**
+   * Practice only: the skill's answer key, so "check this part" is scored in
+   * the browser at once. Null in mock and drill, which never check early.
+   */
+  answerKey?: IeltsAnswerKey | null
   attempt: IeltsAttemptRecord
   backHref: string
   /** The test's next and previous skills, at either end of the bottom bar. */
@@ -93,6 +101,7 @@ function partName(
  * between two tabs and listening is one column under a pinned audio bar.
  */
 export function IeltsRunner({
+  answerKey = null,
   attempt,
   backHref,
   next = null,
@@ -164,15 +173,9 @@ export function IeltsRunner({
   const [highlight, setHighlight] = useState<
     (IeltsHighlight & { sectionKey: string }) | null
   >(null)
-  // Resume: say where the learner left off, once.
-  const [notice, setNotice] = useState(() => {
-    const answered = new Set(Object.keys(attempt.answers ?? {}).map(Number))
-    const next = index.find(entry => !answered.has(entry.number))
-
-    return open && answered.size && next
-      ? format(t.runner.continueFrom, { number: next.number })
-      : ''
-  })
+  // Exam-wide messages only (time warnings, a failed submit). A resumed
+  // attempt opens quietly: the filled answers already show where it stands.
+  const [notice, setNotice] = useState('')
   const [confirmBlanks, setConfirmBlanks] = useState<number | null>(null)
   const [exitOpen, setExitOpen] = useState(false)
   const [deadlineAt, setDeadlineAt] = useState(attempt.deadlineAt)
@@ -187,13 +190,13 @@ export function IeltsRunner({
     const outcome = await submit()
 
     if (outcome.ok) {
-      router.push(`/ielts/attempts/${attempt.id}`)
+      router.push(ieltsResultHref(attempt))
       return
     }
 
     setSubmitting(false)
     setNotice(format(t.runner.submitFailed, { message: outcome.message }))
-  }, [attempt.id, router, submit, t])
+  }, [attempt, router, submit, t])
 
   useEffect(() => {
     finishRef.current = () => void finish()
@@ -294,11 +297,10 @@ export function IeltsRunner({
     else void finish()
   }
 
-  // In place: an evidence note beside its question, a check error under
-  // the part it checked. The notice bar keeps exam-wide messages.
+  // In place: an evidence note beside its question. The notice bar keeps
+  // exam-wide messages.
   const [evidenceNote, setEvidenceNote] =
     useState<IeltsAnswerContextValue['evidenceNote']>(null)
-  const [checkErrors, setCheckErrors] = useState<Record<number, string>>({})
 
   const showEvidence = useCallback(
     async (number: number) => {
@@ -340,31 +342,21 @@ export function IeltsRunner({
   )
 
   // Practice "check this part": the marks shown under each question, and
-  // each checked part's score. Editing an answer drops the marks of its
-  // group (a Choose TWO set shares one answer), so no mark goes stale.
+  // each checked part's score. Editing an answer drops its own mark only,
+  // so the rest of the check stays on screen; a Choose TWO set shares one
+  // answer, so its marks go together. `edited` turns true once an answer of
+  // the part changed after its check: the button then checks again, while a
+  // second press with nothing changed puts the check away.
   const [marks, setMarks] = useState<Record<number, IeltsReviewMark>>({})
   const [partChecks, setPartChecks] = useState<
-    Record<number, { raw: number; total: number }>
+    Record<number, { raw: number; total: number; edited: boolean }>
   >({})
-  const [checkingPart, setCheckingPart] = useState<number | null>(null)
-  const groupNumbers = useMemo(() => {
-    const map = new Map<number, number[]>()
-
-    for (const item of sections)
-      for (const group of item.groups) {
-        const numbers = group.questions.map(question => question.number)
-
-        for (const number of numbers) map.set(number, numbers)
-      }
-
-    return map
-  }, [sections])
 
   const editAnswer = useCallback(
     (number: number, value: IeltsAnswerValue) => {
       setAnswer(number, value)
       setMarks(current => {
-        const stale = (groupNumbers.get(number) ?? [number]).filter(
+        const stale = numbersSharingAnswer(index, number).filter(
           item => item in current
         )
 
@@ -376,52 +368,61 @@ export function IeltsRunner({
 
         return next
       })
+      setPartChecks(current => {
+        const part = index.find(entry => entry.number === number)?.part
+        const last = part === undefined ? undefined : current[part]
+
+        if (part === undefined || !last || last.edited) return current
+
+        return { ...current, [part]: { ...last, edited: true } }
+      })
     },
-    [groupNumbers, setAnswer]
+    [index, setAnswer]
   )
 
+  // Scored here from the answer key the practice page ships: no request, so
+  // the marks show the moment the button is pressed.
   const checkPart = useCallback(
-    async (part: number) => {
-      const partAnswers = Object.fromEntries(
-        index
-          .filter(entry => entry.part === part && entry.number in answers)
-          .map(entry => [entry.number, answers[String(entry.number)]])
-      )
+    (part: number) => {
+      if (!answerKey) return
 
-      setCheckingPart(part)
-      setCheckErrors(({ [part]: _cleared, ...rest }) => rest)
+      const last = partChecks[part]
 
-      try {
-        const result = await checkIeltsPartApi(attempt.id, {
-          answers: partAnswers,
-          part,
-        })
+      // Pressed again with nothing changed: hide the marks and the score,
+      // back to how the part looked before the check.
+      if (last && !last.edited) {
+        const numbers = new Set(
+          index.filter(entry => entry.part === part).map(entry => entry.number)
+        )
 
-        setMarks(current => ({
-          ...current,
-          ...Object.fromEntries(
-            result.questions.map(row => [
-              row.number,
-              { accepted: row.accepted, outcome: row.outcome },
-            ])
-          ),
-        }))
-        setPartChecks(current => ({
-          ...current,
-          [part]: { raw: result.raw, total: result.total },
-        }))
-      } catch (caught) {
-        setCheckErrors(current => ({
-          ...current,
-          [part]: format(t.runner.checkFailed, {
-            message: ieltsErrorMessage(caught, t.runner.tryAgain),
-          }),
-        }))
-      } finally {
-        setCheckingPart(null)
+        setMarks(current =>
+          Object.fromEntries(
+            Object.entries(current).filter(
+              ([number]) => !numbers.has(Number(number))
+            )
+          )
+        )
+        setPartChecks(({ [part]: _hidden, ...rest }) => rest)
+        return
       }
+
+      const result = checkPartAnswers(answerKey, part, answers)
+
+      setMarks(current => ({
+        ...current,
+        ...Object.fromEntries(
+          result.questions.map(row => [
+            row.number,
+            { accepted: row.accepted, outcome: row.outcome },
+          ])
+        ),
+      }))
+      setPartChecks(current => ({
+        ...current,
+        [part]: { raw: result.raw, total: result.total, edited: false },
+      }))
     },
-    [answers, attempt.id, index, t]
+    [answerKey, answers, index, partChecks]
   )
 
   const resetPart = (part: number) => {
@@ -512,7 +513,7 @@ export function IeltsRunner({
     />
   ) : null
   const currentPartName = partName(t, attempt.skill, currentPart, attempt.mode)
-  const canCheck = isPractice && open && Boolean(section)
+  const canCheck = isPractice && open && Boolean(section) && answerKey !== null
   const currentCheck = section ? (partChecks[section.order] ?? null) : null
   const groupHeaders = sharedGroupHeaders(section?.groups ?? [])
   const questions = (
@@ -531,10 +532,8 @@ export function IeltsRunner({
         <CheckPartPanel
           check={partChecks[section.order] ?? null}
           className="lg:hidden"
-          checking={checkingPart === section.order}
-          error={checkErrors[section.order] ?? null}
           label={partName(t, attempt.skill, section.order, attempt.mode)}
-          onCheck={() => void checkPart(section.order)}
+          onCheck={() => checkPart(section.order)}
         />
       ) : null}
     </div>
@@ -738,9 +737,12 @@ export function IeltsRunner({
           action={
             canCheck && section ? (
               <CheckButton
-                busy={checkingPart === section.order}
-                label={format(t.runner.checkPart, { part: currentPartName })}
-                onCheck={() => void checkPart(section.order)}
+                label={
+                  currentCheck && !currentCheck.edited
+                    ? t.check.hide
+                    : format(t.runner.checkPart, { part: currentPartName })
+                }
+                onCheck={() => checkPart(section.order)}
                 score={
                   currentCheck
                     ? `${currentCheck.raw}/${currentCheck.total}`

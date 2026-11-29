@@ -24,13 +24,14 @@ import { ExamButton } from '../ui'
  * last score beside the label once checked.
  */
 export function CheckButton({
-  busy,
+  busy = false,
   className,
   label,
   onCheck,
   score = null,
 }: {
-  busy: boolean
+  /** Waiting on the AI examiner (Writing); a part is checked at once. */
+  busy?: boolean
   className?: string
   label: string
   onCheck: () => void

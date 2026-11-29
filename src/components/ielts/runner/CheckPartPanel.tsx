@@ -17,9 +17,14 @@ interface Props {
    * every screen size (not in the exam-wide notice bar).
    */
   error?: string | null
-  /** The last check of this part, or null before the first one. */
-  check: { raw: number; total: number } | null
-  checking: boolean
+  /**
+   * The check on screen for this part, or null when there is none. `edited`
+   * once an answer changed since: the button then checks again; before
+   * that, pressing it hides the check.
+   */
+  check: { raw: number; total: number; edited?: boolean } | null
+  /** A check that waits on a request; a part is checked at once. */
+  checking?: boolean
   /** "Part 1", "Passage 2". */
   label: string
   onCheck: () => void
@@ -27,11 +32,12 @@ interface Props {
 
 /**
  * Practice: the end of a part's questions. A check button, then the part's
- * score beside it; the marks show under each question.
+ * score beside it; the marks show under each question. Pressed again with
+ * no answer changed, the button hides the check.
  */
 export function CheckPartPanel({
   check,
-  checking,
+  checking = false,
   className,
   error = null,
   label,
@@ -78,7 +84,9 @@ export function CheckPartPanel({
           {checking
             ? t.checking
             : check
-              ? t.checkAgain
+              ? check.edited
+                ? t.checkAgain
+                : t.hide
               : format(t.check, { part: label })}
         </ExamButton>
       </div>

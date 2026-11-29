@@ -186,6 +186,11 @@ export const ielts = {
     allTests: 'All tests',
     start: 'Start {skill}',
   },
+  testResult: {
+    heading: 'Results',
+    overall: 'Overall',
+    notGraded: 'Not graded yet',
+  },
   testPage: {
     target: 'Target {band}',
     minutes: '{minutes} min',
@@ -193,11 +198,6 @@ export const ielts = {
       listening: { one: '{count} part', other: '{count} parts' },
       reading: { one: '{count} passage', other: '{count} passages' },
       writing: { one: '{count} task', other: '{count} tasks' },
-    },
-    allSections: {
-      listening: 'All {count} parts',
-      reading: 'All {count} passages',
-      writing: 'All {count} tasks',
     },
     audioOnce: 'Audio plays once',
     latestBand: 'Band {band}',
@@ -209,12 +209,8 @@ export const ielts = {
   },
   launcher: {
     modeGroupTest: 'Practice or mock for this test',
-    choose: {
-      practice: 'Choose what to practise',
-      mock: 'Choose what to take as a mock',
-    },
-    fullTest: 'Full test',
     latestResult: 'Latest result',
+    noScore: '{part}: no score yet',
     go: 'Go',
   },
   result: {
@@ -294,14 +290,12 @@ export const ielts = {
   runner: {
     openFailedTitle: 'Could not open the test',
     openFailed: 'Could not open the test.',
-    continueFrom: 'Continue from question {number}',
     submitFailed: 'Could not submit: {message}',
     timeUpSubmitting: 'Time is up. Submitting…',
     fiveMinutes: '5 minutes remaining.',
     evidenceNotGiven: 'Question {number}: not in the text (NOT GIVEN).',
     evidenceMissing: 'Question {number}: no evidence yet.',
     evidenceFailed: 'Could not load the evidence.',
-    checkFailed: 'Could not check the answers: {message}',
     tryAgain: 'try again.',
     partReset: '{part} reset.',
     guided: 'Guided',
@@ -349,6 +343,7 @@ export const ielts = {
     correct: '{score} correct',
     checking: 'Checking…',
     checkAgain: 'Check again',
+    hide: 'Hide results',
     check: 'Check {part}',
   },
   reset: {

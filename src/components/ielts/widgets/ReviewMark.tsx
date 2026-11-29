@@ -8,25 +8,19 @@ import { cn } from '@/lib/utils'
 import type { IeltsReviewMark } from './answerContext'
 
 /**
- * Colour always paired with an icon and a word (a11y rule). Blank shows its
- * icon only (the word stays for screen readers and the tooltip), then the
- * accepted answer in green after an arrow.
+ * A tick for right, a cross for wrong, a dashed circle for blank: colour
+ * always comes with an icon (a11y rule), and the icon says it all, so the
+ * word ("Correct", "Wrong", "Blank") stays for screen readers and the
+ * tooltip only. Then the accepted answer in green after an arrow.
  */
 export function ReviewMark({
   className,
   mark,
   showAccepted = true,
-  wordSrOnly = false,
 }: {
   className?: string
   mark: IeltsReviewMark
   showAccepted?: boolean
-  /**
-   * Icon only, the word for screen readers (the result table, where a row
-   * of "Correct" / "Wrong" words would repeat what the icons say). The
-   * in-runner paper review keeps the word.
-   */
-  wordSrOnly?: boolean
 }) {
   const t = useMessages().ielts.widgets
   const labels = t.marks
@@ -47,17 +41,13 @@ export function ReviewMark({
             'bg-danger-soft text-danger',
         className
       )}
-      title={mark.outcome === 'blank' ? labels.blank : undefined}
+      title={labels[mark.outcome]}
     >
       <Icon
         aria-hidden="true"
         className="size-4"
       />
-      {mark.outcome === 'blank' || wordSrOnly ? (
-        <span className="sr-only">{labels[mark.outcome]}</span>
-      ) : (
-        labels[mark.outcome]
-      )}
+      <span className="sr-only">{labels[mark.outcome]}</span>
       {showAccepted && mark.outcome !== 'correct' && mark.accepted.length ? (
         <>
           <ArrowRight

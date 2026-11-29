@@ -26,6 +26,46 @@ describe('CheckPartPanel', () => {
   })
 })
 
+describe('CheckPartPanel button', () => {
+  const panel = (
+    check: { raw: number; total: number; edited?: boolean } | null
+  ) =>
+    render(
+      <CheckPartPanel
+        check={check}
+        label="Part 1"
+        onCheck={() => {}}
+      />
+    )
+
+  test('checks first, hides the check on a second press, checks again after an edit', () => {
+    const { rerender } = panel(null)
+
+    expect(screen.getByRole('button', { name: 'Check Part 1' })).toBeVisible()
+
+    rerender(
+      <CheckPartPanel
+        check={{ raw: 8, total: 10, edited: false }}
+        label="Part 1"
+        onCheck={() => {}}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: 'Hide results' })).toBeVisible()
+    expect(screen.getByText('8/10')).toBeVisible()
+
+    rerender(
+      <CheckPartPanel
+        check={{ raw: 8, total: 10, edited: true }}
+        label="Part 1"
+        onCheck={() => {}}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeVisible()
+  })
+})
+
 describe('EvidenceIconButton', () => {
   test('says why the evidence is missing next to its own question only', () => {
     const value = {

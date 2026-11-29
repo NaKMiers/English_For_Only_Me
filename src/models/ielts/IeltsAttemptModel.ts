@@ -97,6 +97,12 @@ const IeltsAttemptSchema = new Schema(
     /** `{ "<number>": string | string[] }`, writing `{ "1": essay, "2": essay }`. */
     answers: { type: Schema.Types.Mixed, default: {} },
     savedSeq: { type: Number, default: 0 },
+    /**
+     * The finished attempt whose answers were laid under this one (practice
+     * continues from the last answers). Set once, so answers the learner
+     * clears afterwards never come back.
+     */
+    carriedFrom: { type: Schema.Types.ObjectId, default: null },
     submittedAt: { type: Date, default: null },
     scoredAt: { type: Date, default: null },
     result: { type: Schema.Types.Mixed, default: null },

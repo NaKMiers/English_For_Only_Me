@@ -188,6 +188,11 @@ export const ielts: Messages['ielts'] = {
     allTests: 'Tất cả đề',
     start: 'Làm {skill}',
   },
+  testResult: {
+    heading: 'Kết quả',
+    overall: 'Band chung',
+    notGraded: 'Chưa chấm',
+  },
   testPage: {
     target: 'Mục tiêu {band}',
     minutes: '{minutes} phút',
@@ -195,11 +200,6 @@ export const ielts: Messages['ielts'] = {
       listening: { one: '{count} part', other: '{count} part' },
       reading: { one: '{count} passage', other: '{count} passage' },
       writing: { one: '{count} task', other: '{count} task' },
-    },
-    allSections: {
-      listening: 'Cả {count} part',
-      reading: 'Cả {count} passage',
-      writing: 'Cả {count} task',
     },
     audioOnce: 'Audio chỉ phát một lần',
     latestBand: 'Band {band}',
@@ -211,12 +211,8 @@ export const ielts: Messages['ielts'] = {
   },
   launcher: {
     modeGroupTest: 'Luyện tập hay thi thử cho đề này',
-    choose: {
-      practice: 'Chọn phần để luyện tập',
-      mock: 'Chọn phần để thi thử',
-    },
-    fullTest: 'Cả bài',
     latestResult: 'Kết quả gần nhất',
+    noScore: '{part}: chưa có điểm',
     go: 'Bắt đầu',
   },
   result: {
@@ -296,14 +292,12 @@ export const ielts: Messages['ielts'] = {
   runner: {
     openFailedTitle: 'Không mở được bài thi',
     openFailed: 'Không mở được bài thi.',
-    continueFrom: 'Tiếp tục từ câu {number}',
     submitFailed: 'Không nộp được: {message}',
     timeUpSubmitting: 'Hết giờ. Đang nộp bài…',
     fiveMinutes: 'Còn 5 phút.',
     evidenceNotGiven: 'Câu {number}: không có trong bài (NOT GIVEN).',
     evidenceMissing: 'Câu {number}: chưa có bằng chứng.',
     evidenceFailed: 'Không tải được bằng chứng.',
-    checkFailed: 'Không kiểm tra được đáp án: {message}',
     tryAgain: 'hãy thử lại.',
     partReset: 'Đã làm lại {part}.',
     guided: 'Gợi ý',
@@ -351,6 +345,7 @@ export const ielts: Messages['ielts'] = {
     correct: 'Đúng {score}',
     checking: 'Đang kiểm tra…',
     checkAgain: 'Kiểm tra lại',
+    hide: 'Ẩn kết quả',
     check: 'Kiểm tra {part}',
   },
   reset: {

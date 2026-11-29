@@ -27,6 +27,7 @@ import type {
   IeltsAttemptRecord,
   IeltsWritingTaskFeedback,
 } from '@/modules/ielts/attempts/attemptRecords'
+import { ieltsResultHref } from '@/modules/ielts/attempts/testResults'
 import {
   IELTS_ESSAY_MAX_LENGTH,
   IELTS_SKILL_LABELS,
@@ -190,13 +191,13 @@ export function WritingRunner({
     const outcome = await submit()
 
     if (outcome.ok) {
-      router.push(`/ielts/attempts/${attempt.id}`)
+      router.push(ieltsResultHref(attempt))
       return
     }
 
     setSubmitting(false)
     setNotice(format(t.runner.submitFailed, { message: outcome.message }))
-  }, [attempt.id, router, submit, t])
+  }, [attempt, router, submit, t])
 
   useEffect(() => {
     finishRef.current = () => void finish()

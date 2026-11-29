@@ -12,6 +12,7 @@ import { format } from '@/i18n/format'
 import { getMessages } from '@/i18n/server'
 import { requirePageUser } from '@/lib/auth/currentUser'
 import { listIeltsAttempts } from '@/modules/ielts/attempts/attemptQueries'
+import { ieltsBoardHref } from '@/modules/ielts/attempts/testResults'
 import { IELTS_SKILLS } from '@/modules/ielts/constants'
 import { readPublishedIeltsTest } from '@/modules/ielts/tests/testReaders'
 import { loadResultPageData } from '@/modules/ielts/services/resultPageData'
@@ -73,7 +74,14 @@ export default async function IeltsResultPage({ params }: Props) {
   const breadcrumb = [
     { href: '/ielts', label: t.common.modules.ielts.title },
     ...(attempt.testSlug
-      ? [{ href: `/ielts/${attempt.testSlug}`, label: title }]
+      ? [
+          { href: `/ielts/${attempt.testSlug}`, label: title },
+          // The test's result board, where this review was opened from.
+          {
+            href: ieltsBoardHref(attempt.testSlug, attempt.mode),
+            label: t.ielts.testResult.heading,
+          },
+        ]
       : []),
     { label: skillLabel },
   ]

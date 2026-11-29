@@ -1,7 +1,6 @@
 import type { OutboxEnqueueInput } from '@/lib/sync/outbox'
 import type {
   IeltsAttemptRecord,
-  IeltsPartCheck,
   IeltsWritingTaskFeedback,
 } from '@/modules/ielts/attempts/attemptRecords'
 import {
@@ -124,21 +123,6 @@ export async function postIeltsAudioEventApi(
 ): Promise<{ attempt: IeltsAttemptRecord }> {
   const response = await fetch(IELTS_API_PATHS.audioEvents(attemptId), {
     body: JSON.stringify(body),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
-  })
-
-  return readJson(response)
-}
-
-/** Practice: grade one part now from the answers on screen. */
-export async function checkIeltsPartApi(
-  attemptId: string,
-  body: { answers: IeltsAnswers; part: number }
-): Promise<IeltsPartCheck> {
-  const response = await fetch(IELTS_API_PATHS.check(attemptId), {
-    body: JSON.stringify(body),
-    cache: 'no-store',
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })

@@ -7,6 +7,7 @@ import { useMessages } from '@/i18n/client'
 import type { IeltsAttemptRecord } from '@/modules/ielts/attempts/attemptRecords'
 import type { IeltsSkill } from '@/modules/ielts/constants'
 import type { IeltsPublicSection } from '@/modules/ielts/publicView'
+import type { IeltsAnswerKey } from '@/modules/ielts/scoring/answerKey'
 import {
   IeltsApiError,
   ieltsErrorMessage,
@@ -18,6 +19,8 @@ import { WritingRunner } from './WritingRunner'
 import { ExamButton } from '@/components/ielts/ui'
 
 interface Props {
+  /** Practice Listening / Reading: the key "check this part" scores with. */
+  answerKey?: IeltsAnswerKey | null
   backHref: string
   mode: 'practice' | 'mock'
   /** Practice only: the test's next and previous skills, for the bottom bar. */
@@ -79,6 +82,7 @@ export function RunnerSkeleton() {
 }
 
 export function AttemptLoader({
+  answerKey = null,
   backHref,
   mode,
   next = null,
@@ -186,6 +190,7 @@ export function AttemptLoader({
 
   return (
     <IeltsRunner
+      answerKey={answerKey}
       attempt={attempt}
       backHref={backHref}
       next={next}

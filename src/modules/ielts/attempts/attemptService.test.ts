@@ -74,6 +74,9 @@ function attempt(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // Queued once-values of one test must never answer the next one.
+  mocks.findOne.mockReset()
+  mocks.findOneAndUpdate.mockReset()
   mocks.updateOne.mockResolvedValue({ matchedCount: 1 })
 })
 
@@ -209,6 +212,200 @@ describe('startOrResumeAttempt', () => {
 
     expect(result).toMatchObject({ ok: true, data: { mode: 'idempotent' } })
     expect(mocks.create).not.toHaveBeenCalled()
+  })
+
+  it('opens a new practice attempt on the answers of the last finished one', async () => {
+    mocks.findOne
+      .mockReturnValueOnce(null)
+      .mockReturnValueOnce(null)
+      .mockReturnValueOnce(
+        attempt({ status: 'scored', answers: { '1': 'harbour' } })
+      )
+    mocks.create.mockImplementation(async (doc: Record<string, unknown>) => ({
+      toObject: () => ({ _id: ATTEMPT_ID, ...doc }),
+    }))
+
+    const result = await startOrResumeAttempt({
+      input: {
+        testSlug: IELTS_SAMPLE_TEST.slug,
+        skill: 'reading',
+        mode: 'practice',
+        scope: { kind: 'skill' },
+        sessionId: null,
+        idempotencyKey: 'key-12345680',
+      },
+      now: NOW,
+      ownerId: OWNER,
+    })
+
+    expect(mocks.findOne).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        ownerId: OWNER,
+        skill: 'reading',
+        // Practice answers only: a mock's answers are never carried over.
+        mode: 'practice',
+        status: { $ne: 'in_progress' },
+      }),
+      { answers: 1 }
+    )
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({ carriedFrom: ATTEMPT_ID })
+    )
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        mode: 'created',
+        attempt: { answers: { '1': 'harbour' }, savedSeq: 0 },
+      },
+    })
+  })
+
+  describe('an open practice attempt that never got the last answers', () => {
+    const PREVIOUS_ID = new Types.ObjectId()
+    const input = {
+      testSlug: IELTS_SAMPLE_TEST.slug,
+      skill: 'reading' as const,
+      mode: 'practice' as const,
+      scope: { kind: 'skill' as const },
+      sessionId: null,
+      idempotencyKey: 'key-12345682',
+    }
+    const open = (overrides: Record<string, unknown> = {}) =>
+      attempt({
+        mode: 'practice',
+        deadlineAt: null,
+        testId: new Types.ObjectId(TEST_ID),
+        savedSeq: 0,
+        ...overrides,
+      })
+    const previous = {
+      _id: PREVIOUS_ID,
+      answers: { '1': 'harbour', '2': 'TRUE' },
+    }
+
+    it('gets them on resume: an empty sheet left open before a submit', async () => {
+      const carried = open({ answers: previous.answers })
+
+      mocks.findOne
+        .mockReturnValueOnce(null) // no replay of this key
+        .mockReturnValueOnce(open()) // the open attempt, empty
+        .mockReturnValueOnce(previous) // the last finished attempt
+        .mockReturnValueOnce(carried) // the read after carrying
+      mocks.findOneAndUpdate.mockReturnValueOnce(carried)
+
+      const result = await startOrResumeAttempt({
+        input,
+        now: NOW,
+        ownerId: OWNER,
+      })
+
+      expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          _id: ATTEMPT_ID,
+          status: 'in_progress',
+          carriedFrom: null,
+          savedSeq: 0,
+        }),
+        {
+          $set: {
+            answers: { '1': 'harbour', '2': 'TRUE' },
+            carriedFrom: PREVIOUS_ID,
+          },
+        },
+        { new: true }
+      )
+      expect(result).toMatchObject({
+        ok: true,
+        data: { mode: 'resumed', attempt: { answers: previous.answers } },
+      })
+      expect(mocks.create).not.toHaveBeenCalled()
+    })
+
+    it('keeps its own answers on top of the carried ones', async () => {
+      const own = open({ answers: { '2': 'FALSE' }, savedSeq: 10 })
+
+      mocks.findOne
+        .mockReturnValueOnce(null)
+        .mockReturnValueOnce(own)
+        .mockReturnValueOnce(previous)
+        .mockReturnValueOnce(own)
+      mocks.findOneAndUpdate.mockReturnValueOnce(own)
+
+      await startOrResumeAttempt({ input, now: NOW, ownerId: OWNER })
+
+      expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ savedSeq: 10 }),
+        {
+          $set: {
+            answers: { '1': 'harbour', '2': 'FALSE' },
+            carriedFrom: PREVIOUS_ID,
+          },
+        },
+        { new: true }
+      )
+    })
+
+    it('gets them once: a carried attempt is left as the learner has it', async () => {
+      const done = open({
+        answers: { '1': 'harbour' },
+        carriedFrom: PREVIOUS_ID,
+      })
+
+      mocks.findOne
+        .mockReturnValueOnce(null)
+        .mockReturnValueOnce(done)
+        .mockReturnValueOnce(done)
+
+      await startOrResumeAttempt({ input, now: NOW, ownerId: OWNER })
+
+      expect(mocks.findOneAndUpdate).not.toHaveBeenCalled()
+    })
+
+    it('gets them on a replayed start key too', async () => {
+      const carried = open({ answers: previous.answers })
+
+      mocks.findOne
+        .mockReturnValueOnce(open()) // the replayed attempt, empty
+        .mockReturnValueOnce(previous)
+      mocks.findOneAndUpdate.mockReturnValueOnce(carried)
+
+      const result = await startOrResumeAttempt({
+        input,
+        now: NOW,
+        ownerId: OWNER,
+      })
+
+      expect(result).toMatchObject({
+        ok: true,
+        data: { mode: 'idempotent', attempt: { answers: previous.answers } },
+      })
+    })
+  })
+
+  it('starts a mock empty, whatever was answered before', async () => {
+    mocks.findOne.mockReturnValue(null)
+    mocks.create.mockImplementation(async (doc: Record<string, unknown>) => ({
+      toObject: () => ({ _id: ATTEMPT_ID, ...doc }),
+    }))
+
+    await startOrResumeAttempt({
+      input: {
+        testSlug: IELTS_SAMPLE_TEST.slug,
+        skill: 'reading',
+        mode: 'mock',
+        scope: { kind: 'skill' },
+        sessionId: null,
+        idempotencyKey: 'key-12345681',
+      },
+      now: NOW,
+      ownerId: OWNER,
+    })
+
+    // The replay and the open attempt lookups only: no previous answers read.
+    expect(mocks.findOne).toHaveBeenCalledTimes(2)
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({ answers: {} })
+    )
   })
 
   it('refuses a listening mock without audio', async () => {

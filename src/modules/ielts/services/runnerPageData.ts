@@ -4,7 +4,11 @@ import { hasMongoDbUri } from '@/constants/environments'
 
 import { IELTS_PART_COUNTS, IELTS_SKILLS, type IeltsSkill } from '../constants'
 import { type IeltsPublicSection, toPublicSection } from '../publicView'
-import { sectionsInScope } from '../scoring/answerKey'
+import {
+  buildAnswerKey,
+  type IeltsAnswerKey,
+  sectionsInScope,
+} from '../scoring/answerKey'
 import { readPublishedIeltsTest } from '../tests/testReaders'
 
 export interface IeltsRunnerPageData {
@@ -14,6 +18,12 @@ export interface IeltsRunnerPageData {
   /** The part to open first (`?part=`); the attempt always covers every part. */
   startPart: number | null
   sections: IeltsPublicSection[]
+  /**
+   * Practice Listening / Reading only: the skill's answer key, so "check
+   * this part" is scored in the browser. Practice already shows the right
+   * answers on a check; a mock never gets it.
+   */
+  answerKey: IeltsAnswerKey | null
   /** The test's next skill in exam order (L, R, W), or null after the last. */
   nextSkill: IeltsSkill | null
   /** The test's previous skill in exam order, or null before the first. */
@@ -23,7 +33,8 @@ export interface IeltsRunnerPageData {
 /**
  * Public sections for a runner page, or null when the test, skill or part
  * does not exist. Every part of the skill is included; `?part=` only picks
- * the part shown first. Mock never ships the listening transcript.
+ * the part shown first. Mock never ships the listening transcript or the
+ * answer key.
  */
 export async function loadRunnerPageData({
   mode,
@@ -69,6 +80,10 @@ export async function loadRunnerPageData({
       .find(item => skillsInTest.has(item)) ?? null
 
   return {
+    answerKey:
+      mode === 'practice' && skill !== 'writing'
+        ? buildAnswerKey(sections)
+        : null,
     nextSkill,
     prevSkill,
     testSlug: test.slug,

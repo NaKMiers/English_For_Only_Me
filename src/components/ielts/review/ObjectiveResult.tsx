@@ -96,12 +96,9 @@ export function ObjectiveResult({
   sections,
 }: Props) {
   const t = useMessages().ielts
-  // Wrong answers first: the list is for fixing, not for re-reading. With
-  // none wrong (all right, or only blanks after time ran out) start on all,
-  // so the table never opens empty.
-  const [filter, setFilter] = useState<Filter>(() =>
-    rows.some(row => row.outcome === 'wrong') ? 'wrong' : 'all'
-  )
+  // Opens on every answer: each row is tinted (green right, red wrong or
+  // blank), so the whole sheet reads at a glance. "Wrong" is for fixing.
+  const [filter, setFilter] = useState<Filter>('all')
   const [openRow, setOpenRow] = useState<number | null>(null)
   // Words saved before this page and from it: a row folded away or hidden
   // by the filter comes back still saved.
@@ -174,9 +171,11 @@ export function ObjectiveResult({
           ))}
         </div>
         {/* Compact rows (no sideways scroll on phones): number, given ->
-            accepted, the mark; the question type as a quiet line. */}
+            accepted, the mark; the question type as a quiet line. The whole
+            row wears its outcome: green when right, red when wrong or blank
+            (the mark's icon still says which, so colour is never alone). */}
         <ul
-          className="divide-line grid divide-y"
+          className="grid gap-1.5"
           data-review-list=""
         >
           {visible.map(row => {
@@ -227,7 +226,6 @@ export function ObjectiveResult({
                   className="shrink-0"
                   mark={{ outcome: row.outcome, accepted: [] }}
                   showAccepted={false}
-                  wordSrOnly
                 />
                 {inline ? null : (
                   <ChevronDown
@@ -243,17 +241,24 @@ export function ObjectiveResult({
 
             return (
               <li
+                className={cn(
+                  'rounded-control',
+                  row.outcome === 'correct'
+                    ? 'bg-lesson-correct/10'
+                    : 'bg-danger-soft'
+                )}
+                data-outcome={row.outcome}
                 data-review-row={row.number}
                 key={row.number}
               >
                 {inline ? (
-                  <div className="flex items-start gap-3 px-1 py-2">{head}</div>
+                  <div className="flex items-start gap-3 px-3 py-2">{head}</div>
                 ) : (
                   // Disclosure trigger (aria-expanded): documented raw-button exception.
                   <button
                     aria-controls={`ielts-row-${row.number}`}
                     aria-expanded={expanded}
-                    className="soft-press hover:bg-tint-soft rounded-control flex min-h-11 w-full items-start gap-3 px-1 py-2 text-left"
+                    className="soft-press hover:bg-ink/5 rounded-control flex min-h-11 w-full items-start gap-3 px-3 py-2 text-left"
                     onClick={() => setOpenRow(expanded ? null : row.number)}
                     type="button"
                   >
@@ -262,7 +267,7 @@ export function ObjectiveResult({
                 )}
                 {expanded ? (
                   <div
-                    className="grid gap-2 pb-3 pl-10"
+                    className="grid gap-2 pr-3 pb-3 pl-13"
                     id={`ielts-row-${row.number}`}
                   >
                     {/* The evidence is the main line; the explanation is a

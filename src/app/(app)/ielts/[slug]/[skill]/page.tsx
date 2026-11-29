@@ -44,6 +44,7 @@ export default async function IeltsPracticePage({
   return (
     <ExamFrame>
       <AttemptLoader
+        answerKey={data.answerKey}
         backHref={`/ielts/${data.testSlug}`}
         key={`${data.skill}-${data.startPart ?? 'first'}`}
         mode="practice"
