@@ -829,7 +829,30 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+/* Every clickable control shows the hand, not only native buttons: menu
+   items, tabs, switches and the like are divs with an ARIA role. */
+[role='button'],
+[role='menuitem'],
+[role='menuitemcheckbox'],
+[role='menuitemradio'],
+[role='option'],
+[role='radio'],
+[role='switch'],
+[role='tab'],
+[role='checkbox'],
+summary,
+label[for],
+select,
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'],
+input[type='file'] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'],
+[data-disabled] {
   cursor: not-allowed;
 }
 

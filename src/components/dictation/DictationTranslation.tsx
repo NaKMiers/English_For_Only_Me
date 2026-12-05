@@ -53,7 +53,8 @@ export function DictationTranslation({
   // A single strip rather than a titled panel: the language marker sits inline
   // with the text so the reveal costs one row on the height-locked practice
   // screen. A helper, not the answer: smaller, lighter and quieter than the
-  // sentence above, like the full transcript's translations.
+  // sentence above, like the full transcript's translations. Still large enough
+  // (text-2xl) to read at a glance while the learner is typing.
   return (
     <div
       role="status"
@@ -67,12 +68,12 @@ export function DictationTranslation({
           since the glyph alone does not say WHICH language this is. */}
       <Languages
         aria-hidden="true"
-        className="text-brand mt-1 size-5 shrink-0"
+        className="text-brand mt-1.5 size-7 shrink-0"
       />
       <span className="sr-only">
         {getLanguageLabel(language, INTL_LOCALES[locale])}
       </span>
-      <span className="text-ink-soft min-w-0 text-sm leading-6 font-normal wrap-break-word">
+      <span className="text-ink-soft min-w-0 text-2xl leading-9 font-normal wrap-break-word">
         {hasText
           ? text
           : isLoading

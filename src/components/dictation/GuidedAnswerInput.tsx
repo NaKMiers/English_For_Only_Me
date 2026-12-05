@@ -374,8 +374,16 @@ export function GuidedAnswerInput({
     }
   }
 
+  // Editing the draft after a wrong Check hides the answer line (matched words
+  // and the `*` mask) until the next Check, so it never sits beside what the
+  // learner is typing and gives the next word away.
+  const isEditingAfterCheck =
+    status === 'incorrect' &&
+    correction !== null &&
+    value !== correction.typedValue
   const showCorrection =
     displayCorrection !== null &&
+    !isEditingAfterCheck &&
     ((showAnswerImmediately &&
       (status === 'incorrect' || status === 'revealed')) ||
       revealAnswerWords)

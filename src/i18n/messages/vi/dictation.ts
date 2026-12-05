@@ -288,7 +288,7 @@ export const dictation: Messages['dictation'] = {
     untimedSegment:
       'Câu chưa có mốc thời gian. Dùng điều khiển trình phát bình thường, rồi gõ.',
     retrySaving: 'Lưu lại',
-    shortcutReplay: 'Command / Alt · nghe lại',
+    shortcutReplay: 'Option / Alt · nghe lại',
     shortcutCheck: 'Enter · kiểm tra',
     shortcutMove: 'Ctrl + [ ] · chuyển câu',
     shortcutHints: 'Gợi ý phím tắt',

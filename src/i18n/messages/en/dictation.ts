@@ -287,7 +287,7 @@ export const dictation = {
     untimedSegment:
       'Untimed segment. Use the normal player controls, then type.',
     retrySaving: 'Retry saving',
-    shortcutReplay: 'Command / Alt · replay',
+    shortcutReplay: 'Option / Alt · replay',
     shortcutCheck: 'Enter · check',
     shortcutMove: 'Ctrl + [ ] · move',
     shortcutHints: 'Shortcut hints',

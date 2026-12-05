@@ -37,7 +37,6 @@ export function getDictationShortcutAction(
   const key = event.key.toLowerCase()
 
   if (key === 'alt' && event.altKey && !event.repeat) return 'replay'
-  if (key === 'meta' && event.metaKey && !event.repeat) return 'replay'
   if (event.altKey && key === ' ') return 'replay'
   if (!event.ctrlKey && !event.metaKey && !event.altKey && key === 'enter')
     return 'check'
@@ -68,10 +67,23 @@ export function useDictationShortcuts({
   useEffect(() => {
     if (!enabled) return
 
+    // A bare Alt / Option press replays on RELEASE, and only if nothing else
+    // happened in between: Alt+Tab switches apps, so the key never
+    // comes back up here (the window blurs first) and must not replay.
+    let isModifierTapPending = false
+
+    function cancelModifierTap() {
+      isModifierTapPending = false
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
       if (shouldIgnoreDictationShortcut(event.target)) return
 
       const action = getDictationShortcutAction(event)
+      const isModifierTap = event.key === 'Alt'
+
+      // Any other key while a modifier is held makes it a chord, not a tap.
+      if (!isModifierTap) cancelModifierTap()
 
       if (!action) return
 
@@ -80,11 +92,38 @@ export function useDictationShortcuts({
       if (!handler) return
 
       event.preventDefault()
+
+      if (isModifierTap) {
+        isModifierTapPending = true
+
+        return
+      }
+
       handler()
     }
 
-    window.addEventListener('keydown', handleKeyDown)
+    function handleKeyUp(event: KeyboardEvent) {
+      if (event.key !== 'Alt') return
+      if (!isModifierTapPending) return
 
-    return () => window.removeEventListener('keydown', handleKeyDown)
+      cancelModifierTap()
+      handlersRef.current.replay?.()
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') cancelModifierTap()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('keyup', handleKeyUp)
+    window.addEventListener('blur', cancelModifierTap)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('keyup', handleKeyUp)
+      window.removeEventListener('blur', cancelModifierTap)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
   }, [enabled])
 }

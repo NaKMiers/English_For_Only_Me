@@ -73,7 +73,7 @@ describe('DictationTranslation', () => {
     )
 
     const line = view.getByText('Xin chao')
-    expect(line.className).toMatch(/text-sm/)
+    expect(line.className).toMatch(/text-2xl/)
     expect(line.className).toMatch(/text-ink-soft/)
     expect(line.className).not.toMatch(/font-semibold/)
   })

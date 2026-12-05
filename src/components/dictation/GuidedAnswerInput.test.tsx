@@ -71,9 +71,20 @@ describe('GuidedAnswerInput - display gating', () => {
     const { view } = renderInput({
       correction: correctionFor('As years'),
       status: 'incorrect',
+      value: 'As years',
     })
 
     expect(view.queryByTestId('answer-line')).not.toBeNull()
+  })
+
+  test('hides the answer line while the draft is edited after a wrong check', () => {
+    const { view } = renderInput({
+      correction: correctionFor('As years'),
+      status: 'incorrect',
+      value: 'As years p',
+    })
+
+    expect(view.queryByTestId('answer-line')).toBeNull()
   })
 
   test('hides the answer line when showAnswerImmediately is off', () => {
@@ -81,6 +92,7 @@ describe('GuidedAnswerInput - display gating', () => {
       correction: correctionFor('As years'),
       showAnswerImmediately: false,
       status: 'incorrect',
+      value: 'As years',
     })
 
     expect(view.queryByTestId('answer-line')).toBeNull()

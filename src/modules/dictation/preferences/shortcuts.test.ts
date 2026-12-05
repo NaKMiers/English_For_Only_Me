@@ -39,13 +39,13 @@ describe('dictation shortcuts', () => {
     expect(getDictationShortcutAction(event)).toBe('replay')
   })
 
-  test('maps Command key tap to replay', () => {
+  test('does not map the Command key to replay', () => {
     const event = new window.KeyboardEvent('keydown', {
       key: 'Meta',
       metaKey: true,
     })
 
-    expect(getDictationShortcutAction(event)).toBe('replay')
+    expect(getDictationShortcutAction(event)).toBeNull()
   })
 
   test('maps Ctrl + brackets to navigation', () => {
@@ -98,5 +98,58 @@ describe('useDictationShortcuts', () => {
 
     unmount()
     addListener.mockRestore()
+  })
+})
+
+describe('useDictationShortcuts - modifier tap', () => {
+  function setup() {
+    const replay = vi.fn()
+    const view = renderHook(() =>
+      useDictationShortcuts({ enabled: true, handlers: { replay } })
+    )
+
+    return { replay, view }
+  }
+
+  const altDown = () =>
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { altKey: true, key: 'Alt' })
+    )
+  const altUp = () =>
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt' }))
+
+  test('replays when Alt is tapped and released', () => {
+    const { replay, view } = setup()
+
+    altDown()
+    expect(replay).not.toHaveBeenCalled()
+    altUp()
+    expect(replay).toHaveBeenCalledTimes(1)
+
+    view.unmount()
+  })
+
+  test('does not replay when the window blurs while Alt is held (Alt+Tab)', () => {
+    const { replay, view } = setup()
+
+    altDown()
+    window.dispatchEvent(new Event('blur'))
+    altUp()
+    expect(replay).not.toHaveBeenCalled()
+
+    view.unmount()
+  })
+
+  test('does not replay when Alt is used in a chord', () => {
+    const { replay, view } = setup()
+
+    altDown()
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { altKey: true, key: 'Tab' })
+    )
+    altUp()
+    expect(replay).not.toHaveBeenCalled()
+
+    view.unmount()
   })
 })
