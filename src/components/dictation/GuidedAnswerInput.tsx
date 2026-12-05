@@ -89,17 +89,37 @@ export function insertNextHint(
   return `${trimmed} ${hint}${suffix}`
 }
 
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** Lowercased word with surrounding punctuation dropped and curly apostrophes
+ * straightened, so "Plant," and "Morocco’s" compare equal to their hints. */
+function normalizeHintWord(word: string): string {
+  return word
+    .normalize('NFKC')
+    .replace(/[‘’‛′]/g, "'")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}']/gu, '')
 }
 
-/** True once the hint's word sits in the draft as its own whitespace-delimited
- * token. Clicking (or Tab-filling) any hint chip appends it to the end of the
- * draft, which may be out of its grammatical slot - this presence check hides
- * it immediately regardless, while `computeHints` still decides when it
- * should reappear (deleting the word un-hides it). */
+function toHintWords(text: string): string[] {
+  return text.split(/\s+/).map(normalizeHintWord).filter(Boolean)
+}
+
+/** True once the hint's word(s) sit in the draft as whole words, ignoring
+ * attached punctuation ("Plant," counts as "Plant"). Clicking (or Tab-filling)
+ * any hint chip appends it to the end of the draft, which may be out of its
+ * grammatical slot - this presence check hides it immediately regardless,
+ * while `computeHints` still decides when it should reappear (deleting the
+ * word un-hides it). A multi-word manual hint must appear as a run. */
 function isHintTyped(value: string, hint: string): boolean {
-  return new RegExp(`(?:^|\\s)${escapeRegExp(hint)}(?:$|\\s)`, 'i').test(value)
+  const hintWords = toHintWords(hint)
+  const typedWords = toHintWords(value)
+
+  if (hintWords.length === 0) return false
+
+  for (let start = 0; start + hintWords.length <= typedWords.length; start += 1)
+    if (hintWords.every((word, offset) => typedWords[start + offset] === word))
+      return true
+
+  return false
 }
 
 function hasWordsAfterHint(expectedText: string, hint: string): boolean {

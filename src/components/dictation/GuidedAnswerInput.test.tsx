@@ -299,6 +299,38 @@ describe('GuidedAnswerInput - keyboard', () => {
     expect(view.queryByText('Jiangs')).toBeNull()
   })
 
+  test('a typed hint followed by punctuation still counts as typed', () => {
+    const noor =
+      "Morocco's Noor Power Plant, which will eventually cover roughly 30 square kilometers of the Sahara,"
+    const typed = "Morocco's Noor Power Plant,"
+    const { view } = renderInput({
+      correction: correctionFor(typed, noor),
+      expectedText: noor,
+      status: 'incorrect',
+      value: typed,
+    })
+
+    expect(view.queryByText('Plant')).toBeNull()
+    expect(view.getByText('Sahara')).toBeDefined()
+  })
+
+  test('manual hints hide when typed with punctuation or a curly apostrophe', () => {
+    const noor =
+      "Morocco's Noor Power Plant, which will eventually cover roughly 30 square kilometers of the Sahara,"
+    const typed = 'Morocco’s Noor Power Plant, which'
+    const { view } = renderInput({
+      correction: correctionFor(typed, noor),
+      expectedText: noor,
+      hintWords: ["Morocco's", 'Noor', 'Power', 'Plant', 'Sahara'],
+      status: 'incorrect',
+      value: typed,
+    })
+
+    expect(view.queryByText("Morocco's")).toBeNull()
+    expect(view.queryByText('Plant')).toBeNull()
+    expect(view.getByText('Sahara')).toBeDefined()
+  })
+
   test('Tab fills the next hint while hints remain', () => {
     const meng = "the Mengs and their neighbors, the Jiangs, hadn't yet worry"
     const { view, onChange } = renderInput({
