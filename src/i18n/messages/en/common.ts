@@ -39,7 +39,7 @@ export const common = {
       shortTitle: 'Grammar',
       skill: 'Grammar',
       description:
-        'A path of short grammar lessons from A1 to C1, with stars, checkpoints, and spaced review.',
+        'A path of short grammar lessons from A1 to C2, with stars, checkpoints, and spaced review.',
     },
     ielts: {
       title: 'IELTS Tests',

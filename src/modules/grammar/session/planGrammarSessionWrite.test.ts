@@ -435,6 +435,26 @@ describe('planGrammarSessionWrite: checkpoint', () => {
     expect(result.missWrites).toHaveLength(3)
   })
 
+  it('a regular pass on a started unit leaves an incomplete earlier unit open', () => {
+    const allPassedU2 = [1, 2, 3, 4, 5].map(n => passedLesson(`u02-l0${n}`))
+    const result = okPlan(
+      plan(
+        {
+          answers: checkpointAnswers('u02', 1),
+          mode: 'checkpoint',
+          targetId: 'u02',
+        },
+        { lessonProgress: allPassedU2 }
+      )
+    )
+
+    expect(result.response).toMatchObject({ passed: true, testOut: false })
+    expect(result.unitWrites.map(row => [row.unitId, row.passedBy])).toEqual([
+      ['u02', 'checkpoint'],
+    ])
+    expect(result.lessonWrites).toEqual([])
+  })
+
   it('a test-out passes every earlier unit and lesson, without stars, ladder, or misses', () => {
     const result = okPlan(
       plan(

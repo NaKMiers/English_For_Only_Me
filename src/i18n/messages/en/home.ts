@@ -43,7 +43,7 @@ export const home = {
   },
   facts: {
     savedVideos: '{count} saved videos',
-    grammarPath: 'A1 to C1 path',
+    grammarPath: 'A1 to C2 path',
     ielts: 'Listening, Reading, Writing',
     wordsKnown: '{count} words known',
   },

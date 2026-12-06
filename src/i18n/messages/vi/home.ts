@@ -45,7 +45,7 @@ export const home: Messages['home'] = {
   },
   facts: {
     savedVideos: '{count} video đã lưu',
-    grammarPath: 'Lộ trình A1 đến C1',
+    grammarPath: 'Lộ trình A1 đến C2',
     ielts: 'Listening, Reading, Writing',
     wordsKnown: 'Đã thuộc {count} từ',
   },

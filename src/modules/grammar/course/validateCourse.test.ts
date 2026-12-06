@@ -114,6 +114,25 @@ describe('validateCourse', () => {
     expect(validateCourse([unit])).toContain('u09: needs exactly 5 lessons')
   })
 
+  it('reports a lesson with more practice cards than one session can submit', () => {
+    const unit = unitWith()
+    const cards = unit.lessons[0]!.cards
+    const extra = [12, 13, 14, 15, 16, 17, 18, 19, 20].map(i => ({
+      kind: 'fill' as const,
+      id: `u09-l01-c${i}`,
+      prompt: 'p',
+      sentence: 'I ___ here.',
+      answers: ['am'],
+      explain: 'e',
+    }))
+
+    cards.push(...extra)
+
+    expect(validateCourse([unit])).toContain(
+      'u09-l01: needs at most 16 practice cards'
+    )
+  })
+
   it('reports em dashes, bad answer indexes, missing blanks and bank answers', () => {
     const unit = unitWith()
     const cards = unit.lessons[0]!.cards

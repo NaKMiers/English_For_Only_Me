@@ -2,7 +2,7 @@ import type { GrammarUnit } from '../types'
 
 export const UNIT_08: GrammarUnit = {
   id: 'u08',
-  order: 8,
+  order: 15,
   level: 'B1',
   title: 'Động từ khuyết thiếu',
   summary:
@@ -164,6 +164,61 @@ export const UNIT_08: GrammarUnit = {
           sentence: "My grandmother can't use a smartphone.",
           explain:
             "Can't đứng ngay sau chủ ngữ, rồi đến động từ nguyên mẫu use.",
+        },
+        {
+          kind: 'order',
+          id: 'u08-l01-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: "I haven't been able to sleep well lately.",
+          explain:
+            'Sau have thì dùng been able to để nói khả năng ở thì hoàn thành, vì không thể nói have can.',
+        },
+        {
+          kind: 'fix',
+          id: 'u08-l01-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'When',
+            'I',
+            'was',
+            'young,',
+            'I',
+            'can',
+            'run',
+            'very',
+            'fast.',
+          ],
+          wrongIndex: 5,
+          correction: 'could',
+          explain: 'Câu kể về quá khứ nên dùng could chứ không dùng can.',
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l01-c16',
+          prompt: 'Chọn từ đúng',
+          sentence: 'I looked everywhere, but I ___ find my keys.',
+          options: ["can't", "couldn't", "didn't could"],
+          answer: 1,
+          explain: "Câu ở quá khứ nên dùng couldn't. Sau did không dùng could.",
+        },
+        {
+          kind: 'fill',
+          id: 'u08-l01-c17',
+          prompt: 'Chọn từ đúng để điền',
+          sentence:
+            'I have been learning English for a year, so I am now ___ to understand most songs.',
+          answers: ['able'],
+          bank: ['able', 'can', 'could'],
+          explain:
+            'Be able to đi với be (am) nên điền able, sau đó là to + động từ nguyên mẫu.',
+        },
+        {
+          kind: 'order',
+          id: 'u08-l01-c18',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'He was able to finish the marathon in four hours.',
+          explain:
+            'Việc cụ thể làm được trong quá khứ dùng was able to, sau đó là động từ nguyên mẫu.',
         },
       ],
     },
@@ -330,6 +385,66 @@ export const UNIT_08: GrammarUnit = {
           explain:
             "Với she dùng doesn't, và sau doesn't động từ về nguyên mẫu: have to.",
         },
+        {
+          kind: 'fill',
+          id: 'u08-l02-c14',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'If you miss the last bus, you ___ take a taxi.',
+          answers: ['will have to', 'have to'],
+          bank: ['will have to', 'have to', 'had to', 'has to'],
+          explain:
+            'Must không có dạng tương lai, nên dùng will have to để nói "sẽ phải".',
+        },
+        {
+          kind: 'fill',
+          id: 'u08-l02-c15',
+          prompt: 'Chọn từ đúng để điền',
+          sentence: 'Why ___ you have to leave early yesterday?',
+          answers: ['did'],
+          bank: ['did', 'do', 'had'],
+          explain:
+            'Have to là động từ thường, ở quá khứ câu hỏi dùng did + chủ ngữ + have to.',
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l02-c16',
+          prompt: 'Chọn câu hỏi đúng',
+          options: [
+            'Did you had to wait long?',
+            'Did you have to wait long?',
+            'Had you to wait long?',
+          ],
+          answer: 1,
+          explain:
+            'Sau did dùng động từ nguyên mẫu, nên là have to chứ không phải had to.',
+        },
+        {
+          kind: 'order',
+          id: 'u08-l02-c17',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'She has to wake up at five every day.',
+          explain: 'Chủ ngữ she nên dùng has to, sau đó là động từ nguyên mẫu.',
+        },
+        {
+          kind: 'fix',
+          id: 'u08-l02-c18',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'Does',
+            'she',
+            'has',
+            'to',
+            'wear',
+            'a',
+            'uniform',
+            'at',
+            'work?',
+          ],
+          wrongIndex: 2,
+          correction: 'have',
+          explain:
+            'Sau does dùng động từ nguyên mẫu, nên là have to chứ không phải has to.',
+        },
       ],
     },
     {
@@ -489,6 +604,68 @@ export const UNIT_08: GrammarUnit = {
           explain:
             'Nêu ý kiến "nên làm gì": should + V. Ought thiếu to, còn should to là sai.',
         },
+        {
+          kind: 'order',
+          id: 'u08-l03-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: "You shouldn't worry so much about the exam.",
+          explain:
+            "Shouldn't đứng sau chủ ngữ, theo sau là động từ nguyên mẫu worry.",
+        },
+        {
+          kind: 'order',
+          id: 'u08-l03-c15',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'What should I do if I lose my passport?',
+          explain:
+            'Should đảo lên trước chủ ngữ I trong câu hỏi xin lời khuyên.',
+        },
+        {
+          kind: 'fix',
+          id: 'u08-l03-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['Should', 'he', 'calls', 'the', 'police', 'now?'],
+          wrongIndex: 2,
+          correction: 'call',
+          explain: 'Sau should dùng động từ nguyên mẫu, kể cả với chủ ngữ he.',
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l03-c17',
+          prompt: 'Chọn lời khuyên đúng',
+          sentence: 'My neighbour plays loud music every night.',
+          options: [
+            'He ought turn it down.',
+            'He oughts to turn it down.',
+            'He ought to turn it down.',
+          ],
+          answer: 2,
+          explain:
+            'Ought luôn đi với to, không chia -s, theo sau là động từ nguyên mẫu.',
+        },
+        {
+          kind: 'fill',
+          id: 'u08-l03-c18',
+          prompt: 'Chọn từ đúng để điền',
+          sentence: 'I think you ___ apologise to her. It was your mistake.',
+          answers: ['should', 'ought to'],
+          bank: ['should', 'ought to', 'ought', 'shall'],
+          explain:
+            'Đưa lời khuyên về việc đúng đắn nên làm, dùng should hoặc ought to.',
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l03-c19',
+          prompt: 'Chọn câu hỏi đúng',
+          options: [
+            'What I should do?',
+            'What do I should do?',
+            'What should I do?',
+          ],
+          answer: 2,
+          explain:
+            'Should đứng ngay sau từ để hỏi what rồi mới đến chủ ngữ, không dùng do.',
+        },
       ],
     },
     {
@@ -624,6 +801,62 @@ export const UNIT_08: GrammarUnit = {
           bank: ['could', "can't", 'must'],
           explain:
             "Giá có thể tăng (chưa chắc) nên khuyên mua ngay: could. Can't (không thể nào) làm câu mất logic.",
+        },
+        {
+          kind: 'order',
+          id: 'u08-l04-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'He might not know about the meeting yet.',
+          explain:
+            'Might not đứng sau chủ ngữ, theo sau là động từ nguyên mẫu know.',
+        },
+        {
+          kind: 'order',
+          id: 'u08-l04-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: "We could go to the beach if it's sunny.",
+          explain:
+            'Could + động từ nguyên mẫu nói một khả năng, không chắc chắn.',
+        },
+        {
+          kind: 'fix',
+          id: 'u08-l04-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['We', 'might', 'to', 'visit', 'Dalat', 'this', 'winter.'],
+          wrongIndex: 2,
+          correction: '',
+          explain: 'Sau might dùng động từ nguyên mẫu không có to.',
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l04-c16',
+          prompt: 'Chọn từ đúng',
+          sentence: "___ we'll see you at the weekend, but I'm not sure.",
+          options: ['May be', 'Might', 'Maybe'],
+          answer: 2,
+          explain:
+            'Maybe (viết liền) là trạng từ, đứng đầu câu có nghĩa "có lẽ".',
+        },
+        {
+          kind: 'fill',
+          id: 'u08-l04-c17',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: "It's cloudy now, but the sun ___ come out later.",
+          answers: ['may', 'might', 'could'],
+          bank: ['may', 'might', 'could', 'must'],
+          explain:
+            'Dùng may, might hoặc could để nói điều có thể xảy ra nhưng chưa chắc.',
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l04-c18',
+          prompt: 'Chọn từ đúng',
+          sentence:
+            'The flight ___ delayed because of the fog, so check the board.',
+          options: ['may be', 'maybe', 'may to be'],
+          answer: 0,
+          explain:
+            'Sau chủ ngữ the flight cần động từ, nên dùng may be (tách rời).',
         },
       ],
     },
@@ -784,6 +1017,73 @@ export const UNIT_08: GrammarUnit = {
           sentence: "Visitors mustn't feed the animals.",
           explain:
             "Mustn't đứng sau chủ ngữ Visitors, rồi đến động từ nguyên mẫu feed.",
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l05-c14',
+          prompt: 'Chọn từ đúng',
+          sentence:
+            'Students ___ use their phones during the exam. It is against the rules.',
+          options: ["don't have to", "doesn't have to", "mustn't"],
+          answer: 2,
+          explain:
+            "Quy định cấm thì dùng mustn't. Don't have to chỉ là không bắt buộc.",
+        },
+        {
+          kind: 'fill',
+          id: 'u08-l05-c15',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: "You ___ worry about dinner. I'll cook tonight.",
+          answers: [
+            "don't have to",
+            'do not have to',
+            "needn't",
+            'need not',
+            "don't need to",
+            'do not need to',
+          ],
+          explain:
+            "Không cần phải lo thì dùng don't have to, needn't hoặc don't need to.",
+        },
+        {
+          kind: 'fix',
+          id: 'u08-l05-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'She',
+            "doesn't",
+            'has',
+            'to',
+            'pay',
+            'for',
+            'the',
+            'tickets',
+            'today.',
+          ],
+          wrongIndex: 2,
+          correction: 'have',
+          explain:
+            "Sau doesn't dùng động từ nguyên mẫu, nên là doesn't have to.",
+        },
+        {
+          kind: 'order',
+          id: 'u08-l05-c17',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: "We didn't have to wait very long for the bus.",
+          explain:
+            "Quá khứ của don't have to là didn't have to, sau đó là động từ nguyên mẫu.",
+        },
+        {
+          kind: 'choice',
+          id: 'u08-l05-c18',
+          prompt: 'Chọn câu đúng',
+          options: [
+            "You mustn't to run in the corridor.",
+            "You don't must run in the corridor.",
+            "You mustn't run in the corridor.",
+          ],
+          answer: 2,
+          explain: "Mustn't không đi với to, và must không đi với don't.",
         },
       ],
     },

@@ -2,7 +2,7 @@ import type { GrammarUnit } from '../types'
 
 export const UNIT_02: GrammarUnit = {
   id: 'u02',
-  order: 2,
+  order: 3,
   level: 'A1',
   title: 'Hiện tại đơn và tiếp diễn',
   summary:
@@ -151,6 +151,62 @@ export const UNIT_02: GrammarUnit = {
           answers: ['leaves'],
           explain:
             'The first train là số ít, và đây là lịch chạy lặp lại mỗi ngày, nên dùng leaves.',
+        },
+        {
+          kind: 'order',
+          id: 'u02-l01-c14',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'Our dog sleeps on the sofa all day.',
+          explain: 'Our dog là số ít (it) nên động từ sleep thêm -s.',
+        },
+        {
+          kind: 'choice',
+          id: 'u02-l01-c15',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Minh ___ the guitar very well.',
+          options: ['plays', 'plaies', 'play'],
+          answer: 0,
+          explain:
+            'Động từ tận cùng nguyên âm + y chỉ thêm -s: plays. Minh là ngôi thứ ba số ít.',
+        },
+        {
+          kind: 'fix',
+          id: 'u02-l01-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'My',
+            'uncle',
+            'teach',
+            'maths',
+            'at',
+            'a',
+            'high',
+            'school.',
+          ],
+          wrongIndex: 2,
+          correction: 'teaches',
+          explain:
+            'My uncle là ngôi thứ ba số ít, và teach tận cùng -ch nên thêm -es.',
+        },
+        {
+          kind: 'fill',
+          id: 'u02-l01-c17',
+          prompt: 'Điền dạng đúng của động từ',
+          sentence: 'Water ___ (boil) at 100 degrees.',
+          answers: ['boils'],
+          explain: 'Water đi với it, nên động từ thêm -s: boils.',
+        },
+        {
+          kind: 'order',
+          id: 'u02-l01-c18',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'It rains a lot in Hue in autumn.',
+          alternatives: [
+            'In autumn it rains a lot in Hue.',
+            'It rains a lot in autumn in Hue.',
+            'In Hue it rains a lot in autumn.',
+          ],
+          explain: 'It là ngôi thứ ba số ít nên rain thành rains.',
         },
       ],
     },
@@ -305,6 +361,54 @@ export const UNIT_02: GrammarUnit = {
           explain:
             'She đi với Does, và sau Does động từ giữ nguyên mẫu: speak.',
         },
+        {
+          kind: 'fix',
+          id: 'u02-l02-c14',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['She', "don't", 'like', 'spicy', 'food.'],
+          wrongIndex: 1,
+          correction: "doesn't",
+          explain:
+            "She là ngôi thứ ba số ít nên dùng doesn't, không dùng don't.",
+        },
+        {
+          kind: 'order',
+          id: 'u02-l02-c15',
+          prompt: 'Sắp xếp thành câu hỏi',
+          sentence: 'What do your children eat for breakfast?',
+          explain:
+            'Từ để hỏi What, rồi do, chủ ngữ your children và động từ nguyên mẫu eat.',
+        },
+        {
+          kind: 'fill',
+          id: 'u02-l02-c16',
+          prompt: 'Điền dạng phủ định',
+          sentence:
+            'My grandfather ___ use a smartphone. He prefers his old phone.',
+          answers: ["doesn't", 'does not'],
+          explain: "My grandfather là ngôi thứ ba số ít nên dùng doesn't.",
+        },
+        {
+          kind: 'choice',
+          id: 'u02-l02-c17',
+          prompt: 'Chọn câu hỏi đúng',
+          options: [
+            'Where she lives?',
+            'Where does she lives?',
+            'Where does she live?',
+          ],
+          answer: 2,
+          explain: 'Sau does, động từ trở về nguyên mẫu: live, không thêm -s.',
+        },
+        {
+          kind: 'fix',
+          id: 'u02-l02-c18',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['Do', 'your', 'sister', 'speak', 'Chinese?'],
+          wrongIndex: 0,
+          correction: 'Does',
+          explain: 'Your sister là ngôi thứ ba số ít nên câu hỏi dùng Does.',
+        },
       ],
     },
     {
@@ -456,6 +560,63 @@ export const UNIT_02: GrammarUnit = {
           answer: 1,
           explain:
             'How often hỏi bao lâu một lần, nên trả lời bằng trạng từ tần suất như usually.',
+        },
+        {
+          kind: 'fill',
+          id: 'u02-l03-c13',
+          prompt: 'Điền trạng từ chỉ tần suất',
+          sentence: 'Linh is ___ late for class. She always arrives early.',
+          answers: ['never'],
+          bank: ['never', 'always', 'often'],
+          explain: 'Cô ấy luôn đến sớm, nghĩa là không bao giờ trễ: never.',
+        },
+        {
+          kind: 'choice',
+          id: 'u02-l03-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'They ___ visit their grandparents on Sundays.',
+          options: ['are often', 'often', 'often to'],
+          answer: 1,
+          explain:
+            'Với động từ thường, trạng từ tần suất đứng trước động từ: often visit.',
+        },
+        {
+          kind: 'fix',
+          id: 'u02-l03-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['She', "doesn't", 'usually', 'eats', 'breakfast.'],
+          wrongIndex: 3,
+          correction: 'eat',
+          explain:
+            "Sau doesn't động từ ở dạng nguyên mẫu: eat, dù có usually xen giữa.",
+        },
+        {
+          kind: 'order',
+          id: 'u02-l03-c16',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'My parents are usually at home in the evening.',
+          alternatives: ['In the evening my parents are usually at home.'],
+          explain: 'Với to be, trạng từ tần suất đứng sau are: are usually.',
+        },
+        {
+          kind: 'fill',
+          id: 'u02-l03-c17',
+          prompt: 'Điền trạng từ chỉ tần suất',
+          sentence:
+            'My dad ___ drinks tea after dinner. He does it every single day.',
+          answers: ['always'],
+          bank: ['always', 'never', 'sometimes'],
+          explain: 'Mỗi ngày không bỏ ngày nào nghĩa là always.',
+        },
+        {
+          kind: 'choice',
+          id: 'u02-l03-c18',
+          prompt: 'Chọn câu trả lời đúng',
+          sentence: 'How often does she go swimming?',
+          options: ['Twice a week.', 'She is swimming.', 'Yes, she does.'],
+          answer: 0,
+          explain:
+            'How often hỏi tần suất, nên trả lời bằng một tần suất như twice a week.',
         },
       ],
     },
@@ -613,6 +774,55 @@ export const UNIT_02: GrammarUnit = {
           explain:
             'Be quiet! cho thấy việc đang diễn ra. Students số nhiều nên dùng are, và take bỏ e thành taking.',
         },
+        {
+          kind: 'order',
+          id: 'u02-l04-c14',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'We are not waiting for the bus.',
+          explain: 'Phủ định thì hiện tại tiếp diễn: be + not + V-ing.',
+        },
+        {
+          kind: 'choice',
+          id: 'u02-l04-c15',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Look! The man ___ a bike.',
+          options: ['ride', 'is riding', 'rides'],
+          answer: 1,
+          explain: 'Look! báo hiệu việc đang xảy ra, nên dùng is riding.',
+        },
+        {
+          kind: 'fix',
+          id: 'u02-l04-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'They',
+            'is',
+            'having',
+            'lunch',
+            'in',
+            'the',
+            'canteen',
+            'now.',
+          ],
+          wrongIndex: 1,
+          correction: 'are',
+          explain: 'They đi với are trong thì hiện tại tiếp diễn.',
+        },
+        {
+          kind: 'order',
+          id: 'u02-l04-c17',
+          prompt: 'Sắp xếp thành câu hỏi',
+          sentence: 'Where are you going right now?',
+          explain: 'Từ để hỏi Where, rồi are, chủ ngữ you và V-ing.',
+        },
+        {
+          kind: 'fill',
+          id: 'u02-l04-c18',
+          prompt: 'Điền dạng đúng của động từ',
+          sentence: 'He ___ (not / work) today. He is on holiday.',
+          answers: ["isn't working", 'is not working'],
+          explain: "Phủ định hiện tại tiếp diễn: is not (isn't) + V-ing.",
+        },
       ],
     },
     {
@@ -763,6 +973,56 @@ export const UNIT_02: GrammarUnit = {
           answer: 0,
           explain:
             'Believe là động từ trạng thái, không dùng -ing, nên dùng hiện tại đơn: I believe you.',
+        },
+        {
+          kind: 'choice',
+          id: 'u02-l05-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Mai ___ a new dress today. It is for the party.',
+          options: ['wears', 'is wearing', 'wear'],
+          answer: 1,
+          explain:
+            'Hôm nay, đang mặc cho bữa tiệc là việc tạm thời nên dùng is wearing.',
+        },
+        {
+          kind: 'fill',
+          id: 'u02-l05-c15',
+          prompt: 'Điền dạng đúng của động từ',
+          sentence: 'We ___ (have) a big family. There are eight of us.',
+          answers: ['have'],
+          explain:
+            'Have với nghĩa "sở hữu, có" là động từ trạng thái, không dùng -ing.',
+        },
+        {
+          kind: 'fix',
+          id: 'u02-l05-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['I', 'am', 'liking', 'this', 'song', 'very', 'much.'],
+          wrongIndex: 2,
+          correction: 'like',
+          explain:
+            'Like là động từ trạng thái nên dùng thì hiện tại đơn: I like this song.',
+        },
+        {
+          kind: 'choice',
+          id: 'u02-l05-c17',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'She cooks dinner every evening.',
+            'She is cooking dinner every evening.',
+            'She cook dinner every evening.',
+          ],
+          answer: 0,
+          explain:
+            'Every evening là thói quen lặp lại nên dùng hiện tại đơn, và she cần cooks.',
+        },
+        {
+          kind: 'order',
+          id: 'u02-l05-c18',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'Right now I am studying in the library.',
+          alternatives: ['I am studying in the library right now.'],
+          explain: 'Right now báo hiệu đang xảy ra, nên dùng am studying.',
         },
       ],
     },

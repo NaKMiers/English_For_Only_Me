@@ -2,14 +2,14 @@
 export const grammar = {
   meta: {
     description:
-      'A path of short Vietnamese-explained grammar lessons from A1 to C1, with stars, checkpoints, and spaced review.',
+      'A path of short Vietnamese-explained grammar lessons from A1 to C2, with stars, checkpoints, and spaced review.',
     lesson: 'Grammar: {title}',
     notes: 'Notes: {title}',
     review: 'Grammar: review',
     checkpoint: 'Grammar: checkpoint',
     weak: 'Grammar: weak spots',
   },
-  subtitle: 'Grammar path, A1 to C1',
+  subtitle: 'Grammar path, A1 to C2',
   loading: 'Loading the grammar path',
   loadingLesson: 'Loading the lesson',
   errorBoundary: {
@@ -26,7 +26,7 @@ export const grammar = {
   path: {
     title: 'Grammar path',
     intro:
-      '{count} short lessons from A1 to C1, about 5 minutes each. Finish one to unlock the next; finished lessons fade when they are due for review.',
+      '{count} short lessons from A1 to C2, about 7 minutes each. Finish one to unlock the next; finished lessons fade when they are due for review.',
     statStars: 'Stars',
     statLessons: 'Lessons done',
     next: {
@@ -63,7 +63,7 @@ export const grammar = {
     startLesson: 'Start lesson',
     redoLesson: 'Redo lesson',
     openNotes: 'Open notes',
-    introShort: '{count} short lessons from A1 to C1, about 5 minutes each.',
+    introShort: '{count} short lessons from A1 to C2, about 7 minutes each.',
     lesson: 'Lesson {number}',
     current: 'Current',
     dueCount: '{count} due',

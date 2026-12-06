@@ -13,10 +13,7 @@ import type {
   PracticeCard,
 } from '@/modules/grammar/course/types'
 import { gradeCard, parseCardAnswer } from '@/modules/grammar/grading/gradeCard'
-import {
-  isLessonUnlocked,
-  isUnitOpen,
-} from '@/modules/grammar/path/buildGrammarPath'
+import { isLessonUnlocked } from '@/modules/grammar/path/buildGrammarPath'
 import {
   emptyLessonProgress,
   isLessonPassed,
@@ -384,9 +381,11 @@ export function planGrammarSessionWrite({
         return reject(409, 'This unit is already completed.', 'unitComplete')
 
       const unitIndex = course.units.findIndex(item => item.id === unit.id)
-      const regular =
-        isUnitOpen(course.units, unitIndex, completed) &&
-        unit.lessons.every(lesson => isLessonPassed(lessonRows.get(lesson.id)))
+      // Regular when every lesson was passed: a unit with a passed lesson is
+      // always open (isUnitOpen), so nothing else needs checking.
+      const regular = unit.lessons.every(lesson =>
+        isLessonPassed(lessonRows.get(lesson.id))
+      )
       const passed = accuracy >= PASS_ACCURACY
       const nextUnit = course.units[unitIndex + 1]
       const response: GrammarSessionResult = {
@@ -412,7 +411,15 @@ export function planGrammarSessionWrite({
       const unitWrites: UnitProgress[] = []
       const lessonWrites: LessonProgress[] = []
 
-      for (const item of course.units.slice(0, unitIndex + 1)) {
+      // A regular pass completes only its own unit: an earlier unit can still
+      // be open (a unit inserted in front of one the learner had finished the
+      // lessons of), and it must not be skipped silently. A test-out passes
+      // every unit up to the target.
+      const unitsToComplete = regular
+        ? [unit]
+        : course.units.slice(0, unitIndex + 1)
+
+      for (const item of unitsToComplete) {
         if (completed.has(item.id)) continue
 
         unitWrites.push({

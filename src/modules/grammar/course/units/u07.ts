@@ -2,7 +2,7 @@ import type { GrammarUnit } from '../types'
 
 export const UNIT_07: GrammarUnit = {
   id: 'u07',
-  order: 7,
+  order: 13,
   level: 'B1',
   title: 'Tính từ, trạng từ và so sánh',
   summary:
@@ -150,6 +150,78 @@ export const UNIT_07: GrammarUnit = {
           bank: ['careful', 'carefully', 'care'],
           explain:
             'Từ cần điền đứng trước danh từ driver, nên dùng tính từ careful.',
+        },
+        {
+          kind: 'order',
+          id: 'u07-l01-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'The children were playing happily in the garden.',
+          alternatives: ['In the garden the children were playing happily.'],
+          explain:
+            'Trạng từ happily bổ nghĩa cho động từ playing nên đứng sau động từ, trước cụm nơi chốn.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l01-c14',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'She spoke to us friendlily.',
+            'She spoke to us friendly.',
+            'She spoke to us in a friendly way.',
+          ],
+          answer: 2,
+          explain:
+            'Friendly tận cùng -ly nhưng là tính từ, không có trạng từ friendlily. Muốn nói trạng từ, dùng in a friendly way.',
+        },
+        {
+          kind: 'fill',
+          id: 'u07-l01-c15',
+          prompt: 'Chọn từ đúng để điền',
+          sentence: 'He was so tired that he could ___ keep his eyes open.',
+          answers: ['hardly'],
+          bank: ['hardly', 'hard', 'hardy'],
+          explain:
+            'Hardly nghĩa là hầu như không, hợp với ý anh ấy gần như không mở nổi mắt. Hard nghĩa là chăm chỉ hoặc khó.',
+        },
+        {
+          kind: 'fix',
+          id: 'u07-l01-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['You', 'sound', 'very', 'angrily', 'on', 'the', 'phone.'],
+          wrongIndex: 3,
+          correction: 'angry',
+          explain: 'Sau sound dùng tính từ, không dùng trạng từ: sound angry.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l01-c17',
+          prompt: 'Chọn từ đúng',
+          sentence:
+            'He arrived ___ for the meeting, so everyone had already started.',
+          options: ['lately', 'latest', 'late'],
+          answer: 2,
+          explain:
+            'Late (muộn) vừa là tính từ vừa là trạng từ. Lately có nghĩa khác: gần đây.',
+        },
+        {
+          kind: 'fix',
+          id: 'u07-l01-c18',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'The',
+            'soup',
+            'smells',
+            'deliciously',
+            'and',
+            'I',
+            'am',
+            'very',
+            'hungry.',
+          ],
+          wrongIndex: 3,
+          correction: 'delicious',
+          explain:
+            'Smell chỉ trạng thái cảm nhận nên theo sau là tính từ delicious.',
         },
       ],
     },
@@ -305,6 +377,61 @@ export const UNIT_07: GrammarUnit = {
           answer: 0,
           explain:
             'Far là tính từ bất quy tắc: further (hoặc farther). Không có more far hay farer.',
+        },
+        {
+          kind: 'order',
+          id: 'u07-l02-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'This exercise is much easier than the last one.',
+          explain:
+            'Easier than đứng sau động từ be, much đứng trước so sánh hơn để nhấn mạnh.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l02-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Is your new flat ___ than the old one?',
+          options: ['comfortabler', 'more comfortably', 'more comfortable'],
+          answer: 2,
+          explain:
+            'Comfortable có ba âm tiết nên dùng more. Sau be cần tính từ chứ không phải trạng từ.',
+        },
+        {
+          kind: 'fill',
+          id: 'u07-l02-c15',
+          prompt: 'Điền dạng so sánh hơn của tính từ trong ngoặc',
+          sentence: 'Lan is ___ (happy) now than she was last year.',
+          answers: ['happier'],
+          explain: 'Tính từ tận cùng -y đổi y thành i rồi thêm -er: happier.',
+        },
+        {
+          kind: 'fix',
+          id: 'u07-l02-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['He', 'speaks', 'English', 'more', 'fluent', 'than', 'me.'],
+          wrongIndex: 4,
+          correction: 'fluently',
+          explain:
+            'Bổ nghĩa cho động từ speaks cần trạng từ, nên so sánh hơn là more fluently.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l02-c17',
+          prompt: 'Chọn từ đúng',
+          sentence: 'This chair is ___ comfortable than that one.',
+          options: ['least', 'fewer', 'less'],
+          answer: 2,
+          explain:
+            'Dùng less + tính từ để nói kém hơn. Fewer chỉ đi với danh từ đếm được số nhiều.',
+        },
+        {
+          kind: 'order',
+          id: 'u07-l02-c18',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'You should drive more slowly in the rain.',
+          alternatives: ['In the rain you should drive more slowly.'],
+          explain:
+            'More slowly là so sánh hơn của trạng từ slowly, đứng sau động từ drive.',
         },
       ],
     },
@@ -479,6 +606,74 @@ export const UNIT_07: GrammarUnit = {
           explain:
             'So với cả nước (in Vietnam) là so sánh nhất, nên dùng the most famous.',
         },
+        {
+          kind: 'order',
+          id: 'u07-l03-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'She is the most talented singer in our school.',
+          explain:
+            'Tính từ dài talented dùng the most, và dùng in với một nhóm là our school.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l03-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'That was ___ day of my life! Everything went wrong.',
+          options: ['the most bad', 'the baddest', 'the worst'],
+          answer: 2,
+          explain: 'Bad là tính từ bất quy tắc: bad, worse, the worst.',
+        },
+        {
+          kind: 'fill',
+          id: 'u07-l03-c15',
+          prompt: 'Điền dạng so sánh nhất của tính từ trong ngoặc',
+          sentence: 'This is the ___ (far) I have ever walked.',
+          answers: ['furthest', 'farthest'],
+          explain: 'Far thành the furthest hoặc the farthest, cả hai đều đúng.',
+        },
+        {
+          kind: 'fix',
+          id: 'u07-l03-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'She',
+            'is',
+            'one',
+            'of',
+            'the',
+            'best',
+            'student',
+            'in',
+            'our',
+            'class.',
+          ],
+          wrongIndex: 6,
+          correction: 'students',
+          explain:
+            'Sau one of the + so sánh nhất, danh từ phải ở số nhiều: students.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l03-c17',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'It is the more beautiful place I have ever visited.',
+            'It is the most beautiful place I have ever visited.',
+            'It is most beautiful place I have ever visited.',
+          ],
+          answer: 1,
+          explain:
+            'Beautiful là tính từ dài nên dùng the most. Thiếu the hoặc dùng more đều sai.',
+        },
+        {
+          kind: 'fill',
+          id: 'u07-l03-c18',
+          prompt: 'Điền dạng so sánh nhất của tính từ trong ngoặc',
+          sentence: 'The Nile is ___ (long) river in the world.',
+          answers: ['the longest'],
+          explain:
+            'Long là tính từ ngắn nên thêm -est và luôn có the đứng trước.',
+        },
       ],
     },
     {
@@ -640,6 +835,73 @@ export const UNIT_07: GrammarUnit = {
           bank: ['as', 'more', 'than'],
           explain: "Cấu trúc không bằng: isn't as good as.",
         },
+        {
+          kind: 'order',
+          id: 'u07-l04-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'This laptop is not as expensive as mine.',
+          explain: 'Cấu trúc not as + tính từ + as nghĩa là không bằng.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l04-c14',
+          prompt: 'Chọn câu cùng nghĩa với "Tom is 1m80. Ben is 1m80."',
+          options: [
+            'Tom is not as tall as Ben.',
+            'Tom is taller than Ben.',
+            'Tom is as tall as Ben.',
+          ],
+          answer: 2,
+          explain: 'Hai người cao bằng nhau nên dùng as tall as.',
+        },
+        {
+          kind: 'fix',
+          id: 'u07-l04-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'He',
+            "doesn't",
+            'drive',
+            'as',
+            'careful',
+            'as',
+            'his',
+            'wife.',
+          ],
+          wrongIndex: 4,
+          correction: 'carefully',
+          explain:
+            'Bổ nghĩa cho động từ drive nên cần trạng từ carefully giữa hai chữ as.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l04-c16',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'She has the same bag than me.',
+            'She has the same bag as me.',
+            'She has the same bag like me.',
+          ],
+          answer: 1,
+          explain: 'Sau the same dùng as để so sánh, không dùng than hay like.',
+        },
+        {
+          kind: 'order',
+          id: 'u07-l04-c17',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'Is Hanoi as hot as Saigon in the summer?',
+          explain: 'Câu hỏi đảo is lên đầu câu, sau đó là cấu trúc as hot as.',
+        },
+        {
+          kind: 'fill',
+          id: 'u07-l04-c18',
+          prompt: 'Chọn từ đúng để điền',
+          sentence: "There aren't as ___ tourists here as last year.",
+          answers: ['many'],
+          bank: ['many', 'much', 'more'],
+          explain:
+            'Tourists là danh từ đếm được số nhiều nên dùng as many as. As much as dùng với danh từ không đếm được.',
+        },
       ],
     },
     {
@@ -779,6 +1041,58 @@ export const UNIT_07: GrammarUnit = {
           answers: ['worried'],
           bank: ['worried', 'worrying', 'worry'],
           explain: 'Hỏi bạn có cảm thấy lo không, nên dùng -ed: worried about.',
+        },
+        {
+          kind: 'order',
+          id: 'u07-l05-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'The lesson was so boring that everyone fell asleep.',
+          explain: 'Boring (-ing) mô tả bài học là thứ gây ra cảm giác chán.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l05-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'The exam results were really ___.',
+          options: ['disappointed', 'disappointing', 'disappoint'],
+          answer: 1,
+          explain: 'Kết quả là thứ gây ra cảm giác thất vọng nên dùng -ing.',
+        },
+        {
+          kind: 'fill',
+          id: 'u07-l05-c15',
+          prompt: 'Điền dạng đúng của từ trong ngoặc',
+          sentence: 'Her speech was very ___ (inspire). Everyone clapped.',
+          answers: ['inspiring'],
+          explain:
+            'Bài phát biểu gây ra cảm hứng cho người nghe nên dùng -ing.',
+        },
+        {
+          kind: 'fix',
+          id: 'u07-l05-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['I', 'was', 'really', 'exciting', 'about', 'the', 'trip.'],
+          wrongIndex: 3,
+          correction: 'excited',
+          explain: 'Người cảm thấy háo hức nên dùng tính từ -ed: excited.',
+        },
+        {
+          kind: 'choice',
+          id: 'u07-l05-c17',
+          prompt: 'Chọn từ đúng',
+          sentence: 'My flight was cancelled, which was really ___.',
+          options: ['annoyed', 'annoy', 'annoying'],
+          answer: 2,
+          explain:
+            'Sự việc gây khó chịu nên dùng annoying. Annoyed dùng cho người cảm thấy bực.',
+        },
+        {
+          kind: 'order',
+          id: 'u07-l05-c18',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'We were all surprised by the ending of the film.',
+          explain:
+            'Surprised (-ed) mô tả cảm giác của chúng ta, theo sau là by + nguyên nhân.',
         },
       ],
     },

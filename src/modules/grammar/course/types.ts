@@ -4,11 +4,11 @@
  * here touches the database. Lesson and card ids are permanent - progress and
  * miss rows are keyed on them - so rename one only through `COURSE_ID_ALIASES`.
  *
- *   Course -> Unit (12) -> Lesson (5 each) -> Card (10-15 each)
+ *   Course -> Unit (36, ordered by CEFR level) -> Lesson (5 each) -> Card (10-20 each)
  *                                              explain | choice | fill | order | fix
  */
 
-export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'] as const
+export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 
 export type CefrLevel = (typeof CEFR_LEVELS)[number]
 

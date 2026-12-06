@@ -13,7 +13,7 @@ import {
  * Every state the page shows is derived here and nowhere else, so there is a
  * single table of tests for it (see buildGrammarPath.test.ts).
  *
- *   unit:   locked ──prev unit complete──▶ active ──checkpoint/test pass──▶ complete
+ *   unit:   locked ──prev unit complete (or a lesson passed)──▶ active ──checkpoint/test pass──▶ complete
  *   lesson: locked ──prev lesson passed──▶ open ──finish──▶ passed ──dueAt<=now──▶ due
  *                                                             ▲                  │
  *                                                             └──review pass─────┘
@@ -127,12 +127,19 @@ export function countOpenMisses(course: CourseLookup, misses: CardMiss[]) {
   return open.size
 }
 
+/**
+ * A unit is open when it is the first one, its previous unit is complete, or
+ * the learner already passed one of its lessons. The last rule keeps a unit
+ * the learner is working through open when a new unit is later inserted in
+ * front of it (units are ordered by level, so new content lands mid-path).
+ */
 export function isUnitOpen(
   units: GrammarUnit[],
   index: number,
-  completed: Set<string>
+  completed: Set<string>,
+  started = false
 ) {
-  if (index === 0) return true
+  if (index === 0 || started) return true
 
   const previous = units[index - 1]
 
@@ -159,7 +166,11 @@ export function isLessonUnlocked(
   const completed = new Set(input.unitProgress.map(row => row.unitId))
   const unitIndex = course.units.findIndex(unit => unit.id === target.unit.id)
 
-  if (!isUnitOpen(course.units, unitIndex, completed)) return false
+  const started = target.unit.lessons.some(lesson =>
+    isLessonPassed(progress.get(lesson.id))
+  )
+
+  if (!isUnitOpen(course.units, unitIndex, completed, started)) return false
 
   const lessonIndex = target.unit.lessons.findIndex(
     lesson => lesson.id === target.lesson.id
@@ -195,7 +206,12 @@ export function buildGrammarPath({
   const units: PathUnit[] = []
 
   for (const [unitIndex, unit] of course.units.entries()) {
-    const unitOpen = isUnitOpen(course.units, unitIndex, completed)
+    const unitOpen = isUnitOpen(
+      course.units,
+      unitIndex,
+      completed,
+      unit.lessons.some(lesson => isLessonPassed(progress.get(lesson.id)))
+    )
     const lessons: PathLesson[] = []
     let previousPassed = true
 

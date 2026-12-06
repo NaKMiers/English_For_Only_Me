@@ -2,7 +2,7 @@ import type { GrammarUnit } from '../types'
 
 export const UNIT_11: GrammarUnit = {
   id: 'u11',
-  order: 11,
+  order: 22,
   level: 'B2',
   title: 'Mệnh đề quan hệ và câu tường thuật',
   summary:
@@ -185,6 +185,65 @@ export const UNIT_11: GrammarUnit = {
           answer: 1,
           explain:
             'Cuối mệnh đề có giới từ in, nên cần which làm tân ngữ cho in. Where đã mang nghĩa "ở đó", dùng where thì phải bỏ in.',
+        },
+        {
+          kind: 'order',
+          id: 'u11-l01-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'The students who passed the exam received a certificate.',
+          explain:
+            'Who thay cho the students và đứng ngay sau danh từ mà nó bổ nghĩa.',
+        },
+        {
+          kind: 'fix',
+          id: 'u11-l01-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'The',
+            'film',
+            'what',
+            'we',
+            'watched',
+            'last',
+            'night',
+            'was',
+            'brilliant.',
+          ],
+          wrongIndex: 2,
+          correction: 'which',
+          explain:
+            'What không dùng để nối mệnh đề quan hệ. Với vật dùng which hoặc that.',
+        },
+        {
+          kind: 'fill',
+          id: 'u11-l01-c16',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'Anyone ___ wants to join the club should sign up here.',
+          answers: ['who', 'that'],
+          explain: 'Anyone là người nên dùng who hoặc that.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l01-c17',
+          prompt: 'Ở câu nào có thể bỏ that?',
+          options: [
+            'The car that hit me was red.',
+            'The car that I bought was red.',
+            'The man that lives here is rich.',
+          ],
+          answer: 1,
+          explain:
+            'Ở câu thứ hai, sau that là chủ ngữ I nên that là tân ngữ và có thể bỏ. Ở hai câu kia that là chủ ngữ nên phải giữ.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l01-c18',
+          prompt: 'Chọn từ đúng',
+          sentence: 'She is the only person ___ understands me.',
+          options: ['whose', 'which', 'who'],
+          answer: 2,
+          explain:
+            'Người đóng vai chủ ngữ của understands nên dùng who. Whose cần có danh từ theo sau.',
         },
       ],
     },
@@ -372,6 +431,74 @@ export const UNIT_11: GrammarUnit = {
           bank: ['who', 'whose', 'where'],
           explain:
             'Lịch làm việc của những người đó: danh từ schedules đứng ngay sau, nên dùng whose.',
+        },
+        {
+          kind: 'order',
+          id: 'u11-l02-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'That is the village where my grandparents were born.',
+          explain:
+            'Where thay cho nơi chốn và theo sau là một mệnh đề đầy đủ có chủ ngữ và động từ.',
+        },
+        {
+          kind: 'order',
+          id: 'u11-l02-c15',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence:
+            'She is the girl whose brother plays for the national team.',
+          explain: 'Whose đứng ngay trước danh từ brother, chỉ người sở hữu.',
+        },
+        {
+          kind: 'fix',
+          id: 'u11-l02-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'He',
+            'is',
+            'the',
+            'man',
+            'whose',
+            'his',
+            'car',
+            'was',
+            'stolen',
+            'yesterday.',
+          ],
+          wrongIndex: 5,
+          correction: '',
+          explain: 'Whose đã mang nghĩa sở hữu nên không thêm his nữa.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l02-c17',
+          prompt: 'Chọn từ đúng',
+          sentence: "I'll never forget the year ___ I moved to Canada.",
+          options: ['which', 'where', 'when'],
+          answer: 2,
+          explain:
+            'The year là danh từ chỉ thời gian và mệnh đề sau đã đủ, nên dùng when.',
+        },
+        {
+          kind: 'fill',
+          id: 'u11-l02-c18',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'The café ___ we first met has closed down.',
+          answers: ['where', 'in which', 'at which'],
+          explain:
+            'Mệnh đề sau đã đủ chủ ngữ và động từ, và the café là nơi chốn nên dùng where.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l02-c19',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'The company where I work for is hiring.',
+            'The company where I work is hiring.',
+            'The company whose I work is hiring.',
+          ],
+          answer: 1,
+          explain:
+            'Where đã có nghĩa là "ở đó" nên không thêm giới từ for. Whose phải theo sau bởi một danh từ.',
         },
       ],
     },
@@ -570,6 +697,77 @@ export const UNIT_11: GrammarUnit = {
           explain:
             'Vietnam là tên riêng, mệnh đề nằm giữa hai dấu phẩy và nói về vật, nên dùng which.',
         },
+        {
+          kind: 'order',
+          id: 'u11-l03-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'My brother, who lives in Hue, works as a nurse.',
+          explain:
+            'Mệnh đề không xác định nằm giữa hai dấu phẩy, bổ sung thông tin về my brother.',
+        },
+        {
+          kind: 'order',
+          id: 'u11-l03-c15',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'The man who called you this morning is waiting outside.',
+          explain:
+            'Mệnh đề xác định cho biết đang nói về người nào nên không có dấu phẩy.',
+        },
+        {
+          kind: 'fix',
+          id: 'u11-l03-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'The',
+            'Mekong,',
+            'who',
+            'flows',
+            'through',
+            'six',
+            'countries,',
+            'is',
+            'very',
+            'long.',
+          ],
+          wrongIndex: 2,
+          correction: 'which',
+          explain:
+            'Mekong là một con sông (vật) nên dùng which, không dùng who.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l03-c17',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'My grandfather, that is eighty, still goes jogging.',
+            'My grandfather who is eighty, still goes jogging.',
+            'My grandfather, who is eighty, still goes jogging.',
+          ],
+          answer: 2,
+          explain:
+            'Mệnh đề không xác định cần hai dấu phẩy và dùng who, không dùng that.',
+        },
+        {
+          kind: 'fill',
+          id: 'u11-l03-c18',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'The train was cancelled, ___ made me late for work.',
+          answers: ['which'],
+          explain: 'Which sau dấu phẩy nói về cả sự việc phía trước.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l03-c19',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'She said she was tired, that surprised everyone.',
+            'She said she was tired, which surprised everyone.',
+            'She said she was tired, what surprised everyone.',
+          ],
+          answer: 1,
+          explain:
+            'Sau dấu phẩy, muốn nói về cả ý phía trước thì dùng which. That và what không dùng được ở đây.',
+        },
       ],
     },
     {
@@ -765,6 +963,66 @@ export const UNIT_11: GrammarUnit = {
           bank: ['said', 'told'],
           explain: 'The class là người nghe đứng ngay sau, nên dùng told.',
         },
+        {
+          kind: 'order',
+          id: 'u11-l04-c15',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'She said that she had never been to Paris.',
+          explain:
+            'Hiện tại hoàn thành trong lời nói lùi thành had + V3 khi tường thuật.',
+        },
+        {
+          kind: 'order',
+          id: 'u11-l04-c16',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'He told me he would call me the next day.',
+          explain:
+            'Told cần có người nghe theo sau, will lùi thành would, tomorrow thành the next day.',
+        },
+        {
+          kind: 'fix',
+          id: 'u11-l04-c17',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'He',
+            'said',
+            'that',
+            'he',
+            'can',
+            'swim',
+            'when',
+            'he',
+            'was',
+            'five.',
+          ],
+          wrongIndex: 4,
+          correction: 'could',
+          explain: 'Can lùi thành could khi tường thuật.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l04-c18',
+          prompt: 'Chọn từ đúng',
+          sentence:
+            '"We are leaving tomorrow." -> They said they ___ the next day.',
+          options: ['leaving', 'are leaving', 'were leaving'],
+          answer: 2,
+          explain:
+            'Hiện tại tiếp diễn lùi thành quá khứ tiếp diễn: were leaving.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l04-c19',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'She said me she was tired.',
+            'She told me she was tired.',
+            'She told to me she was tired.',
+          ],
+          answer: 1,
+          explain:
+            'Told đi trực tiếp với người nghe, không có to. Said không đi trực tiếp với me.',
+        },
       ],
     },
     {
@@ -953,6 +1211,77 @@ export const UNIT_11: GrammarUnit = {
           answers: ['took'],
           bank: ['took', 'does take', 'did take'],
           explain: 'Bỏ does, và hiện tại đơn take lùi thành quá khứ đơn took.',
+        },
+        {
+          kind: 'choice',
+          id: 'u11-l05-c14',
+          prompt: 'Chọn phần đúng',
+          sentence: '"What time does the film start?" -> She asked me ___.',
+          options: [
+            'what time did the film start',
+            'what time does the film start',
+            'what time the film started',
+          ],
+          answer: 2,
+          explain:
+            'Câu hỏi tường thuật có trật tự câu kể và lùi thì: the film started.',
+        },
+        {
+          kind: 'fill',
+          id: 'u11-l05-c15',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence:
+            '"Where did you buy that jacket?" -> She asked me where I ___ that jacket.',
+          answers: ['had bought', 'bought'],
+          explain:
+            'Quá khứ đơn trong câu hỏi lùi thành quá khứ hoàn thành: had bought.',
+        },
+        {
+          kind: 'fix',
+          id: 'u11-l05-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'He',
+            'asked',
+            'me',
+            'whether',
+            'did',
+            'I',
+            'enjoyed',
+            'the',
+            'trip.',
+          ],
+          wrongIndex: 4,
+          correction: '',
+          explain:
+            'Câu hỏi tường thuật bỏ trợ động từ did và dùng trật tự câu kể.',
+        },
+        {
+          kind: 'fix',
+          id: 'u11-l05-c17',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'He',
+            'asked',
+            'me',
+            'what',
+            'I',
+            'will',
+            'do',
+            'after',
+            'graduation.',
+          ],
+          wrongIndex: 5,
+          correction: 'would',
+          explain: 'Câu hỏi tường thuật lùi thì: will lùi thành would.',
+        },
+        {
+          kind: 'order',
+          id: 'u11-l05-c18',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'She asked me how long I had lived there.',
+          explain:
+            'Câu hỏi tường thuật giữ trật tự chủ ngữ + động từ và lùi thì.',
         },
       ],
     },

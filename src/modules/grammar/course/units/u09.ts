@@ -2,7 +2,7 @@ import type { GrammarUnit } from '../types'
 
 export const UNIT_09: GrammarUnit = {
   id: 'u09',
-  order: 9,
+  order: 17,
   level: 'B1',
   title: 'Câu điều kiện',
   summary:
@@ -166,6 +166,71 @@ export const UNIT_09: GrammarUnit = {
           alternatives: ['If you fail what will you do?'],
           explain:
             'Câu hỏi nằm ở vế kết quả: What will you do. Vế if dùng hiện tại đơn: if you fail.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l01-c13',
+          prompt: 'Chọn từ đúng',
+          sentence: 'If you heat ice, it ___.',
+          options: ['will melted', 'melting', 'melts'],
+          answer: 2,
+          explain:
+            'Đây là sự thật luôn đúng (loại 0), nên cả hai vế dùng hiện tại đơn: melts.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l01-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'If it rains tomorrow, we ___ the match.',
+          options: ['cancelled', 'would cancel', 'will cancel'],
+          answer: 2,
+          explain:
+            'Loại 1: vế if dùng hiện tại đơn, vế kết quả dùng will + động từ nguyên mẫu.',
+        },
+        {
+          kind: 'fill',
+          id: 'u09-l01-c15',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'I ___ (be) really angry if he lies to me again.',
+          answers: ['will be', "'ll be"],
+          explain:
+            'Loại 1 nói về khả năng trong tương lai, vế kết quả dùng will + động từ nguyên mẫu.',
+        },
+        {
+          kind: 'fill',
+          id: 'u09-l01-c16',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'If you ___ (not / water) plants, they die.',
+          answers: ["don't water", 'do not water'],
+          explain:
+            "Loại 0 là quy luật chung, vế if dùng hiện tại đơn phủ định: don't water.",
+        },
+        {
+          kind: 'fix',
+          id: 'u09-l01-c17',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'If',
+            'she',
+            "doesn't",
+            'calls',
+            'me,',
+            'I',
+            'will',
+            'be',
+            'worried.',
+          ],
+          wrongIndex: 3,
+          correction: 'call',
+          explain: "Sau doesn't dùng động từ nguyên mẫu, không thêm -s.",
+        },
+        {
+          kind: 'order',
+          id: 'u09-l01-c18',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'If the weather is nice, we will go for a walk.',
+          explain:
+            'Vế if dùng hiện tại đơn, có dấu phẩy, vế kết quả dùng will + động từ nguyên mẫu.',
         },
       ],
     },
@@ -343,6 +408,69 @@ export const UNIT_09: GrammarUnit = {
           ],
           answer: 0,
           explain: 'Loại 2 cần đủ hai vế: were ở vế if và would ở vế kết quả.',
+        },
+        {
+          kind: 'order',
+          id: 'u09-l02-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'If I were you, I would apply for that job.',
+          explain:
+            'Câu khuyên dùng If I were you, sau đó là would + động từ nguyên mẫu.',
+        },
+        {
+          kind: 'order',
+          id: 'u09-l02-c15',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'She would be happier if she had more friends.',
+          alternatives: ['If she had more friends she would be happier.'],
+          explain:
+            'Vế kết quả đứng trước thì không có dấu phẩy, vế if dùng quá khứ đơn had.',
+        },
+        {
+          kind: 'fix',
+          id: 'u09-l02-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'What',
+            'would',
+            'you',
+            'do',
+            'if',
+            'you',
+            'find',
+            'a',
+            'wallet?',
+          ],
+          wrongIndex: 6,
+          correction: 'found',
+          explain:
+            'Loại 2: vế if dùng quá khứ đơn, nên find phải đổi thành found.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l02-c17',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'If I would be rich, I would travel.',
+            'If I would were rich, I travel.',
+            'If I were rich, I would travel.',
+          ],
+          answer: 2,
+          explain:
+            'Không dùng would trong vế if của loại 2. Vế if dùng quá khứ đơn (were), vế kết quả dùng would.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l02-c18',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'Will you help me if I asked?',
+            'Would you help me if I will ask?',
+            'Would you help me if I asked?',
+          ],
+          answer: 2,
+          explain:
+            'Loại 2 dùng would ở vế kết quả và quá khứ đơn asked ở vế if.',
         },
       ],
     },
@@ -529,6 +657,67 @@ export const UNIT_09: GrammarUnit = {
           explain:
             "Vế kết quả wouldn't have happened, vế if had listened (had + V3).",
         },
+        {
+          kind: 'fill',
+          id: 'u09-l03-c14',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence:
+            "If they ___ (leave) earlier, they wouldn't have missed the flight.",
+          answers: ['had left'],
+          explain: 'Loại 3: vế if dùng had + V3, nên là had left.',
+        },
+        {
+          kind: 'fix',
+          id: 'u09-l03-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'If',
+            'I',
+            'had',
+            'seen',
+            'the',
+            'sign,',
+            'I',
+            'would',
+            'of',
+            'stopped.',
+          ],
+          wrongIndex: 8,
+          correction: 'have',
+          explain:
+            'Dạng đúng là would have + V3. Không viết would of, vì of không phải trợ động từ.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l03-c16',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'If he studied harder, he would have passed the exam.',
+            'If he had studied harder, he would pass the exam last year.',
+            'If he had studied harder, he would have passed the exam.',
+          ],
+          answer: 2,
+          explain:
+            'Việc đã qua dùng had + V3 ở vế if và would have + V3 ở vế kết quả.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l03-c17',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Would you have gone to the party if they ___ you?',
+          options: ['invited', 'would invite', 'had invited'],
+          answer: 2,
+          explain:
+            'Vế kết quả là would have gone nên vế if cần had + V3: had invited.',
+        },
+        {
+          kind: 'order',
+          id: 'u09-l03-c18',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'Would you have accepted the job if they had offered it?',
+          explain:
+            'Câu hỏi loại 3: would + chủ ngữ + have + V3, rồi vế if dùng had + V3.',
+        },
       ],
     },
     {
@@ -701,6 +890,77 @@ export const UNIT_09: GrammarUnit = {
           answers: ['case'],
           explain: 'Ghi lại số để đề phòng mất điện thoại: in case.',
         },
+        {
+          kind: 'order',
+          id: 'u09-l04-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'You will not pass unless you study harder.',
+          alternatives: ['Unless you study harder you will not pass.'],
+          explain:
+            'Unless đã mang nghĩa phủ định nên động từ study ở thể khẳng định.',
+        },
+        {
+          kind: 'order',
+          id: 'u09-l04-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'Take an umbrella in case it rains.',
+          explain: 'In case + hiện tại đơn: mang ô để đề phòng trời mưa.',
+        },
+        {
+          kind: 'fix',
+          id: 'u09-l04-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            "I'll",
+            'take',
+            'a',
+            'sandwich',
+            'in',
+            'case',
+            'I',
+            'will',
+            'get',
+            'hungry.',
+          ],
+          wrongIndex: 7,
+          correction: '',
+          explain: 'Sau in case dùng hiện tại đơn, không dùng will.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l04-c16',
+          prompt: 'Chọn từ đúng',
+          sentence: 'You can borrow my car ___ you drive carefully.',
+          options: ['unless', 'in case', 'as long as'],
+          answer: 2,
+          explain:
+            'As long as nghĩa là miễn là, đặt điều kiện để được mượn xe.',
+        },
+        {
+          kind: 'fill',
+          id: 'u09-l04-c17',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: "I'll lend you the money ___ you pay it back next month.",
+          answers: [
+            'as long as',
+            'so long as',
+            'provided that',
+            'provided',
+            'if',
+          ],
+          explain:
+            'Điều kiện bắt buộc để cho mượn tiền nên dùng as long as (miễn là).',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l04-c18',
+          prompt: 'Chọn từ đúng',
+          sentence: 'I will leave a key under the mat ___ you forget yours.',
+          options: ['unless', 'in case', 'as long as'],
+          answer: 1,
+          explain:
+            'Để chìa khóa phòng khi bạn quên chìa của mình, nên dùng in case (phòng khi).',
+        },
       ],
     },
     {
@@ -850,6 +1110,70 @@ export const UNIT_09: GrammarUnit = {
           ],
           answer: 0,
           explain: 'Tiếc một việc đã qua dùng wish + had + V3: had told.',
+        },
+        {
+          kind: 'order',
+          id: 'u09-l05-c13',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'I wish I could speak Japanese fluently.',
+          explain:
+            'Wish + could nói về ước muốn có khả năng làm gì ở hiện tại.',
+        },
+        {
+          kind: 'order',
+          id: 'u09-l05-c14',
+          prompt: 'Sắp xếp thành câu đúng',
+          sentence: 'She wishes she had never lied to him.',
+          explain:
+            'Tiếc nuối chuyện đã qua dùng wish + had + V3, never đứng giữa had và V3.',
+        },
+        {
+          kind: 'fix',
+          id: 'u09-l05-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'I',
+            'wish',
+            'I',
+            "hadn't",
+            'buy',
+            'that',
+            'expensive',
+            'jacket.',
+          ],
+          wrongIndex: 4,
+          correction: 'bought',
+          explain: "Sau hadn't dùng V3 của buy là bought.",
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l05-c16',
+          prompt: 'Chọn câu nói về sự tiếc nuối trong quá khứ',
+          options: [
+            'I wish I were younger.',
+            'I wish I could swim.',
+            'I wish I had gone to bed earlier.',
+          ],
+          answer: 2,
+          explain: 'Tiếc nuối chuyện đã qua dùng wish + had + V3.',
+        },
+        {
+          kind: 'choice',
+          id: 'u09-l05-c17',
+          prompt: 'Chọn từ đúng',
+          sentence: "I don't have a sister. I wish I ___ one.",
+          options: ['had', 'have', 'would have'],
+          answer: 0,
+          explain: 'Ước điều trái với hiện tại dùng wish + quá khứ đơn: had.',
+        },
+        {
+          kind: 'fill',
+          id: 'u09-l05-c18',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'I wish I ___ (not / have) to work tomorrow.',
+          answers: ["didn't have", 'did not have'],
+          explain:
+            "Ước về hiện tại hoặc tương lai gần dùng wish + quá khứ đơn phủ định: didn't have.",
         },
       ],
     },

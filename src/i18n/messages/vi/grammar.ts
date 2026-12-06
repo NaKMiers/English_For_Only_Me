@@ -4,14 +4,14 @@ import type { Messages } from '../en'
 export const grammar: Messages['grammar'] = {
   meta: {
     description:
-      'Lộ trình các bài ngữ pháp ngắn giải thích bằng tiếng Việt, từ A1 đến C1, có sao, bài kiểm tra và ôn tập ngắt quãng.',
+      'Lộ trình các bài ngữ pháp ngắn giải thích bằng tiếng Việt, từ A1 đến C2, có sao, bài kiểm tra và ôn tập ngắt quãng.',
     lesson: 'Ngữ pháp: {title}',
     notes: 'Ghi chú: {title}',
     review: 'Ngữ pháp: ôn tập',
     checkpoint: 'Ngữ pháp: kiểm tra',
     weak: 'Ngữ pháp: điểm yếu',
   },
-  subtitle: 'Lộ trình ngữ pháp, A1 đến C1',
+  subtitle: 'Lộ trình ngữ pháp, A1 đến C2',
   loading: 'Đang tải lộ trình ngữ pháp',
   loadingLesson: 'Đang tải bài học',
   errorBoundary: {
@@ -28,7 +28,7 @@ export const grammar: Messages['grammar'] = {
   path: {
     title: 'Lộ trình ngữ pháp',
     intro:
-      '{count} bài ngắn từ A1 đến C1, mỗi bài khoảng 5 phút. Học xong một bài để mở bài tiếp theo; bài đã học sẽ mờ đi khi đến hạn ôn tập.',
+      '{count} bài ngắn từ A1 đến C2, mỗi bài khoảng 7 phút. Học xong một bài để mở bài tiếp theo; bài đã học sẽ mờ đi khi đến hạn ôn tập.',
     statStars: 'Sao',
     statLessons: 'Bài đã học',
     next: {
@@ -65,7 +65,7 @@ export const grammar: Messages['grammar'] = {
     startLesson: 'Bắt đầu học',
     redoLesson: 'Học lại',
     openNotes: 'Xem ghi chú',
-    introShort: '{count} bài ngắn từ A1 đến C1, mỗi bài khoảng 5 phút.',
+    introShort: '{count} bài ngắn từ A1 đến C2, mỗi bài khoảng 7 phút.',
     lesson: 'Bài {number}',
     current: 'Đang học',
     dueCount: '{count} cần ôn',

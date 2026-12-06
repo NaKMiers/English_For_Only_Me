@@ -2,7 +2,7 @@ import type { GrammarUnit } from '../types'
 
 export const UNIT_03: GrammarUnit = {
   id: 'u03',
-  order: 3,
+  order: 5,
   level: 'A2',
   title: 'Danh từ và mạo từ',
   summary:
@@ -145,6 +145,68 @@ export const UNIT_03: GrammarUnit = {
           explain:
             'Chair đếm được nên dùng a chair. Furniture không đếm được nên không đi với a và không có -s.',
         },
+        {
+          kind: 'order',
+          id: 'u03-l01-c13',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'We need some information about the hotel.',
+          explain:
+            'Information là danh từ không đếm được: không thêm -s, đi với some.',
+        },
+        {
+          kind: 'fill',
+          id: 'u03-l01-c14',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'I would like two ___ of coffee, please.',
+          answers: ['cups'],
+          bank: ['cups', 'cup', 'pieces'],
+          explain:
+            'Coffee không đếm được nên ta đếm bằng đơn vị: two cups of coffee.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l01-c15',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Her hair ___ long and black.',
+          options: ['are', 'is', 'have'],
+          answer: 1,
+          explain:
+            'Hair (tóc nói chung) là danh từ không đếm được nên đi với is.',
+        },
+        {
+          kind: 'fix',
+          id: 'u03-l01-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: [
+            'We',
+            'need',
+            'more',
+            'informations',
+            'about',
+            'the',
+            'trip.',
+          ],
+          wrongIndex: 3,
+          correction: 'information',
+          explain:
+            'Information không đếm được nên không có dạng số nhiều informations.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l01-c17',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'Can I have a piece of bread, please?',
+          explain:
+            'Bread không đếm được, nên dùng a piece of bread thay vì a bread.',
+        },
+        {
+          kind: 'fill',
+          id: 'u03-l01-c18',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'Your luggage ___ (be) very heavy.',
+          answers: ['is'],
+          explain: 'Luggage không đếm được nên đi với động từ số ít is.',
+        },
       ],
     },
     {
@@ -281,6 +343,58 @@ export const UNIT_03: GrammarUnit = {
           answer: 2,
           explain:
             'Honest có h câm nên là an honest. Useful đọc như "iu" nên phải là a useful, còn hour có h câm nên phải là an hour.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l02-c13',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'She ate an egg and a banana for breakfast.',
+          explain:
+            'Egg bắt đầu bằng âm nguyên âm nên dùng an, banana bắt đầu bằng phụ âm nên dùng a.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l02-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'My brother wants to be ___ astronaut.',
+          options: ['a', 'an'],
+          answer: 1,
+          explain: 'Astronaut bắt đầu bằng âm nguyên âm nên dùng an.',
+        },
+        {
+          kind: 'fill',
+          id: 'u03-l02-c15',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'I want to buy ___ European car.',
+          answers: ['a'],
+          bank: ['a', 'an'],
+          explain: 'European đọc là "yu-" (âm phụ âm) nên dùng a.',
+        },
+        {
+          kind: 'fix',
+          id: 'u03-l02-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['Do', 'you', 'have', 'a', 'eraser', 'in', 'your', 'bag?'],
+          wrongIndex: 3,
+          correction: 'an',
+          explain: 'Eraser bắt đầu bằng âm nguyên âm nên phải dùng an.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l02-c17',
+          prompt: 'Chọn cụm đúng',
+          options: ['a MP3 player', 'a umbrella', 'an MP3 player'],
+          answer: 2,
+          explain:
+            'MP3 đọc là "em-pi-three", bắt đầu bằng âm nguyên âm nên dùng an.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l02-c18',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'He is an honest man and a good father.',
+          explain:
+            'Honest có h câm nên dùng an, good bắt đầu bằng phụ âm nên dùng a.',
         },
       ],
     },
@@ -431,6 +545,62 @@ export const UNIT_03: GrammarUnit = {
           answer: 1,
           explain:
             'Cả hai người đều biết là cánh cửa nào (cửa của căn phòng này), nên dùng the.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l03-c13',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'I have the breakfast at seven.',
+            'I have breakfast at seven.',
+            'I have a breakfast at seven.',
+          ],
+          answer: 1,
+          explain:
+            'Tên bữa ăn nói chung (breakfast, lunch, dinner) không dùng mạo từ.',
+        },
+        {
+          kind: 'fill',
+          id: 'u03-l03-c14',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'Mai lives in Hue. ___ city is very beautiful.',
+          answers: ['The'],
+          bank: ['The', 'A', 'An'],
+          explain:
+            'Hue đã được nhắc ở câu trước nên city là điều cả hai bên đều biết: the.',
+        },
+        {
+          kind: 'fix',
+          id: 'u03-l03-c15',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['I', 'think', 'the', 'honesty', 'is', 'very', 'important.'],
+          wrongIndex: 2,
+          correction: '',
+          explain: 'Nói chung về một phẩm chất, khái niệm thì không dùng the.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l03-c16',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'Children need love and attention.',
+          explain:
+            'Nói chung về danh từ số nhiều hoặc không đếm được thì không cần the.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l03-c17',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Can you pass me ___ salt, please? It is on the table.',
+          options: ['a', 'an', 'the'],
+          answer: 2,
+          explain: 'Cả hai người đều biết lọ muối nào, nên dùng the.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l03-c18',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'I saw a cat. The cat was black.',
+          explain: 'Lần đầu nhắc dùng a cat, lần sau nhắc lại dùng the cat.',
         },
       ],
     },
@@ -583,6 +753,63 @@ export const UNIT_03: GrammarUnit = {
           explain:
             'Câu hỏi thường dùng any. Plans đếm được nên không dùng much, còn a lot phải có of.',
         },
+        {
+          kind: 'fix',
+          id: 'u03-l04-c13',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['We', "don't", 'have', 'some', 'milk', 'left.'],
+          wrongIndex: 3,
+          correction: 'any',
+          explain: 'Trong câu phủ định ta dùng any, không dùng some.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l04-c14',
+          prompt: 'Chọn từ đúng',
+          sentence: 'How ___ rice do you want?',
+          options: ['many', 'much', 'any'],
+          answer: 1,
+          explain: 'Rice không đếm được nên hỏi How much.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l04-c15',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'Do you have any brothers or sisters?',
+          explain:
+            'Câu hỏi dùng any, và brothers or sisters là danh từ đếm được số nhiều.',
+        },
+        {
+          kind: 'fix',
+          id: 'u03-l04-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['There', 'are', 'much', 'people', 'at', 'the', 'station.'],
+          wrongIndex: 2,
+          correction: 'many',
+          explain: 'People đếm được (số nhiều) nên dùng many, không dùng much.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l04-c17',
+          prompt: 'Chọn câu đúng',
+          options: [
+            'Tom has a lot of experience.',
+            'Tom has a lot experience.',
+            'Tom has many experience.',
+          ],
+          answer: 0,
+          explain:
+            'A lot phải đi kèm of trước danh từ, và experience không đếm được nên không dùng many.',
+        },
+        {
+          kind: 'fill',
+          id: 'u03-l04-c18',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'Is there ___ milk in the fridge?',
+          answers: ['any'],
+          bank: ['any', 'many', 'a'],
+          explain: 'Câu hỏi thông thường dùng any.',
+        },
       ],
     },
     {
@@ -731,6 +958,59 @@ export const UNIT_03: GrammarUnit = {
           correction: 'little',
           explain:
             'Water không đếm được nên dùng a little: There is a little water in the bottle.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l05-c13',
+          prompt: 'Chọn từ đúng',
+          sentence: 'Would you like ___ more rice?',
+          options: ['a few', 'a little', 'few'],
+          answer: 1,
+          explain: 'Rice không đếm được nên dùng a little.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l05-c14',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'There are only a few tickets left.',
+          explain: 'Tickets đếm được, và a few nghĩa là "một vài, còn một ít".',
+        },
+        {
+          kind: 'fill',
+          id: 'u03-l05-c15',
+          prompt: 'Điền từ vào chỗ trống',
+          sentence: 'Wait here. I will be back in ___ minutes.',
+          answers: ['a few'],
+          bank: ['a few', 'a little', 'little'],
+          explain: 'Minutes đếm được nên dùng a few.',
+        },
+        {
+          kind: 'fix',
+          id: 'u03-l05-c16',
+          prompt: 'Chạm vào từ sai',
+          tokens: ['She', 'drinks', 'a', 'few', 'milk', 'every', 'morning.'],
+          wrongIndex: 3,
+          correction: 'little',
+          explain: 'Milk không đếm được nên dùng a little, không dùng a few.',
+        },
+        {
+          kind: 'choice',
+          id: 'u03-l05-c17',
+          prompt: 'Chọn từ đúng',
+          sentence:
+            'Very ___ people in my village have a car; almost nobody does.',
+          options: ['few', 'a few', 'little'],
+          answer: 0,
+          explain:
+            'Gần như không ai có xe nên dùng few (rất ít), và people đếm được.',
+        },
+        {
+          kind: 'order',
+          id: 'u03-l05-c18',
+          prompt: 'Sắp xếp thành câu',
+          sentence: 'Can I have a little more time, please?',
+          explain:
+            'Time không đếm được nên dùng a little, đứng trước more time.',
         },
       ],
     },

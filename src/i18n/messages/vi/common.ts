@@ -38,7 +38,7 @@ export const common: Messages['common'] = {
       shortTitle: 'Ngữ pháp',
       skill: 'Ngữ pháp',
       description:
-        'Lộ trình bài ngữ pháp ngắn từ A1 đến C1, có sao, bài kiểm tra chặng và ôn tập cách quãng.',
+        'Lộ trình bài ngữ pháp ngắn từ A1 đến C2, có sao, bài kiểm tra chặng và ôn tập cách quãng.',
     },
     ielts: {
       title: 'Đề IELTS',

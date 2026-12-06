@@ -19,9 +19,11 @@ import {
 
 const UNIT_ID = /^u\d{2}$/
 const MIN_CARDS = 10
-const MAX_CARDS = 15
+const MAX_CARDS = 20
 const MIN_EXPLAIN = 3
 const MIN_PRACTICE = 8
+// A lesson session submits every practice card; the request schema allows 20.
+const MAX_PRACTICE = 16
 // Built from its code point so this file never contains the banned character.
 const EM_DASH = String.fromCharCode(0x2014)
 
@@ -163,6 +165,8 @@ function validateLesson(
     errors.push(`${where}: needs at least ${MIN_EXPLAIN} explain cards`)
   if (practiceCount < MIN_PRACTICE)
     errors.push(`${where}: needs at least ${MIN_PRACTICE} practice cards`)
+  if (practiceCount > MAX_PRACTICE)
+    errors.push(`${where}: needs at most ${MAX_PRACTICE} practice cards`)
   if (lesson.cards[0]?.kind !== 'explain')
     errors.push(`${where}: must open with an explain card`)
 

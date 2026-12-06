@@ -107,6 +107,30 @@ describe('buildGrammarPath', () => {
     expect(view.next).toMatchObject({ kind: 'lesson', lessonId: 'u02-l01' })
   })
 
+  // New units are inserted mid-path (units are ordered by level), so a unit
+  // the learner already started must stay open even when the unit now in
+  // front of it is not complete.
+  it('keeps a started unit open when the unit before it is not complete', () => {
+    const view = build({
+      lessonProgress: [passedLesson('u02-l01')],
+    })
+
+    expect(view.units[0]?.state).toBe('active')
+    expect(view.units[1]?.state).toBe('active')
+    expect(states(view, 1)?.slice(0, 3)).toEqual(['passed', 'open', 'locked'])
+    expect(view.units[2]?.state).toBe('locked')
+    expect(
+      isLessonUnlocked(
+        {
+          course: fixtureCourse,
+          lessonProgress: [passedLesson('u02-l01')],
+          unitProgress: [],
+        },
+        'u02-l02'
+      )
+    ).toBe(true)
+  })
+
   it('treats a test pass as passed with zero stars and no ladder', () => {
     const view = build({
       lessonProgress: [
