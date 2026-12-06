@@ -24,8 +24,8 @@ Vietnamese switch. The app degrades gracefully when optional services
   recall them on a seven-stage schedule spanning 44 days. Every recall answer
   shows the verdict with the Vietnamese meaning. Words can be looked up from a
   dictation correction or an IELTS passage.
-- Grammar: work through 12 units of short lessons (choice, fill, order and
-  fix-the-mistake cards), earn up to three stars, pass a unit checkpoint or test
+- Grammar: work through 36 units (180 short lessons, A1 to C2) of choice, fill,
+  order and fix-the-mistake cards, earn up to three stars, pass a unit checkpoint or test
   out, review lessons when they come due, and practise past mistakes.
 - IELTS: browse tests by series, launch a skill in practice (guided checks,
   evidence), mock (timed, no transcript) or drill (one question type), and read

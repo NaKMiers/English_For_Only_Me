@@ -153,3 +153,16 @@ here; this is the single canonical copy (no Claude-side duplicate).
 - Owner rule (2026-11-29): sync `docs/` only when the owner asks, never after
   each prompt. During a run of small changes, leave the docs alone and say a
   sync is pending.
+- 2026-12-06: grammar course grew from 12 to 36 units (180 lessons, A1 to C2,
+  3,245 cards; plan lived in the session scratchpad, not in `docs/`). Only
+  `docs/08-grammar.md` (2.1 unit table, 2.4 rules, 5.1 unit open, 6.3
+  checkpoint, 10 tests) plus one line each in 01 and 02 needed changes. Unit
+  ids are not in path order (`u13` is position 2): derive the unit table from
+  the `order` field, not from file names; a throwaway script that imports each
+  `course/units/uNN.ts` and prints `order`, `level`, `title` and lesson
+  `titleEn` is the fastest way to regenerate it. `docs/grammar/` no longer
+  exists, so do not link `grammar/README.md`. This run also caught the same
+  sync debt for dictation (`shortcuts.ts`, `GuidedAnswerInput`, global pointer
+  cursor), which went into 05 and 06 via one subagent while the driver did
+  08, 01, 02 and README. Prettier re-pads a whole markdown table when one row
+  gets wider, so a one-row edit can show a large `git diff --stat` for 06.

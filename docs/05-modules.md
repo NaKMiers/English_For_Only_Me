@@ -1041,14 +1041,16 @@ Files: `src/modules/dictation/preferences/{dictationPreferences,shortcuts}.ts` (
   errors.
 
 `shortcuts.ts` defines the keyboard model. `getDictationShortcutAction(event)` maps keys to a
-`DictationShortcutAction` (`check | escape | next | previous | replay`): `Alt` or `Meta`
+`DictationShortcutAction` (`check | escape | next | previous | replay`): `Alt` / Option
 alone (or `Alt+Space`) -> `replay`, `Enter` -> `check`, `Escape` -> `escape`, `Ctrl+]` ->
-`next`, `Ctrl+[` -> `previous`. `shouldIgnoreDictationShortcut` suppresses shortcuts while
+`next`, `Ctrl+[` -> `previous`. `Meta` (Command) no longer replays. `shouldIgnoreDictationShortcut` suppresses shortcuts while
 focus is inside editable elements (inputs, textareas, contentEditable, combobox/searchbox/
 spinbutton roles) unless the element opts in via `[data-dictation-shortcuts="allow"]`. The
-`useDictationShortcuts({ enabled, handlers })` hook binds one `window` keydown listener per
+`useDictationShortcuts({ enabled, handlers })` hook binds its `window` listeners once per
 `enabled` change and reads handlers through a ref, so it is not re-bound on every
-keystroke render.
+keystroke render. A bare `Alt` press is a tap: it only arms a pending flag on keydown and
+replays on keyup. Any other key in between (a chord), a window `blur` or the page turning
+hidden cancels the tap, so `Alt+Tab` never replays.
 
 ---
 

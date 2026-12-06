@@ -1,10 +1,10 @@
 # 08 - Grammar
 
 The Grammar module (`src/modules/grammar/**`) is a Duolingo-style course path:
-12 CEFR-levelled units of 5 lessons each, every lesson a short deck of
-Vietnamese-explained "explain" cards followed by practice cards (choice, fill,
-order, fix). The course is content-as-code (typed objects in
-`course/units/u01..u12.ts`, never stored in the database); only learner
+36 CEFR-levelled units (A1 to C2) of 5 lessons each, every lesson a short deck
+of Vietnamese-explained "explain" cards interleaved with practice cards
+(choice, fill, order, fix). The course is content-as-code (typed objects in
+`course/units/u01..u36.ts`, never stored in the database); only learner
 progress lives in MongoDB. Almost every rule is a pure function: the path view
 (`buildGrammarPath`), the card sets for review / checkpoint / weak-spot
 sessions (`buildPracticeSet`), grading (`gradeCard`), and the per-session write
@@ -24,8 +24,6 @@ Neighbours, not repeated here:
   (`src/requests/grammarSessionsApi.ts`): [04-api-reference.md](./04-api-reference.md).
 - The path page, lesson player and outbox save:
   [06-frontend.md section 9](./06-frontend.md#9-grammar-feature-ui).
-- Design notes, review decisions and the test plan for this "Grammar v3"
-  course: [grammar/README.md](./grammar/README.md).
 
 ---
 
@@ -35,7 +33,7 @@ Neighbours, not repeated here:
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `constants.ts`                       | Thresholds, sizes, session modes, `GRAMMAR_SESSIONS_URL`                                                                         | yes              |
 | `course/types.ts`                    | Course, unit, lesson and card types; `CardAnswer`; `isPracticeCard`                                                              | yes              |
-| `course/units/u01.ts` .. `u12.ts`    | The lesson data (`UNIT_01` .. `UNIT_12`)                                                                                         | yes              |
+| `course/units/u01.ts` .. `u36.ts`    | The lesson data (`UNIT_01` .. `UNIT_36`)                                                                                         | yes              |
 | `course/index.ts`                    | `GRAMMAR_COURSE`, `COURSE_ID_ALIASES`, the app-wide `grammarCourse` lookup                                                       | `server-only`    |
 | `course/courseLookup.ts`             | `buildCourseLookup`: O(1) unit / lesson / card index with alias resolution                                                       | yes              |
 | `course/validateCourse.ts`           | Structural checks for hand-written content                                                                                       | yes              |
@@ -78,9 +76,9 @@ Consumers outside the module:
 
 ```mermaid
 flowchart LR
-  C["GRAMMAR_COURSE<br/>course/index.ts"] --> U["GrammarUnit x12<br/>id uNN, order, level, title, summary"]
+  C["GRAMMAR_COURSE<br/>course/index.ts"] --> U["GrammarUnit x36<br/>id uNN, order, level, title, summary"]
   U --> L["GrammarLesson x5 per unit<br/>id uNN-lNN, title, titleEn, summary"]
-  L --> K["GrammarCard 10-15 per lesson<br/>id uNN-lNN-cNN"]
+  L --> K["GrammarCard 17-19 per lesson<br/>id uNN-lNN-cNN"]
   K --> E["explain<br/>title, body, formula?, examples, pitfall?"]
   K --> P["practice<br/>prompt, explain"]
   P --> CH["choice<br/>options 2-4, answer index"]
@@ -103,27 +101,57 @@ explanation fields (`title`, `summary`, `body`, `prompt`, `explain`, example
 
 ### 2.1 The shipped units
 
-Each `course/units/uNN.ts` exports `UNIT_NN: GrammarUnit`. Levels come from the
-`level` field; card counts are approximate (counted from `kind:` fields in the
-files at the time of writing), roughly 750 cards in total, about 190 explain
-and 560 practice. `course/index.ts` notes "~700 cards" and keeps the course
-`server-only` so this text never ships in the client bundle: pages pass one
-lesson's cards (or the path view) as props.
+Each `course/units/uNN.ts` exports `UNIT_NN: GrammarUnit`. The path order is
+the unit's `order` field (1..36), and units are grouped by CEFR level. Unit ids
+keep the order they were written in, so `u13` onwards were added later and sit
+between the original units (`u13` is path position 2, right after `u01`).
+`GRAMMAR_COURSE` in `course/index.ts` lists the units in path order and must
+match each unit's `order`. Counts at the time of writing: 180 lessons, 3,245
+cards (666 explain, 2,579 practice: 753 choice, 732 fill, 551 fix, 543 order);
+every lesson has 17-19 cards of which 14-15 are practice. `course/index.ts`
+keeps the course `server-only` so this text never ships in the client bundle:
+pages pass one lesson's cards (or the path view) as props.
 
-| Unit  | Level | Topic (English gloss of the Vietnamese title) |
-| ----- | ----- | --------------------------------------------- |
-| `u01` | A1    | The verb to be and basic sentences            |
-| `u02` | A1    | Present simple and continuous                 |
-| `u03` | A2    | Nouns and articles                            |
-| `u04` | A2    | The past                                      |
-| `u05` | A2    | The future                                    |
-| `u06` | B1    | Present perfect                               |
-| `u07` | B1    | Adjectives, adverbs and comparison            |
-| `u08` | B1    | Modal verbs                                   |
-| `u09` | B1    | Conditionals                                  |
-| `u10` | B1    | Passive, V-ing and to V                       |
-| `u11` | B2    | Relative clauses and reported speech          |
-| `u12` | C1    | Advanced IELTS grammar                        |
+Levels: A1 x4, A2 x6, B1 x11, B2 x7, C1 x6, C2 x2.
+
+| Order | Unit  | Level | Topic (English gloss of the Vietnamese title) | Lessons (`titleEn`)                                                                                                              |
+| ----- | ----- | ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `u01` | A1    | The verb to be and basic sentences            | be; be negatives and questions; there is/are; demonstratives; pronouns and possessives                                           |
+| 2     | `u13` | A1    | Nouns, possession and imperatives             | plural nouns; possessive 's; have got; imperatives and Let's; possessive pronouns                                                |
+| 3     | `u02` | A1    | Present simple and continuous                 | third person -s; do negatives and questions; adverbs of frequency; present continuous; simple or continuous                      |
+| 4     | `u14` | A1    | Questions, prepositions and conjunctions      | Wh- questions; how much/many/often; prepositions of place; prepositions of time; and, but, or, because, so                       |
+| 5     | `u03` | A2    | Nouns and articles                            | countable and uncountable; a or an; the or no article; quantifiers; a few and a little                                           |
+| 6     | `u15` | A2    | Pronouns and determiners                      | something/anyone/nowhere; reflexive pronouns and each other; too and enough; all, every, each; another, other, the other         |
+| 7     | `u04` | A2    | The past                                      | regular past; irregular past; did questions; past continuous; used to                                                            |
+| 8     | `u16` | A2    | Questions and basic verb patterns             | subject and object questions; questions ending in a preposition; like, would like, want; sequencing words; two objects           |
+| 9     | `u05` | A2    | The future                                    | will; be going to; present continuous for arrangements; will or going to; future time clauses                                    |
+| 10    | `u17` | A2    | Prepositions and fixed phrases                | movement prepositions; time prepositions; adjective + preposition; verb + preposition; preposition + V-ing                       |
+| 11    | `u06` | B1    | Present perfect                               | form; ever and never; already, yet, just; for and since; perfect or past simple                                                  |
+| 12    | `u18` | B1    | Perfect continuous and past habits            | present perfect continuous; simple vs continuous; been vs gone and first time; would vs used to; be used to vs get used to       |
+| 13    | `u07` | B1    | Adjectives, adverbs and comparison            | adjectives and adverbs; comparatives; superlatives; as...as; -ed and -ing adjectives                                             |
+| 14    | `u19` | B1    | Question tags and replies                     | question tags; indirect questions; so do I and neither do I; negative questions; short answers                                   |
+| 15    | `u08` | B1    | Modal verbs                                   | ability; must and have to; should; possibility; mustn't vs don't have to                                                         |
+| 16    | `u20` | B1    | More modal verbs                              | had better; would rather and prefer; present deduction; need and needn't; permission and requests                                |
+| 17    | `u09` | B1    | Conditionals                                  | zero and first; second; third; unless, in case, as long as; wishes                                                               |
+| 18    | `u21` | B1    | Linking ideas                                 | purpose; although and though; despite and however; reason and result; so...that and such...that                                  |
+| 19    | `u10` | B1    | Passive, V-ing and to V                       | present and past passive; other tenses and modals; verb + -ing; verb + to V; verbs that change meaning                           |
+| 20    | `u22` | B1    | Verb patterns and causatives                  | verb + object + to V; make, let, help; have/get something done; phrasal verbs; three-part phrasal verbs                          |
+| 21    | `u23` | B1    | More articles and word order                  | the with place names; no article (go to school); adjective order; compound nouns; adverb position                                |
+| 22    | `u11` | B2    | Relative clauses and reported speech          | who, which, that; whose, where, when; defining and non-defining; reported statements; reported questions                         |
+| 23    | `u24` | B2    | Advanced reported speech                      | reported commands; reporting verb + to V; reporting verb + V-ing or that; verb + object + preposition; impersonal passive        |
+| 24    | `u25` | B2    | Past modal verbs                              | past deduction; criticism and regret; could have and would have; needn't have; continuous and passive modals                     |
+| 25    | `u26` | B2    | Advanced future forms                         | future continuous; future perfect; future perfect continuous; future in the past; be about to, be likely to                      |
+| 26    | `u27` | B2    | Hypotheticals and wishes                      | wish + would; if only; it's time; would rather + someone; as if and as though                                                    |
+| 27    | `u28` | B2    | Determiners and advanced comparison           | both, either, neither; none of, no, all of; double comparatives; modifying comparisons; formal quantifiers                       |
+| 28    | `u29` | B2    | Passive and infinitive patterns               | get passive; passive infinitive and gerund; passive with two objects; adjective + to V; perfect infinitive and gerund            |
+| 29    | `u12` | C1    | Advanced IELTS grammar                        | past perfect; mixed conditionals; inversion for emphasis; participle clauses; cleft sentences                                    |
+| 30    | `u30` | C1    | Formal conditionals and the subjunctive       | inverted conditionals; if it weren't for and but for; were to and happen to; subjunctive after verbs; after adjectives and nouns |
+| 31    | `u31` | C1    | Emphasis and advanced inversion               | only + time phrase; no sooner and little did; so and such inversion; fronting; emphatic do and the very                          |
+| 32    | `u32` | C1    | Advanced clauses                              | preposition + which/whom; reduced relatives; sentence relative which; noun clauses; whatever, whoever, however                   |
+| 33    | `u33` | C1    | Cohesion                                      | substitution; ellipsis; nominalisation; advanced linkers (whereas, albeit); referencing                                          |
+| 34    | `u34` | C1    | Hedging and formal structures                 | seem and appear; tentative language; will and would for assumption; be to; perfect and passive participle clauses                |
+| 35    | `u35` | C2    | C2 structures (1)                             | concessive as and though; fixed subjunctive (come what may); extraposition; advanced clefts; inversion after as, than, nor       |
+| 36    | `u36` | C2    | Nuance and style (2)                          | distancing past; possessive + gerund; perfect modals in hypotheticals; conditionals without if; idiomatic modals                 |
 
 ### 2.2 Ids are permanent
 
@@ -151,20 +179,28 @@ bad content edit fails CI with a precise list. It runs in
 `scripts/checkGrammarUnits.ts` (`bun run grammar:check src/modules/grammar/course/units/u05.ts`),
 which also feeds every card's canonical answer back through the grader.
 
-| Scope    | Rule                                                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit     | id matches `uNN`; unique id and `order`; exactly `LESSONS_PER_UNIT` (5) lessons; non-empty title and summary                          |
-| Lesson   | id matches `<unitId>-lNN`; title, titleEn, summary set; 10-15 cards; at least 3 explain and 8 practice cards; first card is `explain` |
-| Card     | id matches `<lessonId>-cNN`, unique course-wide; no string contains an em dash                                                        |
-| explain  | title and body set; body at most 420 chars; at least one example                                                                      |
-| practice | prompt and explain set                                                                                                                |
-| choice   | 2-4 options, no duplicates after normalisation, `answer` index in range                                                               |
-| fill     | exactly one `___`; non-empty answers; optional bank of 2-6 unique tiles that contains `answers[0]`                                    |
-| order    | 3-14 words; every alternative uses the same word bag; no distractor equals a sentence word                                            |
-| fix      | 3+ tokens; `wrongIndex` in range; `correction` differs from the wrong token                                                           |
+| Scope    | Rule                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit     | id matches `uNN`; unique id and `order`; exactly `LESSONS_PER_UNIT` (5) lessons; non-empty title and summary                             |
+| Lesson   | id matches `<unitId>-lNN`; title, titleEn, summary set; 10-20 cards; at least 3 explain and 8-16 practice cards; first card is `explain` |
+| Card     | id matches `<lessonId>-cNN`, unique course-wide; no string contains an em dash                                                           |
+| explain  | title and body set; body at most 420 chars; at least one example                                                                         |
+| practice | prompt and explain set                                                                                                                   |
+| choice   | 2-4 options, no duplicates after normalisation, `answer` index in range                                                                  |
+| fill     | exactly one `___`; non-empty answers; optional bank of 2-6 unique tiles that contains `answers[0]`                                       |
+| order    | 3-14 words; every alternative uses the same word bag; no distractor equals a sentence word                                               |
+| fix      | 3+ tokens; `wrongIndex` in range; `correction` differs from the wrong token                                                              |
 
-The test file also checks unit orders run 1..n with no gaps and that every
-canonical answer grades as correct.
+The 16-practice-card cap exists because a lesson session submits every
+practice card in one request and `parseSessionRequest` accepts at most 20
+answers. The test file also checks unit orders run 1..n with no gaps and that
+every canonical answer grades as correct.
+
+Adding a unit: write `course/units/uNN.ts` (ids `uNN`, `uNN-lNN`, `uNN-lNN-cNN`),
+set `order` and `level`, import it in `course/index.ts` at its path position,
+and renumber the `order` of the units after it (and, because order is the path
+position, keep `GRAMMAR_COURSE` sorted the same way). Check it with
+`bun run grammar:check`.
 
 ---
 
@@ -211,8 +247,13 @@ the single place every path state is derived, covered by
 
 ### 5.1 Unit and lesson unlocking
 
-- **Unit open** (`isUnitOpen`): the first unit always; any other unit when the
-  previous unit has a `UnitProgress` row.
+- **Unit open** (`isUnitOpen(units, index, completed, started)`): the first
+  unit always; any unit the learner has already started (`started` = at least
+  one of its lessons passed); otherwise a unit whose previous unit has a
+  `UnitProgress` row. The `started` rule matters because units are ordered by
+  level and new units are inserted mid-path: a learner who had already passed
+  lessons of a unit keeps it open even when a newly inserted unit now stands in
+  front of it and is not complete.
 - **Lesson unlocked**: already passed, or (unit open and the previous lesson in
   the same unit passed; the first lesson of an open unit is always unlocked).
 - `isLessonUnlocked(input, lessonId)` applies the same rule for one lesson; the
@@ -399,16 +440,18 @@ updated..."). Each answer is then re-graded server-side, and
 `clearedAt = null`, reusing the stored `cardId` / `lessonId` when the row
 exists under an alias.
 
-**Checkpoint and test-out.** The attempt is `regular` when the unit is open
-and all its lessons are passed; otherwise it is a test-out (`testOut: true`),
-which the checkpoint page allows from any non-complete unit, including a
-locked one.
+**Checkpoint and test-out.** The attempt is `regular` when all the unit's
+lessons are passed (a unit with a passed lesson is always open, so no separate
+open check is needed); otherwise it is a test-out (`testOut: true`), which the
+checkpoint page allows from any non-complete unit, including a locked one.
 
-- Pass (`accuracy >= 0.8`): for every not-yet-complete unit up to and including
-  the target, write a `UnitProgress` row (`passedBy: 'checkpoint'` only for the
-  target unit on a regular attempt, else `'test'`), and mark each of their
-  unpassed lessons `passedBy: 'test'`, `completedAt: now` (no stars, no
-  ladder).
+- Pass (`accuracy >= 0.8`): on a regular attempt only the target unit is
+  completed (`UnitProgress` with `passedBy: 'checkpoint'`); an earlier unit
+  that is still incomplete (for example one inserted in front of a unit the
+  learner had finished) stays open and is not skipped. On a test-out, every
+  not-yet-complete unit up to and including the target gets a `UnitProgress`
+  row (`passedBy: 'test'`) and each of their unpassed lessons is marked
+  `passedBy: 'test'`, `completedAt: now` (no stars, no ladder).
 - Fail: no lesson or unit writes.
 - Misses are bumped only on a regular attempt: a test-out learner has never
   seen these lessons, so their misses are not weak spots yet.
@@ -537,16 +580,16 @@ index 0, plus the alias `old-u01-l01 -> u01-l01`. Helpers: `NOW`
 `passedLesson(lessonId, overrides)` (3 stars, stage 2, due in 2 days) and
 `lessonAnswers(lessonId, wrongIds)` (answer 0 for right, 1 for wrong).
 
-| Test file                                 | Covers                                                                     |
-| ----------------------------------------- | -------------------------------------------------------------------------- |
-| `course/validateCourse.test.ts`           | The shipped course passes validation; canonical answers grade correct      |
-| `grading/gradeCard.test.ts`               | Normalisation and per-kind grading                                         |
-| `path/buildGrammarPath.test.ts`           | Lesson / unit / checkpoint states, `next`, aliases                         |
-| `path/unitSummary.test.ts`                | Derived unit views, `levelProgress` / `currentLevel`, `advanceUnitSummary` |
-| `path/playerJourney.test.ts`              | `buildPlayerJourney` unit lookup per mode, `next`, next unit start         |
-| `session/parseSessionRequest.test.ts`     | Request shape bounds                                                       |
-| `session/planGrammarSessionWrite.test.ts` | Mode rules, rejections, test-out, ladder and miss writes                   |
-| `rng.test.ts`                             | Seeded determinism of `createRng` / `shuffle` / `sample`                   |
+| Test file                                 | Covers                                                                                       |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `course/validateCourse.test.ts`           | The shipped course passes validation; canonical answers grade correct; the practice-card cap |
+| `grading/gradeCard.test.ts`               | Normalisation and per-kind grading                                                           |
+| `path/buildGrammarPath.test.ts`           | Lesson / unit / checkpoint states, `next`, aliases, a started unit staying open              |
+| `path/unitSummary.test.ts`                | Derived unit views, `levelProgress` / `currentLevel`, `advanceUnitSummary`                   |
+| `path/playerJourney.test.ts`              | `buildPlayerJourney` unit lookup per mode, `next`, next unit start                           |
+| `session/parseSessionRequest.test.ts`     | Request shape bounds                                                                         |
+| `session/planGrammarSessionWrite.test.ts` | Mode rules, rejections, test-out, regular pass on a started unit, ladder and miss writes     |
+| `rng.test.ts`                             | Seeded determinism of `createRng` / `shuffle` / `sample`                                     |
 
 `grammarPath.e2e.ts` is a Playwright smoke flow (`playwright.config.ts`
 matches `**/*.e2e.ts`), skipped unless `PLAYWRIGHT_BASE_URL` and `MONGODB_URI`

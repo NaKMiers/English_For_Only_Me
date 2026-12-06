@@ -27,11 +27,6 @@ so you can jump from a doc statement to the exact file that backs it.
 | 08  | [08-grammar.md](./08-grammar.md)                       | Grammar domain logic under `src/modules/grammar`: course model, path building and lesson states, sessions and grading, progress and spaced review, checkpoints and test-out.                                                                                                                                              |
 | 09  | [09-ielts.md](./09-ielts.md)                           | IELTS domain logic under `src/modules/ielts`: test schema and versions, public views, attempts (practice / mock / drill), scoring and bands, writing grading, AI generation, audio and paper-layout helpers.                                                                                                              |
 
-## Feature plans
-
-- [grammar/](./grammar/README.md) - design, review decisions, test plan and
-  wireframe for the Grammar v3 course path.
-
 ## Quick orientation
 
 - Stack: Next.js 16 (App Router), React 19, TypeScript strict, MongoDB via
