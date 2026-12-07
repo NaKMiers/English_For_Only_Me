@@ -15,6 +15,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { Label } from '@/components/ui/label'
 import { ActionButton } from '@/components/ui/ActionButton'
 import { useMessages } from '@/i18n/client'
+import { cn } from '@/lib/utils'
 import { getDictationMediaKind } from '@/modules/dictation/mediaKind'
 import { getDictationStatusTone } from '@/modules/dictation/statusDisplay'
 import type { CaptionCue } from '@/modules/dictation/translations/captionOverlap'
@@ -30,7 +31,9 @@ import type {
 import { importYouTubeVideoApi } from '@/requests/dictationImportsApi'
 import { getDictationVideoDetailApi } from '@/requests/dictationVideosApi'
 
+import { dragHasFiles, getDroppedFile } from './AudioFileDrop'
 import { DictationAudioImportForm } from './DictationAudioImportForm'
+import { DictationAudioReplace } from './DictationAudioReplace'
 import { DictationCaptionManager } from './DictationCaptionManager'
 import { DictationVideoThumbnail } from './DictationVideoThumbnail'
 
@@ -99,10 +102,12 @@ function StatusMessage({
 }
 
 function SavedVideoPreview({
+  onVideoChange,
   segments,
   translationTracks,
   video,
 }: {
+  onVideoChange: (video: DictationVideoApiRecord) => void
   segments: DictationSegmentApiRecord[]
   translationTracks: TranslationTrack[]
   video: DictationVideoApiRecord
@@ -123,6 +128,7 @@ function SavedVideoPreview({
         // Before captions there are no sentences to step through: the plain
         // player is enough to check the file is the right one.
         <AudioPlayer
+          key={video.audioUrl}
           durationSec={video.durationSeconds ?? undefined}
           src={video.audioUrl}
         />
@@ -164,6 +170,12 @@ function SavedVideoPreview({
           />
         }
       />
+      {mediaKind === 'audio' ? (
+        <DictationAudioReplace
+          onReplaced={onVideoChange}
+          videoId={video.id}
+        />
+      ) : null}
     </>
   )
 }
@@ -183,6 +195,12 @@ export function DictationImportForm({
   // An upload in flight pins the source: switching away would unmount the
   // form while its save still lands.
   const [isAudioBusy, setIsAudioBusy] = useState(false)
+  // A file dropped on the panel while it showed YouTube: switch to audio with
+  // it picked. The key remounts the audio form for each drop.
+  const [droppedFile, setDroppedFile] = useState<{
+    file: File
+    key: number
+  } | null>(null)
   const [video, setVideo] = useState<DictationVideoApiRecord | null>(
     initialVideo
   )
@@ -203,6 +221,8 @@ export function DictationImportForm({
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const isEditMode = mode === 'edit'
+  // The audio form takes its own drops; the card only catches them on YouTube.
+  const acceptsPanelDrop = !video && source === 'youtube' && !isAudioBusy
 
   function handleSegmentChange(updatedSegment: DictationSegmentApiRecord) {
     setSegments(current =>
@@ -278,131 +298,159 @@ export function DictationImportForm({
 
   return (
     <div className="grid min-w-0 gap-5 lg:grid-cols-2 lg:items-start">
-      <ContentPanel
-        eyebrow={
-          isEditMode || video
-            ? t.admin.importForm.eyebrowVideo
-            : t.admin.importForm.eyebrowImport
-        }
-        title={
-          video
-            ? getDictationMediaKind(video) === 'audio'
-              ? t.admin.audioImport.savedTitle
-              : t.admin.importForm.savedTitle
-            : source === 'audio'
-              ? t.admin.audioImport.saveTitle
-              : t.admin.importForm.saveTitle
-        }
-        className={!video ? 'lg:col-span-2' : undefined}
+      {/* Dropping an audio file anywhere on the import card switches it to
+          the audio form with that file picked. */}
+      <div
+        className={cn('min-w-0', !video && 'lg:col-span-2')}
+        onDragOver={event => {
+          if (!acceptsPanelDrop || !dragHasFiles(event.dataTransfer)) return
+          event.preventDefault()
+          event.dataTransfer.dropEffect = 'copy'
+        }}
+        onDrop={event => {
+          if (!acceptsPanelDrop || !dragHasFiles(event.dataTransfer)) return
+          event.preventDefault()
+
+          const file = getDroppedFile(event.dataTransfer)
+
+          if (!file) return
+
+          setErrorMessage(null)
+          setSource('audio')
+          setDroppedFile(previous => ({
+            file,
+            key: (previous?.key ?? 0) + 1,
+          }))
+        }}
       >
-        {video ? (
-          <SavedVideoPreview
-            segments={segments}
-            translationTracks={translationTracks}
-            video={video}
-          />
-        ) : (
-          <>
-            <Segmented
-              label={t.admin.audioImport.sourceLabel}
-              value={source}
-              onChange={next => {
-                setSource(next)
-                setErrorMessage(null)
-              }}
-              options={[
-                {
-                  icon: (
-                    <MonitorPlay
-                      aria-hidden="true"
-                      className="size-4"
-                    />
-                  ),
-                  disabled: isAudioBusy,
-                  label: t.admin.audioImport.sourceYoutube,
-                  value: 'youtube',
-                },
-                {
-                  icon: (
-                    <Headphones
-                      aria-hidden="true"
-                      className="size-4"
-                    />
-                  ),
-                  label: t.admin.audioImport.sourceAudio,
-                  value: 'audio',
-                },
-              ]}
-              className="w-fit"
+        <ContentPanel
+          eyebrow={
+            isEditMode || video
+              ? t.admin.importForm.eyebrowVideo
+              : t.admin.importForm.eyebrowImport
+          }
+          title={
+            video
+              ? getDictationMediaKind(video) === 'audio'
+                ? t.admin.audioImport.savedTitle
+                : t.admin.importForm.savedTitle
+              : source === 'audio'
+                ? t.admin.audioImport.saveTitle
+                : t.admin.importForm.saveTitle
+          }
+        >
+          {video ? (
+            <SavedVideoPreview
+              onVideoChange={setVideo}
+              segments={segments}
+              translationTracks={translationTracks}
+              video={video}
             />
-
-            {source === 'audio' ? (
-              <>
-                <p className="text-ink-soft text-base leading-7 font-normal">
-                  {t.admin.audioImport.intro}
-                </p>
-                <DictationAudioImportForm
-                  onBusyChange={setIsAudioBusy}
-                  onSaved={saved =>
-                    showSavedVideo(saved, t.admin.audioImport.saved)
-                  }
-                />
-              </>
-            ) : (
-              <>
-                <p className="text-ink-soft text-base leading-7 font-normal">
-                  {t.admin.importForm.intro}
-                </p>
-
-                {/* The URL and its Save button share a row from sm. */}
-                <form
-                  className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
-                  onSubmit={handleVideoSubmit}
-                >
-                  <div className="grid gap-2">
-                    <Label
-                      htmlFor="youtube-import-url"
-                      className="font-sans text-xs font-semibold tracking-normal"
-                    >
-                      {t.admin.importForm.urlLabel}
-                    </Label>
-                    <Input
-                      id="youtube-import-url"
-                      value={youtubeUrl}
-                      onChange={event => setYoutubeUrl(event.target.value)}
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      className="border-line bg-surface rounded-control min-h-12 border font-semibold"
-                    />
-                  </div>
-
-                  <ActionButton
-                    type="submit"
-                    disabled={stage === 'savingVideo'}
-                    icon={
-                      <Save
+          ) : (
+            <>
+              <Segmented
+                label={t.admin.audioImport.sourceLabel}
+                value={source}
+                onChange={next => {
+                  setSource(next)
+                  setErrorMessage(null)
+                }}
+                options={[
+                  {
+                    icon: (
+                      <MonitorPlay
                         aria-hidden="true"
-                        className="size-5"
+                        className="size-4"
                       />
-                    }
-                  >
-                    {stage === 'savingVideo'
-                      ? t.admin.importForm.savingVideo
-                      : t.admin.importForm.saveVideo}
-                  </ActionButton>
-                </form>
-              </>
-            )}
-          </>
-        )}
+                    ),
+                    disabled: isAudioBusy,
+                    label: t.admin.audioImport.sourceYoutube,
+                    value: 'youtube',
+                  },
+                  {
+                    icon: (
+                      <Headphones
+                        aria-hidden="true"
+                        className="size-4"
+                      />
+                    ),
+                    label: t.admin.audioImport.sourceAudio,
+                    value: 'audio',
+                  },
+                ]}
+                className="w-fit"
+              />
 
-        {errorMessage ? (
-          <StatusMessage
-            tone="red"
-            message={errorMessage}
-          />
-        ) : null}
-        {message ? <StatusMessage message={message} /> : null}
-      </ContentPanel>
+              {source === 'audio' ? (
+                <>
+                  <p className="text-ink-soft text-base leading-7 font-normal">
+                    {t.admin.audioImport.intro}
+                  </p>
+                  <DictationAudioImportForm
+                    key={droppedFile?.key ?? 0}
+                    initialFile={droppedFile?.file ?? null}
+                    onBusyChange={setIsAudioBusy}
+                    onSaved={saved =>
+                      showSavedVideo(saved, t.admin.audioImport.saved)
+                    }
+                  />
+                </>
+              ) : (
+                <>
+                  <p className="text-ink-soft text-base leading-7 font-normal">
+                    {t.admin.importForm.intro}
+                  </p>
+
+                  {/* The URL and its Save button share a row from sm. */}
+                  <form
+                    className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                    onSubmit={handleVideoSubmit}
+                  >
+                    <div className="grid gap-2">
+                      <Label
+                        htmlFor="youtube-import-url"
+                        className="font-sans text-xs font-semibold tracking-normal"
+                      >
+                        {t.admin.importForm.urlLabel}
+                      </Label>
+                      <Input
+                        id="youtube-import-url"
+                        value={youtubeUrl}
+                        onChange={event => setYoutubeUrl(event.target.value)}
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        className="border-line bg-surface rounded-control min-h-12 border font-semibold"
+                      />
+                    </div>
+
+                    <ActionButton
+                      type="submit"
+                      disabled={stage === 'savingVideo'}
+                      icon={
+                        <Save
+                          aria-hidden="true"
+                          className="size-5"
+                        />
+                      }
+                    >
+                      {stage === 'savingVideo'
+                        ? t.admin.importForm.savingVideo
+                        : t.admin.importForm.saveVideo}
+                    </ActionButton>
+                  </form>
+                </>
+              )}
+            </>
+          )}
+
+          {errorMessage ? (
+            <StatusMessage
+              tone="red"
+              message={errorMessage}
+            />
+          ) : null}
+          {message ? <StatusMessage message={message} /> : null}
+        </ContentPanel>
+      </div>
 
       {video ? (
         <DictationCaptionManager

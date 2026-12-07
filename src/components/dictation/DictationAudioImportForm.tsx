@@ -1,9 +1,10 @@
 'use client'
 
-import { FileAudio, Save } from 'lucide-react'
-import { type FormEvent, useRef, useState } from 'react'
+import { Save } from 'lucide-react'
+import { type FormEvent, useState } from 'react'
 
 import { InlineNotice } from '@/components/common/InlineNotice'
+import { AudioFileDrop } from '@/components/dictation/AudioFileDrop'
 import { ActionButton } from '@/components/ui/ActionButton'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,20 +22,19 @@ import {
 type Stage = 'idle' | 'uploading' | 'saving'
 
 interface Props {
+  /**
+   * A file dropped on the import panel while it showed YouTube: the form
+   * opens with it already picked (the caller remounts the form per drop).
+   */
+  initialFile?: File | null
   /** True while a file uploads or the lesson saves (the caller locks its switch). */
   onBusyChange?: (busy: boolean) => void
   onSaved: (video: DictationVideoApiRecord) => void
 }
 
-const ACCEPT = '.mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac'
-
-/** Title-case guess from a file name: "the-lost-key_01.mp3" -> "the lost key 01". */
+/** The title the admin gave the file: its name without the extension. */
 export function titleFromFileName(name: string) {
-  return name
-    .replace(/\.[^.]+$/, '')
-    .replace(/[_-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  return name.replace(/\.[^.]+$/, '').trim()
 }
 
 /**
@@ -42,12 +42,24 @@ export function titleFromFileName(name: string) {
  * browser straight to Cloudinary (signed by our server), then the lesson row
  * is created; the caption step that follows is the same as for YouTube.
  */
-export function DictationAudioImportForm({ onBusyChange, onSaved }: Props) {
+export function DictationAudioImportForm({
+  initialFile = null,
+  onBusyChange,
+  onSaved,
+}: Props) {
   const t = useMessages()
   const text = t.admin.audioImport
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const [file, setFile] = useState<File | null>(null)
-  const [title, setTitle] = useState('')
+  // A dropped file passes the same type / size check as a picked one.
+  const [initialProblem] = useState(() =>
+    initialFile ? getAudioFileProblem(initialFile) : null
+  )
+  const usableInitialFile = initialProblem ? null : initialFile
+  const [file, setFile] = useState<File | null>(usableInitialFile)
+  const [title, setTitle] = useState(() =>
+    usableInitialFile ? titleFromFileName(usableInitialFile.name) : ''
+  )
+  // Once the admin types a title it is theirs; until then it follows the file.
+  const [isTitleEdited, setIsTitleEdited] = useState(false)
   const [stage, setStage] = useState<Stage>('idle')
   // The last file Cloudinary accepted: a failed save retries with it instead
   // of uploading (and orphaning) another copy.
@@ -55,39 +67,26 @@ export function DictationAudioImportForm({ onBusyChange, onSaved }: Props) {
     file: File
     result: UploadedDictationAudio
   } | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(() =>
+    initialProblem === 'type'
+      ? text.fileType
+      : initialProblem === 'size'
+        ? format(text.fileTooLarge, {
+            size: Math.round(DICTATION_AUDIO_MAX_BYTES / (1024 * 1024)),
+          })
+        : null
+  )
   const isBusy = stage !== 'idle'
-  const maxMb = Math.round(DICTATION_AUDIO_MAX_BYTES / (1024 * 1024))
 
   function changeStage(next: Stage) {
     setStage(next)
     onBusyChange?.(next !== 'idle')
   }
 
-  function pickFile(next: File | null) {
+  function pickFile(next: File) {
     setError(null)
-
-    if (!next) {
-      setFile(null)
-      return
-    }
-
-    const problem = getAudioFileProblem(next)
-
-    if (problem) {
-      setFile(null)
-      setError(
-        problem === 'type'
-          ? text.fileType
-          : format(text.fileTooLarge, { size: maxMb })
-      )
-      if (fileInputRef.current) fileInputRef.current.value = ''
-      return
-    }
-
     setFile(next)
-    // Pre-fill only an empty title: never overwrite what the admin typed.
-    setTitle(current => current || titleFromFileName(next.name))
+    if (!isTitleEdited) setTitle(titleFromFileName(next.name))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -136,34 +135,17 @@ export function DictationAudioImportForm({ onBusyChange, onSaved }: Props) {
       className="grid gap-4"
       onSubmit={handleSubmit}
     >
-      <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-        {/* Raw file input behind a real button (documented exception). */}
-        <input
-          ref={fileInputRef}
-          id="audio-import-file"
-          type="file"
-          accept={ACCEPT}
-          className="sr-only"
-          onChange={event => pickFile(event.target.files?.[0] ?? null)}
-        />
-        <ActionButton
-          type="button"
-          tone="paper"
-          disabled={isBusy}
-          icon={
-            <FileAudio
-              aria-hidden="true"
-              className="size-5"
-            />
-          }
-          onClick={() => fileInputRef.current?.click()}
-        >
-          {text.chooseFile}
-        </ActionButton>
-        <span className="text-ink-soft min-w-0 truncate text-sm">
-          {file ? file.name : format(text.fileHint, { size: maxMb })}
-        </span>
-      </div>
+      <AudioFileDrop
+        buttonLabel={text.chooseFile}
+        disabled={isBusy}
+        fileName={file?.name ?? null}
+        id="audio-import-file"
+        onInvalid={message => {
+          setFile(null)
+          setError(message)
+        }}
+        onPick={pickFile}
+      />
 
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="grid gap-2">
@@ -177,7 +159,11 @@ export function DictationAudioImportForm({ onBusyChange, onSaved }: Props) {
             id="audio-import-title"
             value={title}
             maxLength={240}
-            onChange={event => setTitle(event.target.value)}
+            onChange={event => {
+              setTitle(event.target.value)
+              // Clearing the field hands it back to the file name.
+              setIsTitleEdited(event.target.value.trim() !== '')
+            }}
             className="border-line bg-surface rounded-control min-h-12 border font-semibold"
           />
         </div>

@@ -33,8 +33,9 @@ beforeEach(() => {
 })
 
 describe('titleFromFileName', () => {
-  test('turns a file name into a readable title', () => {
-    expect(titleFromFileName('the-lost-key_01.mp3')).toBe('the lost key 01')
+  test('keeps the name the admin gave the file, minus the extension', () => {
+    expect(titleFromFileName('The Lost Key_01.mp3')).toBe('The Lost Key_01')
+    expect(titleFromFileName('podcast.ep.3.m4a')).toBe('podcast.ep.3')
   })
 })
 
@@ -61,14 +62,14 @@ describe('DictationAudioImportForm', () => {
 
     pick(container, new File(['x'], 'short-story.mp3', { type: 'audio/mpeg' }))
     expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe(
-      'short story'
+      'short-story'
     )
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Save Audio/ }))
     })
 
-    expect(create).toHaveBeenCalledWith({ ...UPLOADED, title: 'short story' })
+    expect(create).toHaveBeenCalledWith({ ...UPLOADED, title: 'short-story' })
     expect(onSaved).toHaveBeenCalledWith({ id: 'v1' })
     expect(onBusyChange).toHaveBeenCalledWith(true)
     expect(onBusyChange).toHaveBeenLastCalledWith(false)
@@ -94,5 +95,57 @@ describe('DictationAudioImportForm', () => {
 
     expect(upload).toHaveBeenCalledTimes(1)
     expect(create).toHaveBeenCalledTimes(2)
+  })
+
+  test('the title follows each new file until the admin edits it', () => {
+    const { container } = render(<DictationAudioImportForm onSaved={vi.fn()} />)
+    const title = () => screen.getByLabelText('Title') as HTMLInputElement
+
+    pick(container, new File(['x'], 'First.mp3', { type: 'audio/mpeg' }))
+    expect(title().value).toBe('First')
+
+    pick(container, new File(['x'], 'Second.mp3', { type: 'audio/mpeg' }))
+    expect(title().value).toBe('Second')
+
+    fireEvent.change(title(), { target: { value: 'My own name' } })
+    pick(container, new File(['x'], 'Third.mp3', { type: 'audio/mpeg' }))
+    expect(title().value).toBe('My own name')
+  })
+
+  test('a file dropped on the row is picked', () => {
+    const { container } = render(<DictationAudioImportForm onSaved={vi.fn()} />)
+    const zone = container.querySelector('#audio-import-file')
+      ?.parentElement as HTMLElement
+    const file = new File(['x'], 'Dropped.m4a', { type: 'audio/mp4' })
+
+    fireEvent.drop(zone, { dataTransfer: { files: [file], types: ['Files'] } })
+
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe(
+      'Dropped'
+    )
+    expect(screen.getByText('Dropped.m4a')).toBeTruthy()
+  })
+
+  test('opens with a dropped file, and refuses a wrong one', () => {
+    const good = render(
+      <DictationAudioImportForm
+        initialFile={new File(['x'], 'Story.mp3', { type: 'audio/mpeg' })}
+        onSaved={vi.fn()}
+      />
+    )
+
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe(
+      'Story'
+    )
+    good.unmount()
+
+    render(
+      <DictationAudioImportForm
+        initialFile={new File(['x'], 'notes.pdf', { type: 'application/pdf' })}
+        onSaved={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText('Choose an mp3 or m4a file.')).toBeTruthy()
   })
 })

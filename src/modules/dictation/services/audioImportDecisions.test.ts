@@ -4,6 +4,7 @@ import {
   getAudioFileProblem,
   isOwnAudioUrl,
   parseAudioImportRequest,
+  parseAudioReplaceRequest,
 } from './audioImportDecisions'
 
 const CLOUD = { cloudName: 'demo-cloud' }
@@ -128,5 +129,29 @@ describe('getAudioFileProblem', () => {
         type: 'audio/mpeg',
       })
     ).toBe('size')
+  })
+})
+
+describe('parseAudioReplaceRequest', () => {
+  const { title: _title, level: _level, ...file } = VALID
+
+  test('accepts the new file alone', () => {
+    expect(parseAudioReplaceRequest(file, CLOUD)).toEqual({
+      ok: true,
+      data: { ...file, durationSeconds: 93 },
+    })
+  })
+
+  test('applies the same file rules as an import', () => {
+    expect(
+      parseAudioReplaceRequest(
+        { ...file, audioPublicId: 'dictation/audio/other' },
+        CLOUD
+      ).ok
+    ).toBe(false)
+    expect(parseAudioReplaceRequest({ ...file, title: 'x' }, CLOUD).ok).toBe(
+      false
+    )
+    expect(parseAudioReplaceRequest(null, CLOUD).ok).toBe(false)
   })
 })

@@ -287,7 +287,8 @@ export const admin = {
     savedTitle: 'Saved audio lesson',
     saved: 'Audio saved. Add timed captions below to prepare it for practice.',
     chooseFile: 'Choose audio',
-    fileHint: 'mp3 or m4a, up to {size} MB',
+    fileHint: 'Drop an mp3 or m4a here, up to {size} MB',
+    dropHere: 'Drop the audio file here',
     fileType: 'Choose an mp3 or m4a file.',
     fileTooLarge: 'The file is empty or larger than {size} MB.',
     fileMissing: 'Choose an audio file first.',
@@ -295,6 +296,15 @@ export const admin = {
     uploading: 'Uploading',
     save: 'Save Audio',
     audioLesson: 'Audio lesson',
+    replaceFile: 'Replace audio',
+    replacing: 'Replacing',
+    replaceTitle: 'Replace the audio file?',
+    replaceDescription:
+      'The lesson will play {name}. The current file is deleted from storage for good.',
+    replaceConfirm: 'Replace',
+    replaced:
+      'Audio replaced. If the new recording is timed differently, upload its captions again.',
+    retry: 'Try again',
   },
   importForm: {
     urlOnlyDraft: 'URL-only draft',
@@ -461,6 +471,7 @@ export const admin = {
     audioFileInvalid: 'Upload the audio file again, then save.',
     audioImportFailed: 'Could not save this audio lesson.',
     audioAlreadySaved: 'This audio file is already a lesson.',
+    audioReplaceFailed: 'Could not replace the audio file.',
     audioUploadFailed: 'Could not upload this audio file. Try again.',
     uploadNotConfigured: 'Audio uploads are not set up on this server.',
     audioIndexMigrationNeeded:

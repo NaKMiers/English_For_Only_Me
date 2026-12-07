@@ -32,8 +32,8 @@ export async function AdminTrashPanel({
   const t = await getMessages()
 
   return (
-    <details className="group border-line bg-surface rounded-panel border p-4">
-      <summary className="soft-press hover-pop rounded-control flex w-fit cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+    <details className="group border-line bg-surface rounded-panel border">
+      <summary className="soft-press hover:bg-tint rounded-panel flex w-full cursor-pointer list-none items-center gap-2 p-4 transition-colors [&::-webkit-details-marker]:hidden">
         <ChevronDown
           aria-hidden="true"
           className="size-5 transition-transform group-open:rotate-180"
@@ -44,9 +44,9 @@ export async function AdminTrashPanel({
         <PageTag tone="pale">{videos.length}</PageTag>
       </summary>
 
-      <p className="text-ink-soft mt-3 text-xs">{t.admin.trash.hint}</p>
+      <p className="text-ink-soft px-4 text-xs">{t.admin.trash.hint}</p>
 
-      <ul className="mt-3 grid gap-2">
+      <ul className="grid gap-2 p-4 pt-3">
         {videos.map(video => (
           <li
             key={video.id}

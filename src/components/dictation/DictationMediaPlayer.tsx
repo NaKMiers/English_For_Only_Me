@@ -62,6 +62,8 @@ export function DictationMediaPlayer({
   if (getDictationMediaKind(video) === 'audio' && video.audioUrl)
     return (
       <DictationAudioPlayer
+        // A replaced file is a new player: clock, length and status restart.
+        key={video.audioUrl}
         audioUrl={video.audioUrl}
         className={className}
         currentIndex={currentIndex}

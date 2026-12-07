@@ -288,7 +288,8 @@ export const admin: Messages['admin'] = {
     saved:
       'Đã lưu audio. Thêm phụ đề có mốc thời gian bên dưới để bài sẵn sàng luyện tập.',
     chooseFile: 'Chọn audio',
-    fileHint: 'mp3 hoặc m4a, tối đa {size} MB',
+    fileHint: 'Kéo thả file mp3 hoặc m4a vào đây, tối đa {size} MB',
+    dropHere: 'Thả file audio vào đây',
     fileType: 'Hãy chọn file mp3 hoặc m4a.',
     fileTooLarge: 'File rỗng hoặc lớn hơn {size} MB.',
     fileMissing: 'Hãy chọn file audio trước.',
@@ -296,6 +297,15 @@ export const admin: Messages['admin'] = {
     uploading: 'Đang tải lên',
     save: 'Lưu audio',
     audioLesson: 'Bài audio',
+    replaceFile: 'Thay audio',
+    replacing: 'Đang thay',
+    replaceTitle: 'Thay file audio?',
+    replaceDescription:
+      'Bài học sẽ phát {name}. File hiện tại bị xoá vĩnh viễn khỏi kho lưu trữ.',
+    replaceConfirm: 'Thay',
+    replaced:
+      'Đã thay audio. Nếu bản ghi mới có thời gian khác, hãy tải lại phụ đề của nó.',
+    retry: 'Thử lại',
   },
   importForm: {
     urlOnlyDraft: 'Bản nháp chỉ có URL',
@@ -465,6 +475,7 @@ export const admin: Messages['admin'] = {
     audioFileInvalid: 'Hãy tải lại file audio rồi lưu.',
     audioImportFailed: 'Không thể lưu bài audio này.',
     audioAlreadySaved: 'File audio này đã là một bài học.',
+    audioReplaceFailed: 'Không thay được file audio.',
     audioUploadFailed: 'Không tải lên được file audio này. Hãy thử lại.',
     uploadNotConfigured: 'Máy chủ này chưa cấu hình tải lên audio.',
     audioIndexMigrationNeeded:

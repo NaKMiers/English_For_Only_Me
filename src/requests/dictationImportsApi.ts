@@ -125,3 +125,26 @@ export async function createDictationAudioLessonApi(payload: {
 
   return (await response.json()) as YouTubeImportResponse
 }
+
+export function getDictationAudioReplaceApiPath(videoId: string) {
+  return `/api/dictation/videos/${videoId}/audio`
+}
+
+/** Point a saved audio lesson at a freshly uploaded file (the old one is deleted). */
+export async function replaceDictationAudioApi(
+  videoId: string,
+  file: UploadedDictationAudio
+) {
+  const response = await fetch(getDictationAudioReplaceApiPath(videoId), {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(file),
+    cache: 'no-store',
+  })
+
+  if (!response.ok) throw new Error(await readApiError(response))
+
+  return (await response.json()) as { video: DictationVideoApiRecord }
+}

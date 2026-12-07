@@ -1,0 +1,13 @@
+[project]
+name = "audio-srt"
+version = "0.1.0"
+description = "Local tool: audio to dictation SRT (align a known transcript, or draft one)."
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "stable-ts>=2.17,<3",
+  "torch>=2.3",
+]
+
+[tool.uv]
+# A script folder, not an installable package.
+package = false

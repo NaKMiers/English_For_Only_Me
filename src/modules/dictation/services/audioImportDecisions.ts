@@ -1,5 +1,6 @@
 import {
   audioImportPayloadSchema,
+  audioReplacePayloadSchema,
   DICTATION_AUDIO_EXTENSIONS,
   DICTATION_AUDIO_FOLDER,
   DICTATION_AUDIO_MAX_BYTES,
@@ -64,6 +65,32 @@ function escapeRegex(input: string) {
  * Tying the two together means a lesson cannot stream one file while its
  * purge deletes another.
  */
+/**
+ * Validate a replace-file request: the same file rules as an import (our
+ * cloud, the dictation folder, URL bound to its public id), no title.
+ */
+export function parseAudioReplaceRequest(
+  body: unknown,
+  { cloudName }: { cloudName: string }
+) {
+  const parsed = audioReplacePayloadSchema.safeParse(body)
+
+  if (
+    !parsed.success ||
+    !parsed.data.audioPublicId.startsWith(`${DICTATION_AUDIO_FOLDER}/`) ||
+    !isOwnAudioUrl(parsed.data.audioUrl, cloudName, parsed.data.audioPublicId)
+  )
+    return { ok: false, status: 400, code: 'audioFileInvalid' } as const
+
+  return {
+    ok: true,
+    data: {
+      ...parsed.data,
+      durationSeconds: Math.round(parsed.data.durationSeconds),
+    },
+  } as const
+}
+
 export function isOwnAudioUrl(
   rawUrl: string,
   cloudName: string,

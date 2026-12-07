@@ -19,18 +19,26 @@ export const DICTATION_AUDIO_MIME_TYPES = [
 
 export const DICTATION_AUDIO_EXTENSIONS = ['.mp3', '.m4a'] as const
 
+/** The uploaded file, as the browser got it back from Cloudinary. */
+const audioFileFields = {
+  audioUrl: z.string().trim().url().max(2048),
+  audioPublicId: z.string().trim().min(1).max(512),
+  durationSeconds: z
+    .number()
+    .finite()
+    .min(0)
+    .max(24 * 60 * 60),
+}
+
 export const audioImportPayloadSchema = z
   .object({
     title: z.string().trim().min(1).max(240),
-    audioUrl: z.string().trim().url().max(2048),
-    audioPublicId: z.string().trim().min(1).max(512),
-    durationSeconds: z
-      .number()
-      .finite()
-      .min(0)
-      .max(24 * 60 * 60),
+    ...audioFileFields,
     level: z.enum(DICTATION_LEVELS).nullable().optional(),
   })
   .strict()
+
+/** Replacing a saved lesson's file: the new file only. */
+export const audioReplacePayloadSchema = z.object(audioFileFields).strict()
 
 export type AudioImportPayload = z.infer<typeof audioImportPayloadSchema>
