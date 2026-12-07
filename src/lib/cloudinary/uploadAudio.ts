@@ -83,24 +83,46 @@ export async function uploadAudioBuffer(
 
 export type SignedUploadKind = 'audio' | 'image'
 
+export interface SignedUploadOptions {
+  /** Cloudinary folder the file lands in. */
+  folder: string
+  /**
+   * Transcode an audio upload to mp3 synchronously (IELTS: the admin may
+   * upload a wav). Dictation uploads are already mp3/m4a and skip it, so a
+   * large file is never transcoded inside the upload request.
+   */
+  eagerMp3: boolean
+}
+
+const IELTS_UPLOAD_OPTIONS: Record<SignedUploadKind, SignedUploadOptions> = {
+  audio: { folder: 'ielts/audio', eagerMp3: true },
+  image: { folder: 'ielts/images', eagerMp3: false },
+}
+
 /**
- * Parameters for a browser-to-Cloudinary upload (admin only): scoped to the
- * `ielts/` folder, resource type from the kind, short-lived timestamp.
+ * Parameters for a browser-to-Cloudinary upload (admin only): scoped to one
+ * folder, resource type from the kind, short-lived timestamp. Without
+ * `options` it signs the IELTS editor's upload exactly as before.
  */
-export function createSignedUploadParams(kind: SignedUploadKind) {
+export function createSignedUploadParams(
+  kind: SignedUploadKind,
+  options: SignedUploadOptions = IELTS_UPLOAD_OPTIONS[kind],
+  { now = Date.now() }: { now?: number } = {}
+) {
   const config = getCloudinaryConfig()
-  const timestamp = Math.floor(Date.now() / 1000).toString()
-  const folder = kind === 'audio' ? 'ielts/audio' : 'ielts/images'
+  const timestamp = Math.floor(now / 1000).toString()
+  const { folder } = options
   const signed: Record<string, string> =
-    kind === 'audio'
+    kind === 'audio' && options.eagerMp3
       ? { eager: 'f_mp3', eager_async: 'false', folder, timestamp }
       : { folder, timestamp }
+  const resourceType = kind === 'audio' ? 'video' : 'image'
 
   return {
     apiKey: config.apiKey,
     cloudName: config.cloudName,
-    resourceType: kind === 'audio' ? 'video' : 'image',
-    uploadUrl: `https://api.cloudinary.com/v1_1/${config.cloudName}/${kind === 'audio' ? 'video' : 'image'}/upload`,
+    resourceType,
+    uploadUrl: `https://api.cloudinary.com/v1_1/${config.cloudName}/${resourceType}/upload`,
     params: { ...signed, signature: createSignature(signed, config.apiSecret) },
   }
 }

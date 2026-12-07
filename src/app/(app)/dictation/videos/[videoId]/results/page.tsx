@@ -29,6 +29,7 @@ import { toDictationVideoRecord } from '@/modules/dictation/services/dictationVi
 import { requirePageUser } from '@/lib/auth/currentUser'
 import { getVideoStatsForUser } from '@/modules/dictation/stats/videoStatsService'
 import { hasDictationTranscript } from '@/modules/dictation/videoReadiness'
+import { getDictationMediaKind } from '@/modules/dictation/mediaKind'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getMessages()
@@ -224,6 +225,7 @@ export default async function Page({ params }: Props) {
             thumbnailUrl={video.thumbnailUrl}
             title={video.title}
             videoId={videoId}
+            mediaKind={getDictationMediaKind(video)}
             youtubeVideoId={video.youtubeVideoId}
           />
         )}

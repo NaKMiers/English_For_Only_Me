@@ -10,6 +10,7 @@ import { en } from '@/i18n/messages/en'
 import { cn } from '@/lib/utils'
 
 import { FavoriteButton } from './FavoriteButton'
+import type { DictationMediaKind } from '@/modules/dictation/types'
 
 // No directive on purpose: server pages render these cards directly (only the
 // FavoriteButton hydrates), and BrowseVideoListClient renders the same markup
@@ -36,6 +37,7 @@ export interface BrowseVideoItem {
   inProgress: boolean
   thumbnailUrl: string | null
   youtubeVideoId: string | null
+  mediaKind: DictationMediaKind
 }
 
 function VideoCard({
@@ -73,6 +75,7 @@ function VideoCard({
       <div className="pointer-events-none relative">
         <DictationVideoThumbnail
           title={video.title}
+          mediaKind={video.mediaKind}
           thumbnailUrl={video.thumbnailUrl}
           youtubeVideoId={video.youtubeVideoId}
           sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw"

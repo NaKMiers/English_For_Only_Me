@@ -11,6 +11,7 @@ import { DictationTopicModel } from '@/models/dictation/DictationTopicModel'
 import { DictationTranscriptModel } from '@/models/dictation/DictationTranscriptModel'
 import { DictationVideoModel } from '@/models/dictation/DictationVideoModel'
 import { VocabOccurrenceModel } from '@/models/vocabulary/VocabOccurrenceModel'
+import { destroyCloudinaryAsset } from '@/lib/cloudinary/destroyAsset'
 import type { DictationLevel } from '@/modules/dictation/levels'
 
 import { slugify } from './slugify'
@@ -206,11 +207,14 @@ export async function restoreVideo(id: string) {
  * sentence but loses the link to the video. Refuses a video that is not
  * archived, so a live lesson always goes through the trash first.
  */
-export async function purgeVideo(id: string) {
-  const archived = await DictationVideoModel.exists({
-    _id: id,
-    status: 'archived',
-  })
+export async function purgeVideo(
+  id: string,
+  { destroyAsset = destroyCloudinaryAsset } = {}
+) {
+  const archived = await DictationVideoModel.findOne(
+    { _id: id, status: 'archived' },
+    { audioPublicId: 1 }
+  ).lean()
   if (!archived) return { ok: false as const }
 
   const byVideo = { videoId: id }
@@ -228,6 +232,9 @@ export async function purgeVideo(id: string) {
   ])
   // Last, so a failed cleanup leaves the video in the trash to retry.
   await DictationVideoModel.deleteOne({ _id: id, status: 'archived' })
+  // An audio lesson's file goes after the row: best effort, never blocks.
+  if (archived.audioPublicId)
+    await destroyAsset(archived.audioPublicId, 'video')
   return { ok: true as const }
 }
 

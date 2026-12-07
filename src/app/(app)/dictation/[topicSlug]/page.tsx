@@ -158,6 +158,7 @@ export default async function TopicPage({ params, searchParams }: PageProps) {
         <BrowseToolbar
           search={query.search}
           level={query.level}
+          media={query.media}
         />
 
         {searchResult ? (

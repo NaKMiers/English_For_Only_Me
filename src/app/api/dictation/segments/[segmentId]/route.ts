@@ -24,6 +24,7 @@ import { InvalidOwnerKeyError } from '@/lib/auth/ownerKey'
 import {
   getSegmentBuildGuardDecision,
   getSegmentEditGuardDecision,
+  editBreaksAudioTiming,
   parseSegmentEditRequest,
   parseSegmentIdParam,
 } from '@/modules/dictation/services/segmentRouteDecisions'
@@ -213,6 +214,14 @@ export async function PATCH(request: Request, context: RouteContext) {
         })
 
     if (guardDecision) return jsonError(guardDecision)
+
+    if (editBreaksAudioTiming({ edit: parsedBody.data, segment, video }))
+      return jsonError({
+        status: 400,
+        body: {
+          message: t.dictation.api.audioNeedsTimedTranscript,
+        },
+      })
 
     if (parsedBody.data.action === 'acceptWarning') {
       segment.warningAccepted = true

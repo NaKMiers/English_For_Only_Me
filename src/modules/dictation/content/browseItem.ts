@@ -1,5 +1,6 @@
 import type { BrowseVideoItem } from '@/components/dictation/browse/SectionAccordion'
 import type { DictationVideoApiRecord } from '@/modules/dictation/types'
+import { getDictationMediaKind } from '@/modules/dictation/mediaKind'
 import { hasDictationTranscript } from '@/modules/dictation/videoReadiness'
 
 /**
@@ -31,5 +32,6 @@ export function toBrowseItem(
     inProgress: inProgressSet.has(video.id),
     thumbnailUrl: video.thumbnailUrl,
     youtubeVideoId: video.youtubeVideoId,
+    mediaKind: getDictationMediaKind(video),
   }
 }

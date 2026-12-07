@@ -62,7 +62,7 @@ describe('HomeStudyDesk', () => {
 
     expect(html).toContain('5')
     expect(html).toContain('3')
-    expect(html).toContain('4 saved videos')
+    expect(html).toContain('4 saved lessons')
     expect(html).toContain('available')
     expect(html).toContain('7')
     expect(html).toContain('1')

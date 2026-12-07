@@ -5,6 +5,7 @@ import { PageTag } from '@/components/ui/PageTag'
 import { getMessages } from '@/i18n/server'
 
 import { AdminTrashVideoMenu } from './AdminTrashVideoMenu'
+import type { DictationMediaKind } from '@/modules/dictation/types'
 
 export interface AdminTrashVideo {
   id: string
@@ -13,6 +14,7 @@ export interface AdminTrashVideo {
   thumbnailUrl: string | null
   title: string
   youtubeVideoId: string | null
+  mediaKind: DictationMediaKind
 }
 
 /**
@@ -52,6 +54,7 @@ export async function AdminTrashPanel({
           >
             <DictationVideoThumbnail
               title={video.title}
+              mediaKind={video.mediaKind}
               thumbnailUrl={video.thumbnailUrl}
               youtubeVideoId={video.youtubeVideoId}
               sizes="96px"

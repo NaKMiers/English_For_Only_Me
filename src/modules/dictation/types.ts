@@ -87,12 +87,24 @@ export interface DictationCueRecord {
   endMs: number | null
 }
 
+/**
+ * Where a lesson's sound comes from. Every other part of a lesson (transcript,
+ * segments, sessions, review) is shared; only the player differs.
+ */
+export const DICTATION_MEDIA_KINDS = ['youtube', 'audio'] as const
+
+export type DictationMediaKind = (typeof DICTATION_MEDIA_KINDS)[number]
+
 export interface DictationVideoApiRecord {
   id: string
-  sourceType: 'youtube'
+  sourceType: DictationMediaKind
   title: string
-  youtubeUrl: string
+  /** Null for audio lessons. */
+  youtubeUrl: string | null
   youtubeVideoId: string | null
+  /** Cloudinary URL of an audio lesson's file; null for YouTube. */
+  audioUrl: string | null
+  audioPublicId: string | null
   sourceUrl: string | null
   channelTitle: string | null
   thumbnailUrl: string | null

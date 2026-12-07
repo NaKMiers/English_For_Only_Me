@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
 
-import { parseTranscriptRequest } from './transcriptRouteDecisions'
+import {
+  getAudioTranscriptGate,
+  parseTranscriptRequest,
+} from './transcriptRouteDecisions'
 
 const videoId = '507f1f77bcf86cd799439011'
 
@@ -72,5 +75,57 @@ That matters in IELTS listening.`,
         },
       },
     })
+  })
+})
+
+describe('getAudioTranscriptGate', () => {
+  const audio = { sourceType: 'audio' as const }
+  const youtube = { sourceType: 'youtube' as const }
+
+  test('refuses an untimed primary transcript on an audio lesson', () => {
+    expect(
+      getAudioTranscriptGate({
+        qualityFlags: ['manualText', 'untimed'],
+        role: 'primary',
+        video: audio,
+      })
+    ).toBe('audioNeedsTimedTranscript')
+  })
+
+  test('accepts a timed primary transcript on an audio lesson', () => {
+    expect(
+      getAudioTranscriptGate({
+        qualityFlags: ['captionFile', 'timed'],
+        role: 'primary',
+        video: audio,
+      })
+    ).toBe(null)
+  })
+
+  test('leaves audio translation tracks alone', () => {
+    expect(
+      getAudioTranscriptGate({
+        qualityFlags: ['untimed'],
+        role: 'translation',
+        video: audio,
+      })
+    ).toBe(null)
+  })
+
+  test('keeps accepting untimed YouTube transcripts', () => {
+    expect(
+      getAudioTranscriptGate({
+        qualityFlags: ['untimed'],
+        role: 'primary',
+        video: youtube,
+      })
+    ).toBe(null)
+    expect(
+      getAudioTranscriptGate({
+        qualityFlags: ['untimed'],
+        role: 'primary',
+        video: {},
+      })
+    ).toBe(null)
   })
 })

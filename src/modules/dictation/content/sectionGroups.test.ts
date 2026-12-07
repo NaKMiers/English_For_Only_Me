@@ -17,6 +17,7 @@ const video = (
   inProgress: false,
   thumbnailUrl: null,
   youtubeVideoId: null,
+  mediaKind: 'youtube',
   ...over,
 })
 

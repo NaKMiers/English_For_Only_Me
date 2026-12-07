@@ -35,6 +35,8 @@ function buildVideo(
     updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     youtubeUrl: 'https://www.youtube.com/watch?v=abc123abc12',
     youtubeVideoId: 'abc123abc12',
+    audioUrl: null,
+    audioPublicId: null,
     ...override,
   }
 }

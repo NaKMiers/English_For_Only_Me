@@ -43,3 +43,85 @@ export async function importYouTubeVideoApi(
 
   return (await response.json()) as YouTubeImportResponse
 }
+
+export const DICTATION_AUDIO_IMPORT_API_PATH = '/api/dictation/imports/audio'
+export const DICTATION_UPLOAD_SIGN_API_PATH = '/api/dictation/uploads/sign'
+
+interface SignedAudioUpload {
+  apiKey: string
+  params: Record<string, string>
+  uploadUrl: string
+}
+
+export interface UploadedDictationAudio {
+  audioPublicId: string
+  audioUrl: string
+  durationSeconds: number
+}
+
+/**
+ * Sign on our server, then upload the file straight from the browser to
+ * Cloudinary, so a large mp3 never passes through a route handler.
+ */
+export async function uploadDictationAudioApi(
+  file: File,
+  { signal }: { signal?: AbortSignal } = {}
+): Promise<UploadedDictationAudio> {
+  const signResponse = await fetch(DICTATION_UPLOAD_SIGN_API_PATH, {
+    method: 'POST',
+    cache: 'no-store',
+    signal,
+  })
+
+  if (!signResponse.ok) throw new Error(await readApiError(signResponse))
+
+  const signed = (await signResponse.json()) as SignedAudioUpload
+  const form = new FormData()
+
+  form.set('file', file)
+  form.set('api_key', signed.apiKey)
+
+  for (const [key, value] of Object.entries(signed.params)) form.set(key, value)
+
+  const response = await fetch(signed.uploadUrl, {
+    method: 'POST',
+    body: form,
+    signal,
+  })
+  const payload = (await response.json().catch(() => ({}))) as {
+    duration?: number
+    public_id?: string
+    secure_url?: string
+  }
+
+  // Cloudinary's own error text is English and technical: the form shows its
+  // translated fallback instead.
+  if (!response.ok || !payload.secure_url || !payload.public_id)
+    throw new Error('')
+
+  return {
+    audioPublicId: payload.public_id,
+    audioUrl: payload.secure_url,
+    durationSeconds: Number(payload.duration ?? 0),
+  }
+}
+
+export async function createDictationAudioLessonApi(payload: {
+  audioPublicId: string
+  audioUrl: string
+  durationSeconds: number
+  title: string
+}) {
+  const response = await fetch(DICTATION_AUDIO_IMPORT_API_PATH, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    cache: 'no-store',
+  })
+
+  if (!response.ok) throw new Error(await readApiError(response))
+
+  return (await response.json()) as YouTubeImportResponse
+}

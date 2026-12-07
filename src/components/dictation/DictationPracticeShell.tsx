@@ -13,7 +13,7 @@ import { DictationControls } from '@/components/dictation/DictationControls'
 import { DictationFullTranscript } from '@/components/dictation/DictationFullTranscript'
 import { DictationPracticeHeader } from '@/components/dictation/DictationPracticeHeader'
 import { DictationTranslation } from '@/components/dictation/DictationTranslation'
-import { DictationYoutubePlayer } from '@/components/dictation/DictationYoutubePlayer'
+import { DictationMediaPlayer } from '@/components/dictation/DictationMediaPlayer'
 import {
   PracticeFinish,
   type PracticeNextVideo,
@@ -48,7 +48,8 @@ import {
   createLocalDictationAttempt,
   type CharCorrectionResult,
 } from '@/modules/dictation/correction'
-import type { YoutubePlayerStatus } from '@/modules/dictation/player/useYoutubeDictationPlayer'
+import { isAudioLesson } from '@/modules/dictation/mediaKind'
+import type { PlayerController } from '@/modules/dictation/player/playerController'
 import type { VideoTopicRecord } from '@/modules/dictation/practice/topicRecord'
 import {
   buildAttemptWrite,
@@ -89,25 +90,15 @@ import {
   startOrResumeDictationSessionApi,
 } from '@/requests/dictationSessionsApi'
 
-interface PlayerController {
-  canReplay: boolean
-  getCurrentTimeMs: () => number | null
-  message: string
-  pause: () => void
-  playFromMs: (startMs: number) => void
-  playSegment: (
-    startMs: number,
-    endMs: number,
-    options?: { loop?: boolean }
-  ) => void
-  replay: () => void
-  seekToMs: (startMs: number, options: { play: boolean }) => void
-  status: YoutubePlayerStatus
-}
-
 type PracticeVideo = Pick<
   DictationVideoApiRecord,
-  'id' | 'level' | 'title' | 'youtubeVideoId'
+  | 'audioUrl'
+  | 'durationSeconds'
+  | 'id'
+  | 'level'
+  | 'sourceType'
+  | 'title'
+  | 'youtubeVideoId'
 > & { topicId?: string | null }
 
 /**
@@ -939,6 +930,29 @@ export function DictationPracticeShell({
     [playerController, segments, shouldContinuePlayback]
   )
 
+  // Audio rail: this run's progress (the sentences behind the cursor, the
+  // same measure as the video's progress strip, so a replayed lesson starts
+  // empty again), and a click that picks a sentence. It moves whatever the
+  // active tab moves: the typed sentence, or the caption being watched.
+  const railDoneIds = useMemo(() => {
+    if (isReview) return new Set<string>()
+
+    const done = isCompleted ? segments : segments.slice(0, currentIndex)
+
+    return new Set(done.map(segment => segment.id))
+  }, [currentIndex, isCompleted, isReview, segments])
+
+  const handleRailSeek = useCallback(
+    (index: number) => {
+      if (activeView === 'transcript') goToCaption(index)
+      // The sentence already being typed: hear it again (and count the
+      // replay) instead of resetting it.
+      else if (index === currentIndex) replayCurrentSegment()
+      else goToIndex(index)
+    },
+    [activeView, currentIndex, goToCaption, goToIndex, replayCurrentSegment]
+  )
+
   const handleControlsGoPrevious = useCallback(() => {
     if (activeView === 'transcript') goToCaption(activeCaptionIndex - 1)
     else goPrevious()
@@ -1608,7 +1622,10 @@ export function DictationPracticeShell({
   // `max` stacks the video above the tabs, so the whole body scrolls as one
   // column there. Every other size keeps the two-column split on lg, where the
   // video and the practice/transcript pane each own their scrollbar.
-  const isVideoStacked = preferences.videoSize === 'max'
+  const isAudio = isAudioLesson(video)
+  // An audio lesson has no frame beside the practice pane: one column, the
+  // player bar on top, like the video's `max` size.
+  const isVideoStacked = isAudio || preferences.videoSize === 'max'
   // Before Start, the practice column is one big start panel as tall as the
   // video beside it: the row sizes to the video instead of the viewport.
   const isReadyPanel = activeView === 'practice' && !hasStarted && !isCompleted
@@ -1691,6 +1708,7 @@ export function DictationPracticeShell({
               canGoNext={canGoToNextCaption}
               canGoPrevious={canGoToPreviousCaption}
               canReplay={playerController.canReplay}
+              hasVideo={!isAudio}
               isVideoHidden={preferences.isVideoHidden}
               onAnswerTextSizeChange={answerTextSize =>
                 setPreferences(currentPreferences => ({
@@ -1764,7 +1782,9 @@ export function DictationPracticeShell({
             </TabsList>
           </div>
 
-          {hasStarted && !isCompleted && !isReview ? (
+          {/* The audio rail already fills in each finished sentence, so an
+              audio lesson skips this second progress bar. */}
+          {hasStarted && !isCompleted && !isReview && !isAudio ? (
             <PracticeProgressStrip
               current={currentIndex}
               total={segments.length}
@@ -1776,31 +1796,50 @@ export function DictationPracticeShell({
               'grid min-h-0 min-w-0 flex-1 items-start gap-2 overflow-y-auto',
               !isVideoStacked && 'lg:overflow-hidden',
               isReadyPanel && 'content-start',
-              VIDEO_GRID_CLASS_NAME[preferences.videoSize]
+              isAudio
+                ? 'grid-cols-1'
+                : VIDEO_GRID_CLASS_NAME[preferences.videoSize]
             )}
           >
             <div
               className={cn(
                 'min-w-0 self-start',
+                // The audio bar is one slim row: it stays in view while the
+                // pane below scrolls (sentences, the full transcript).
+                isAudio && 'bg-surface max-sm:bg-board sticky top-0 z-10',
                 !isVideoStacked &&
                   'lg:h-full lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:pr-1'
               )}
             >
-              <DictationYoutubePlayer
+              <DictationMediaPlayer
+                // The rail marks what the active tab is on: the typed
+                // sentence, or the caption being watched.
+                currentIndex={activeCaptionIndex}
+                doneIds={railDoneIds}
                 hidden={preferences.isVideoHidden}
                 onControllerChange={handleControllerChange}
                 onHiddenChange={hidden =>
                   updateSessionPreferences({ isVideoHidden: hidden })
                 }
+                // Pausing on the bar ends a caption loop, so the Repeat
+                // toggle never claims a loop that is no longer running.
+                onPause={() => setIsRepeatingCaption(false)}
+                // Review is one sentence and a finished run shows its end
+                // screen: the rail shows progress there, but jumps nowhere.
+                onSeekSegment={
+                  activeView === 'practice' && (isReview || isCompleted)
+                    ? undefined
+                    : handleRailSeek
+                }
                 playbackSpeed={preferences.playbackSpeed}
+                segments={segments}
                 timing={{
                   endMs: currentSegment.endMs,
                   startMs: currentSegment.startMs,
                 }}
                 className="max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none!"
-                title={video.title}
+                video={video}
                 videoSize={preferences.videoSize}
-                youtubeVideoId={video.youtubeVideoId}
               />
             </div>
 

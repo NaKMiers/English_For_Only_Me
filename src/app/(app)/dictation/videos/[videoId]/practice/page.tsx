@@ -236,10 +236,13 @@ export default async function Page({ params, searchParams }: Props) {
           topicRecord={topicRecord}
           translationLanguages={translations.languages}
           video={{
+            audioUrl: videoRecord.audioUrl,
+            durationSeconds: videoRecord.durationSeconds,
             id: videoRecord.id,
             level: videoRecord.level,
             title: videoRecord.title,
             topicId: videoRecord.topicId,
+            sourceType: videoRecord.sourceType,
             youtubeVideoId: videoRecord.youtubeVideoId,
           }}
         />

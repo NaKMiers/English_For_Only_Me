@@ -172,4 +172,87 @@ describe('YouTube dictation player hook', () => {
     expect(player.pauseVideo).toHaveBeenCalledTimes(1)
     expect(result.current.status).toBe('ready')
   })
+
+  test('paused seek on an audio adapter never plays (no blip)', () => {
+    const player: YoutubeDictationPlayerAdapter = {
+      getCurrentTime: vi.fn(() => 0),
+      pauseVideo: vi.fn(),
+      playVideo: vi.fn(),
+      primesPausedSeek: false,
+      seekTo: vi.fn(),
+      setPlaybackRate: vi.fn(),
+    }
+    const { result } = renderHook(() =>
+      useYoutubeDictationPlayer({
+        playbackSpeed: 1,
+        timing: { endMs: 5000, startMs: 1000 },
+      })
+    )
+
+    act(() => result.current.attachPlayer(player))
+    act(() => result.current.seekToMs(28000, { play: false }))
+
+    expect(player.seekTo).toHaveBeenLastCalledWith(28, true)
+    expect(player.playVideo).not.toHaveBeenCalled()
+    expect(player.pauseVideo).toHaveBeenCalled()
+    expect(result.current.status).toBe('ready')
+  })
+
+  test('an error cancels the pending window stop (it stays an error)', () => {
+    vi.useFakeTimers()
+
+    const player: YoutubeDictationPlayerAdapter = {
+      getCurrentTime: vi.fn(() => 0),
+      pauseVideo: vi.fn(),
+      playVideo: vi.fn(),
+      seekTo: vi.fn(),
+    }
+    const { result } = renderHook(() =>
+      useYoutubeDictationPlayer({
+        playbackSpeed: 1,
+        timing: { endMs: 2000, startMs: 1000 },
+      })
+    )
+
+    act(() => result.current.attachPlayer(player))
+    act(() => result.current.replay())
+    act(() => result.current.markError())
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+
+    expect(result.current.status).toBe('error')
+  })
+
+  test('a window past the end of the media stops at the real end', () => {
+    vi.useFakeTimers()
+
+    let currentTime = 9.96
+    const player: YoutubeDictationPlayerAdapter = {
+      getCurrentTime: vi.fn(() => currentTime),
+      getDuration: () => 10,
+      pauseVideo: vi.fn(),
+      playVideo: vi.fn(),
+      seekTo: vi.fn((seconds: number) => {
+        currentTime = seconds
+      }),
+    }
+    const { result } = renderHook(() =>
+      useYoutubeDictationPlayer({
+        playbackSpeed: 1,
+        timing: { endMs: 12000, startMs: 9000 },
+      })
+    )
+
+    act(() => result.current.attachPlayer(player))
+    act(() => result.current.playSegment(9000, 12000, { loop: true }))
+
+    currentTime = 9.96
+    act(() => {
+      vi.advanceTimersByTime(130)
+    })
+
+    // Looped back to the start instead of waiting for 12 s forever.
+    expect(player.seekTo).toHaveBeenLastCalledWith(9, true)
+  })
 })

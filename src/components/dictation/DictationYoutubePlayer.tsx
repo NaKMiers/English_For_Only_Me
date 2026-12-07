@@ -15,11 +15,14 @@ import { preconnect } from 'react-dom'
 
 import { useMessages } from '@/i18n/client'
 import { cn } from '@/lib/utils'
+import type {
+  PlayerCommands,
+  PlayerController,
+} from '@/modules/dictation/player/playerController'
 import {
   useYoutubeDictationPlayer,
   type SegmentTiming,
   type YoutubeDictationPlayerAdapter,
-  type YoutubeDictationPlayerState,
 } from '@/modules/dictation/player/useYoutubeDictationPlayer'
 import {
   VIDEO_SIZE_OPTIONS,
@@ -70,22 +73,6 @@ declare global {
   }
 }
 
-interface PlayerController {
-  canReplay: boolean
-  getCurrentTimeMs: () => number | null
-  message: string
-  pause: () => void
-  playFromMs: (startMs: number) => void
-  playSegment: (
-    startMs: number,
-    endMs: number,
-    options?: { loop?: boolean }
-  ) => void
-  replay: () => void
-  seekToMs: (startMs: number, options: { play: boolean }) => void
-  status: YoutubeDictationPlayerState['status']
-}
-
 interface Props {
   className?: string
   hidden: boolean
@@ -114,10 +101,6 @@ const PLAYER_IDLE_FALLBACK_MS = 1200
 const ACTIVATION_EVENTS = ['pointerdown', 'keydown', 'touchstart'] as const
 
 type PlayerCommand = (commands: PlayerCommands) => void
-type PlayerCommands = Pick<
-  PlayerController,
-  'pause' | 'playFromMs' | 'playSegment' | 'replay' | 'seekToMs'
->
 
 /**
  * Run `callback` once the main thread is idle (bounded by `timeoutMs`), or

@@ -33,7 +33,9 @@ describe('DictationDebriefPanel', () => {
     expect(alert).toBeVisible()
     expect(alert.textContent).toContain('AI debrief is unavailable right now.')
     // The fold stayed closed: the error is not inside it.
-    expect(screen.queryByText(/appears only after video completion/)).toBeNull()
+    expect(
+      screen.queryByText(/appears only after lesson completion/)
+    ).toBeNull()
   })
 
   test('before the video is done: one quiet line, no disabled button', async () => {
@@ -46,7 +48,7 @@ describe('DictationDebriefPanel', () => {
 
     expect(
       screen.getByText(
-        'Complete this video before asking the AI coach for a debrief.'
+        'Complete this lesson before asking the AI coach for a debrief.'
       )
     ).toBeVisible()
     await waitFor(() => {

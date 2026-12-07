@@ -59,6 +59,8 @@ function video(
     updatedAt: at,
     youtubeUrl: 'https://www.youtube.com/watch?v=x',
     youtubeVideoId: 'x',
+    audioUrl: null,
+    audioPublicId: null,
   }
 }
 

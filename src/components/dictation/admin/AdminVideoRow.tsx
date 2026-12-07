@@ -36,6 +36,7 @@ import { getDictationStatusTone } from '@/modules/dictation/statusDisplay'
 import type { DictationVideoStatus } from '@/modules/dictation/types'
 
 import { ConfirmSubmitButton } from './ConfirmSubmitButton'
+import type { DictationMediaKind } from '@/modules/dictation/types'
 
 /** Click-to-edit level badge; changes persist immediately, without touching topic/section. */
 function AdminVideoLevelBadge({
@@ -99,6 +100,7 @@ export interface AdminVideoItem {
   status?: DictationVideoStatus | null
   thumbnailUrl: string | null
   youtubeVideoId: string | null
+  mediaKind: DictationMediaKind
 }
 
 function AdminVideoActionsMenu({
@@ -278,6 +280,7 @@ export function AdminVideoRow({
       )}
       <DictationVideoThumbnail
         title={video.title}
+        mediaKind={video.mediaKind}
         thumbnailUrl={video.thumbnailUrl}
         youtubeVideoId={video.youtubeVideoId}
         sizes="96px"

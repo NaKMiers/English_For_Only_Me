@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  editBreaksAudioTiming,
   getSegmentBuildGuardDecision,
   getSegmentEditGuardDecision,
   parseSegmentEditRequest,
@@ -154,5 +155,82 @@ describe('segment route decisions', () => {
     ).toMatchObject({
       status: 409,
     })
+  })
+})
+
+describe('editBreaksAudioTiming', () => {
+  const audio = { sourceType: 'audio' as const }
+  const segment = { startMs: 1000, endMs: 3000 }
+
+  test('blocks clearing a time on an audio lesson', () => {
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'edit', startMs: null, endMs: 2000 },
+        segment,
+        video: audio,
+      })
+    ).toBe(true)
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'edit', endMs: null },
+        segment,
+        video: audio,
+      })
+    ).toBe(true)
+  })
+
+  test('blocks a window that ends before it starts, after merging', () => {
+    // Only the start moves, past the stored end.
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'edit', startMs: 5000 },
+        segment,
+        video: audio,
+      })
+    ).toBe(true)
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'edit', startMs: 3000, endMs: 3000 },
+        segment,
+        video: audio,
+      })
+    ).toBe(true)
+  })
+
+  test('allows edits that keep a real window', () => {
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'edit', startMs: 0, endMs: 2000 },
+        segment,
+        video: audio,
+      })
+    ).toBe(false)
+    expect(
+      editBreaksAudioTiming({ edit: { action: 'edit' }, segment, video: audio })
+    ).toBe(false)
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'split' },
+        segment,
+        video: audio,
+      })
+    ).toBe(false)
+  })
+
+  test('never blocks YouTube lessons', () => {
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'edit', startMs: null, endMs: null },
+        segment,
+        video: { sourceType: 'youtube' },
+      })
+    ).toBe(false)
+    expect(
+      editBreaksAudioTiming({
+        edit: { action: 'edit', startMs: null, endMs: null },
+        segment,
+        video: null,
+      })
+    ).toBe(false)
   })
 })

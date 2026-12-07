@@ -25,7 +25,7 @@ export const common = {
       shortTitle: 'Dictation',
       skill: 'Listening',
       description:
-        'YouTube sentence practice, correction, review, and IELTS listening memory.',
+        'Video and audio sentence practice, correction, review, and IELTS listening memory.',
     },
     vocabulary: {
       title: 'Vocabulary',

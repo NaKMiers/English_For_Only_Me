@@ -4,34 +4,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { DictationFullTranscript } from '@/components/dictation/DictationFullTranscript'
 import { DictationTranslationBar } from '@/components/dictation/DictationTranslationBar'
-import { DictationYoutubePlayer } from '@/components/dictation/DictationYoutubePlayer'
-import type { YoutubePlayerStatus } from '@/modules/dictation/player/useYoutubeDictationPlayer'
+import {
+  DictationMediaPlayer,
+  type MediaPlayerVideo,
+} from '@/components/dictation/DictationMediaPlayer'
+import type { PlayerController } from '@/modules/dictation/player/playerController'
 import type { VideoSize } from '@/modules/dictation/preferences/dictationPreferences'
 import type { CaptionCue } from '@/modules/dictation/translations/captionOverlap'
 import { resolveSegmentTranslation } from '@/modules/dictation/translations/segmentTranslation'
 import type { DictationSegmentApiRecord } from '@/modules/dictation/types'
 
-interface PlayerController {
-  canReplay: boolean
-  getCurrentTimeMs: () => number | null
-  message: string
-  pause: () => void
-  playFromMs: (startMs: number) => void
-  playSegment: (
-    startMs: number,
-    endMs: number,
-    options?: { loop?: boolean }
-  ) => void
-  replay: () => void
-  seekToMs: (startMs: number, options: { play: boolean }) => void
-  status: YoutubePlayerStatus
-}
-
 interface Props {
   segments: DictationSegmentApiRecord[]
-  title: string
   translationTracks?: TranslationTrack[]
-  youtubeVideoId: string | null
+  video: MediaPlayerVideo
 }
 
 interface TranslationTrack {
@@ -64,11 +50,12 @@ function findPlayingSegmentIndex(
   )
 }
 
+const NO_DONE_SEGMENTS: ReadonlySet<string> = new Set()
+
 export function AdminVideoTranscriptPreview({
   segments,
-  title,
   translationTracks = [],
-  youtubeVideoId,
+  video,
 }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null)
@@ -113,6 +100,24 @@ export function AdminVideoTranscriptPreview({
     return map
   }, [selectedTrack, segments])
 
+  // Audio rail click: same as picking the sentence in the transcript.
+  const selectSegmentAt = useCallback(
+    (index: number) => {
+      const segment = segments[index]
+
+      if (!segment) return
+
+      setCurrentIndex(index)
+      setActivePlaybackIndex(index)
+
+      if (segment.startMs !== null)
+        playerControllerRef.current.seekToMs(segment.startMs, {
+          play: shouldContinuePlayback,
+        })
+    },
+    [segments, shouldContinuePlayback]
+  )
+
   const handleControllerChange = useCallback((controller: PlayerController) => {
     playerControllerRef.current = controller
     setPlayerController(controller)
@@ -155,19 +160,24 @@ export function AdminVideoTranscriptPreview({
 
   return (
     <div className="grid min-w-0 gap-3">
-      <DictationYoutubePlayer
+      <DictationMediaPlayer
+        currentIndex={activeIndex}
+        doneIds={NO_DONE_SEGMENTS}
         hidden={isVideoHidden}
         onControllerChange={handleControllerChange}
         onHiddenChange={setIsVideoHidden}
+        onSeekSegment={selectSegmentAt}
         onVideoSizeChange={setVideoSize}
         playbackSpeed={1}
+        segments={segments}
+        // The picked sentence, not the playhead: following the playhead made
+        // the player pause at every sentence boundary while playing on.
         timing={{
-          endMs: activeSegment?.endMs ?? null,
-          startMs: activeSegment?.startMs ?? null,
+          endMs: currentSegment?.endMs ?? null,
+          startMs: currentSegment?.startMs ?? null,
         }}
-        title={title}
+        video={video}
         videoSize={videoSize}
-        youtubeVideoId={youtubeVideoId}
       />
 
       <DictationTranslationBar

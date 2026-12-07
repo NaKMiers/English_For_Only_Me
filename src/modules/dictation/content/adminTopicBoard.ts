@@ -7,6 +7,7 @@ import type {
   DictationTopicApiRecord,
   DictationVideoApiRecord,
 } from '@/modules/dictation/types'
+import { getDictationMediaKind } from '@/modules/dictation/mediaKind'
 
 export function toAdminSectionVideo(
   video: DictationVideoApiRecord
@@ -18,6 +19,7 @@ export function toAdminSectionVideo(
     status: video.status,
     thumbnailUrl: video.thumbnailUrl,
     youtubeVideoId: video.youtubeVideoId,
+    mediaKind: getDictationMediaKind(video),
   }
 }
 

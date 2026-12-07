@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 import type { DictationVideoStatus } from '@/modules/dictation/types'
+import type { DictationMediaKind } from '@/modules/dictation/types'
 
 export { reorderIds } from '@/modules/dictation/content/reorder'
 
@@ -23,6 +24,7 @@ export interface AdminSectionVideo {
   status: DictationVideoStatus
   thumbnailUrl: string | null
   youtubeVideoId: string | null
+  mediaKind: DictationMediaKind
 }
 
 /**

@@ -27,6 +27,7 @@ import { getMessages } from '@/i18n/server'
 import { connectDatabase } from '@/lib/db/connectDatabase'
 import { cn } from '@/lib/utils'
 import { parseAdminVideoFilter } from '@/modules/dictation/content/adminVideoFilter'
+import { getDictationMediaKind } from '@/modules/dictation/mediaKind'
 import {
   buildAdminTopicBoard,
   toAdminSectionVideo,
@@ -145,6 +146,7 @@ export default async function AdminDictationPage({ searchParams }: Props) {
       thumbnailUrl: video.thumbnailUrl,
       title: video.title,
       youtubeVideoId: video.youtubeVideoId,
+      mediaKind: getDictationMediaKind(video),
     }))
 
     if (view === 'topics') {
@@ -176,6 +178,7 @@ export default async function AdminDictationPage({ searchParams }: Props) {
           : null,
         thumbnailUrl: video.thumbnailUrl,
         youtubeVideoId: video.youtubeVideoId,
+        mediaKind: getDictationMediaKind(video),
         order: video.order,
       }))
     }

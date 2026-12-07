@@ -29,7 +29,11 @@ describe('ListeningJourneyHero', () => {
           detail: 'Pick up where you left off',
           href: '/dictation/videos/v1/practice',
           kind: 'video',
-          thumbnail: { thumbnailUrl: null, youtubeVideoId: 'abcdefghijk' },
+          thumbnail: {
+            mediaKind: 'youtube',
+            thumbnailUrl: null,
+            youtubeVideoId: 'abcdefghijk',
+          },
           title: 'A day in London',
         }}
         stats={{
@@ -131,6 +135,7 @@ describe('DictationSide', () => {
             thumbnailUrl: null,
             title: 'A day in London',
             youtubeVideoId: null,
+            mediaKind: 'youtube',
           },
         ]}
       />
@@ -163,7 +168,7 @@ describe('RecordShelves', () => {
     expect(html).toContain('On the turntable')
     expect(html).toContain('New records')
     expect(html).toContain('Gold records')
-    expect(html).toContain('aria-label="Topic a: 1 of 4 videos done"')
-    expect(html).toContain('aria-label="Topic b: 2 of 2 videos done"')
+    expect(html).toContain('aria-label="Topic a: 1 of 4 lessons done"')
+    expect(html).toContain('aria-label="Topic b: 2 of 2 lessons done"')
   })
 })

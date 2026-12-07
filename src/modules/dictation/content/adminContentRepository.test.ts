@@ -180,10 +180,12 @@ describe('restoreVideo', () => {
 })
 
 describe('purgeVideo', () => {
-  it('deletes the archived video and its per-video data', async () => {
-    videoExists.mockResolvedValue({ _id: 'v1' })
+  const destroyAsset = vi.fn(async () => true)
 
-    const result = await purgeVideo('v1')
+  it('deletes the archived video and its per-video data', async () => {
+    videoFindOne.mockResolvedValue({ _id: 'v1', audioPublicId: null })
+
+    const result = await purgeVideo('v1', { destroyAsset })
 
     expect(childDeleteMany).toHaveBeenCalledTimes(7)
     expect(childDeleteMany).toHaveBeenCalledWith('DictationAttemptModel', {
@@ -193,18 +195,51 @@ describe('purgeVideo', () => {
       { videoId: 'v1' },
       { $set: { attemptId: null, segmentId: null, videoId: null } }
     )
+    expect(videoFindOne).toHaveBeenCalledWith(
+      { _id: 'v1', status: 'archived' },
+      { audioPublicId: 1 }
+    )
     expect(videoDeleteOne).toHaveBeenCalledWith({
       _id: 'v1',
       status: 'archived',
     })
+    expect(destroyAsset).not.toHaveBeenCalled()
     expect(result).toEqual({ ok: true })
   })
 
+  it('deletes an audio lesson file after the row is gone', async () => {
+    const order: string[] = []
+    videoFindOne.mockResolvedValue({ _id: 'v1', audioPublicId: 'dict/a1' })
+    videoDeleteOne.mockImplementation(async () => {
+      order.push('row')
+    })
+    destroyAsset.mockImplementationOnce(async () => {
+      order.push('file')
+      return true
+    })
+
+    const result = await purgeVideo('v1', { destroyAsset })
+
+    expect(destroyAsset).toHaveBeenCalledWith('dict/a1', 'video')
+    expect(order).toEqual(['row', 'file'])
+    expect(result).toEqual({ ok: true })
+  })
+
+  it('still reports the purge when the file delete fails', async () => {
+    videoFindOne.mockResolvedValue({ _id: 'v1', audioPublicId: 'dict/a1' })
+    destroyAsset.mockResolvedValueOnce(false)
+
+    await expect(purgeVideo('v1', { destroyAsset })).resolves.toEqual({
+      ok: true,
+    })
+  })
+
   it('refuses a video that is not in the trash', async () => {
-    videoExists.mockResolvedValue(null)
+    videoFindOne.mockResolvedValue(null)
 
-    const result = await purgeVideo('v1')
+    const result = await purgeVideo('v1', { destroyAsset })
 
+    expect(destroyAsset).not.toHaveBeenCalled()
     expect(childDeleteMany).not.toHaveBeenCalled()
     expect(videoDeleteOne).not.toHaveBeenCalled()
     expect(result).toEqual({ ok: false })

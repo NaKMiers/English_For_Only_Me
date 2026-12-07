@@ -337,6 +337,8 @@ const video: DictationVideoApiRecord = {
   updatedAt: now,
   youtubeUrl: 'https://www.youtube.com/watch?v=abc123abc12',
   youtubeVideoId: 'abc123abc12',
+  audioUrl: null,
+  audioPublicId: null,
 }
 const segment: DictationSegmentApiRecord = {
   attemptCount: 0,

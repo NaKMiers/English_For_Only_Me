@@ -10,19 +10,51 @@ export interface SegmentTiming {
   startMs: number | null
 }
 
+/**
+ * What the hook drives. The YouTube IFrame player object fits it as is; an
+ * audio lesson wraps its `<audio>` element in the same shape
+ * (`createHtmlAudioAdapter`), so every replay rule is written once.
+ */
 export interface YoutubeDictationPlayerAdapter {
   getCurrentTime: () => number
+  /**
+   * Media length in seconds, when known. A caption window that runs past the
+   * end of the file then stops (or loops) at the real end instead of waiting
+   * forever for a time the playhead can never reach.
+   */
+  getDuration?: () => number
   pauseVideo: () => void
   playVideo: () => void
+  /**
+   * False when a paused seek can simply seek. Left undefined (YouTube), a
+   * paused seek before the first play plays for an instant to paint a frame;
+   * on audio that instant would be an audible blip.
+   */
+  primesPausedSeek?: boolean
   seekTo: (seconds: number, allowSeekAhead: boolean) => void
   setPlaybackRate?: (speed: number) => void
 }
+
+/** The source-neutral name for the adapter (YouTube player or `<audio>`). */
+export type DictationMediaAdapter = YoutubeDictationPlayerAdapter
 
 export interface YoutubeDictationPlayerState {
   canReplay: boolean
   message: string
   replay: () => void
   status: YoutubePlayerStatus
+}
+
+/** Where a window really ends: its end, or the media's end when shorter. */
+function getWindowEndSeconds(
+  player: YoutubeDictationPlayerAdapter,
+  endSeconds: number
+) {
+  const duration = player.getDuration?.() ?? Number.NaN
+
+  return Number.isFinite(duration) && duration > 0
+    ? Math.min(endSeconds, Math.max(duration - 0.05, 0))
+    : endSeconds
 }
 
 export function getReplayWindow(timing: SegmentTiming) {
@@ -151,7 +183,11 @@ export function useYoutubeDictationPlayer({
       Math.max(playbackSpeed, 0.25)
 
     stopIntervalRef.current = window.setInterval(() => {
-      if (player.getCurrentTime() < replayWindow.endSeconds) return
+      if (
+        player.getCurrentTime() <
+        getWindowEndSeconds(player, replayWindow.endSeconds)
+      )
+        return
 
       stopPlayback()
     }, 120)
@@ -216,7 +252,11 @@ export function useYoutubeDictationPlayer({
       }
 
       stopIntervalRef.current = window.setInterval(() => {
-        if (player.getCurrentTime() < segmentWindow.endSeconds) return
+        if (
+          player.getCurrentTime() <
+          getWindowEndSeconds(player, segmentWindow.endSeconds)
+        )
+          return
 
         handleEnd()
       }, 120)
@@ -262,7 +302,7 @@ export function useYoutubeDictationPlayer({
         return
       }
 
-      if (!hasStartedPlaybackRef.current) {
+      if (!hasStartedPlaybackRef.current && player.primesPausedSeek !== false) {
         // The YouTube iframe can go black when it receives seekTo + pauseVideo
         // before its first real play. Prime it from the user click, then pause
         // as soon as YouTube reports PLAYING so the requested paused-seek state
@@ -288,7 +328,12 @@ export function useYoutubeDictationPlayer({
   }, [])
 
   const markBuffering = useCallback(() => setStatus('buffering'), [])
-  const markError = useCallback(() => setStatus('error'), [])
+  // An error also cancels a pending window stop, or its timer would flip the
+  // status back to ready and hide the error.
+  const markError = useCallback(() => {
+    clearStopTimer()
+    setStatus('error')
+  }, [clearStopTimer])
   const markPlaying = useCallback(() => {
     hasStartedPlaybackRef.current = true
 

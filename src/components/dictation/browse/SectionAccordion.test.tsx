@@ -28,6 +28,7 @@ function video(index: number): BrowseVideoItem {
     thumbnailUrl: null,
     title: `Lesson ${index}`,
     youtubeVideoId: 'dQw4w9WgXcQ',
+    mediaKind: 'youtube',
   }
 }
 

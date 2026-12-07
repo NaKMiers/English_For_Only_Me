@@ -32,6 +32,7 @@ import type { DictationVideoStatus } from '@/modules/dictation/types'
 
 import { AdminVideoRow } from './AdminVideoRow'
 import { VideoFilterBar } from './VideoFilterBar'
+import type { DictationMediaKind } from '@/modules/dictation/types'
 
 export interface AdminVideoRow {
   id: string
@@ -48,6 +49,7 @@ export interface AdminVideoRow {
   durationSeconds: number | null
   thumbnailUrl: string | null
   youtubeVideoId: string | null
+  mediaKind: DictationMediaKind
   order: number
 }
 

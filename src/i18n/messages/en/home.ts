@@ -35,14 +35,14 @@ export const home = {
   progress: {
     dictation: 'Dictation',
     dictationDetail:
-      '{minutes} min of listening this week, {done} of {total} saved videos done.',
+      '{minutes} min of listening this week, {done} of {total} saved lessons done.',
     streak: '{count} day streak',
     vocabulary: 'Vocabulary',
     vocabularyDetail: '{known} words known, {today} learned today.',
     due: '{count} due',
   },
   facts: {
-    savedVideos: '{count} saved videos',
+    savedVideos: '{count} saved lessons',
     grammarPath: 'A1 to C2 path',
     ielts: 'Listening, Reading, Writing',
     wordsKnown: '{count} words known',
@@ -55,7 +55,7 @@ export const home = {
     madeForYou: 'made for you',
     listen: 'Listen',
     minutesThisWeek: '{count} min this week',
-    videos: '{count} videos',
+    videos: '{count} lessons',
     dictation: 'Dictation',
     weakWords: 'Weak words',
     readWrite: 'Read and write',
@@ -76,7 +76,7 @@ export const home = {
     pickLesson: 'Pick a lesson',
     dayStreak: 'Day streak',
     minutesThisMonth: 'Minutes this month',
-    videosDone: 'Videos done',
+    videosDone: 'Lessons done',
     moods: {
       ready: {
         label: 'Ready',

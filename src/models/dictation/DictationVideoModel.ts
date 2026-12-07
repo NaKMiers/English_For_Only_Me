@@ -8,11 +8,12 @@ import {
   type Model,
 } from 'mongoose'
 
-import type {
-  DictationImportStatus,
-  DictationTranscriptStatus,
-  DictationVideoApiRecord,
-  DictationVideoStatus,
+import {
+  DICTATION_MEDIA_KINDS,
+  type DictationImportStatus,
+  type DictationTranscriptStatus,
+  type DictationVideoApiRecord,
+  type DictationVideoStatus,
 } from '@/modules/dictation/types'
 
 export type { DictationTranscriptStatus, DictationVideoStatus }
@@ -21,7 +22,7 @@ const DictationVideoSchema = new Schema(
   {
     sourceType: {
       type: String,
-      enum: ['youtube'],
+      enum: [...DICTATION_MEDIA_KINDS],
       required: true,
       default: 'youtube',
     },
@@ -31,11 +32,27 @@ const DictationVideoSchema = new Schema(
       trim: true,
       maxlength: 240,
     },
+    // Null for audio lessons. Unique only among string values (partial index
+    // below), so any number of audio rows can leave it empty.
     youtubeUrl: {
       type: String,
-      required: true,
       trim: true,
       maxlength: 2048,
+      default: null,
+    },
+    // Audio lessons only: the Cloudinary https URL learners stream, and the
+    // public id used to delete the file when the lesson is purged.
+    audioUrl: {
+      type: String,
+      trim: true,
+      maxlength: 2048,
+      default: null,
+    },
+    audioPublicId: {
+      type: String,
+      trim: true,
+      maxlength: 512,
+      default: null,
     },
     sourceUrl: {
       type: String,
@@ -169,13 +186,39 @@ const DictationVideoSchema = new Schema(
 DictationVideoSchema.index({ createdAt: -1 })
 DictationVideoSchema.index({ topicId: 1, sectionId: 1 })
 DictationVideoSchema.index({ order: 1, createdAt: -1 })
-DictationVideoSchema.index({ youtubeUrl: 1 }, { unique: true })
+// Was a plain unique index before audio lessons; existing databases move to
+// the partial one with scripts/migrateDictationAudio.ts.
+DictationVideoSchema.index(
+  { youtubeUrl: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      youtubeUrl: {
+        $type: 'string',
+      },
+    },
+  }
+)
 DictationVideoSchema.index(
   { youtubeVideoId: 1 },
   {
     unique: true,
     partialFilterExpression: {
       youtubeVideoId: {
+        $type: 'string',
+      },
+    },
+  }
+)
+
+// One lesson per uploaded file, so purging a lesson can never delete a file
+// another lesson still streams. Partial: YouTube rows have no public id.
+DictationVideoSchema.index(
+  { audioPublicId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      audioPublicId: {
         $type: 'string',
       },
     },

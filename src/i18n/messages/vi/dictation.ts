@@ -11,10 +11,10 @@ export const dictation: Messages['dictation'] = {
     labSubtitle: 'Phần luyện nghe chép chính tả',
     practiceTitle: 'Luyện chép chính tả',
     practiceDescription:
-      'Luyện nghe chép từng câu từ video YouTube cho phần Listening IELTS.',
+      'Luyện nghe chép từng câu từ video và audio cho phần Listening IELTS.',
     resultsTitle: 'Kết quả chép chính tả',
     resultsDescription:
-      'Xem kết quả của một video và những câu yếu cần luyện tiếp.',
+      'Xem kết quả của một bài và những câu yếu cần luyện tiếp.',
   },
   errorBoundary: {
     eyebrow: 'Lỗi',
@@ -47,7 +47,7 @@ export const dictation: Messages['dictation'] = {
       other: 'Còn {count} câu tới Track {number}',
     },
     scrubber: 'Đã chép {done}/{target} câu tới Track {number}',
-    videosDone: 'Video đã xong',
+    videosDone: 'Bài đã xong',
     streak: 'Chuỗi ngày',
     thisWeek: 'Tuần này',
     reviewDue: 'Cần ôn',
@@ -55,11 +55,11 @@ export const dictation: Messages['dictation'] = {
     openTopic: 'Mở chủ đề',
     pickTopic: 'Chọn một chủ đề bên dưới để bắt đầu track đầu tiên.',
     side: {
-      show: 'Xem video gần đây và yêu thích',
-      hide: 'Ẩn video gần đây và yêu thích',
+      show: 'Xem bài gần đây và yêu thích',
+      hide: 'Ẩn bài gần đây và yêu thích',
       title: 'Việc luyện nghe của bạn',
       recent: 'Gần đây',
-      recentEmpty: 'Video bạn đã bắt đầu sẽ hiện ở đây.',
+      recentEmpty: 'Bài bạn đã bắt đầu sẽ hiện ở đây.',
       latestResults: 'Kết quả gần nhất',
       favorites: 'Yêu thích',
     },
@@ -77,31 +77,31 @@ export const dictation: Messages['dictation'] = {
     shelfHint: {
       playing: 'Chủ đề đã bắt đầu, gần thành đĩa vàng xếp trước.',
       new: 'Chưa nghe lần nào.',
-      gold: 'Đã xong mọi video.',
+      gold: 'Đã xong mọi bài.',
     },
-    recordProgress: '{done}/{total} video',
-    recordLabel: '{title}: xong {done}/{total} video',
+    recordProgress: '{done}/{total} bài',
+    recordLabel: '{title}: xong {done}/{total} bài',
   },
   topicJourney: {
     title: 'Đĩa nhạc này',
     unit: {
-      one: 'video đã xong',
-      other: 'video đã xong',
+      one: 'bài đã xong',
+      other: 'bài đã xong',
     },
     ofTotal: 'trên {total}',
-    progress: 'Đã xong {done}/{total} video',
+    progress: 'Đã xong {done}/{total} bài',
     toGold: {
-      one: 'Còn {count} video tới đĩa vàng',
-      other: 'Còn {count} video tới đĩa vàng',
+      one: 'Còn {count} bài tới đĩa vàng',
+      other: 'Còn {count} bài tới đĩa vàng',
     },
-    gold: 'Đĩa vàng: đã xong mọi video.',
+    gold: 'Đĩa vàng: đã xong mọi bài.',
   },
   topic: {
     notFound: 'Không tìm thấy chủ đề',
     metaDescription: 'Các bài luyện chép chính tả trong chủ đề {title}.',
   },
   noTopic: {
-    metaDescription: 'Các video chép chính tả chưa được xếp vào chủ đề nào.',
+    metaDescription: 'Các bài chép chính tả chưa được xếp vào chủ đề nào.',
     description: 'Các bài chưa được xếp vào chủ đề nào.',
     empty: 'Không có bài nào chưa phân loại.',
   },
@@ -120,6 +120,11 @@ export const dictation: Messages['dictation'] = {
     search: 'Tìm kiếm',
     level: 'Trình độ',
     allLevels: 'Mọi trình độ',
+    filters: 'Bộ lọc',
+    media: 'Loại bài',
+    allMedia: 'Video và audio',
+    mediaVideo: 'Video',
+    mediaAudio: 'Audio',
     emptySection: 'Phần này chưa có bài nào.',
     clearFilters: 'Bỏ bộ lọc',
     noMatches: 'Không có bài phù hợp. Xóa bộ lọc để xem tất cả.',
@@ -127,7 +132,7 @@ export const dictation: Messages['dictation'] = {
     topicEmpty: 'Chủ đề này chưa có bài nào.',
     noLessons: 'Chưa có bài học',
     noLessonsDescription:
-      'Khi quản trị viên thêm chủ đề và video, chúng sẽ hiện ở đây để bạn duyệt và luyện tập.',
+      'Khi quản trị viên thêm chủ đề và bài học, chúng sẽ hiện ở đây để bạn duyệt và luyện tập.',
     uncategorized: 'Chưa phân loại',
     video: 'Video',
     levels: 'Trình độ: {range}',
@@ -148,7 +153,16 @@ export const dictation: Messages['dictation'] = {
   },
   thumbnail: {
     alt: 'Ảnh thu nhỏ của {title}',
+    audioAlt: 'Bài nghe audio: {title}',
     none: 'Không có ảnh',
+  },
+  audioPlayer: {
+    label: 'Trình phát audio: {title}',
+    play: 'Phát',
+    pause: 'Tạm dừng',
+    loadError: 'Không tải được audio. Bạn vẫn có thể gõ theo trí nhớ.',
+    railPosition: 'Câu {current}/{total}.',
+    railHint: 'Bấm vào một câu để chuyển tới câu đó.',
   },
   badges: {
     copper: 'Đồng',
@@ -270,10 +284,10 @@ export const dictation: Messages['dictation'] = {
     journeyLeft: '{topic}: còn {left} bài',
     journeyGold: 'Đã xong {topic}',
     finishWins: 'Chép đúng {correct}/{total} câu',
-    nextInTopic: 'Video tiếp theo trong {topic}',
+    nextInTopic: 'Bài tiếp theo trong {topic}',
     topicDone: 'Đã xong chủ đề này: chọn đĩa tiếp theo',
-    noTopicNext: 'Chọn video tiếp theo trong các chủ đề',
-    nextVideo: 'Video tiếp theo',
+    noTopicNext: 'Chọn bài tiếp theo trong các chủ đề',
+    nextVideo: 'Bài tiếp theo',
     allTopicsAction: 'Tất cả chủ đề',
     showAnswerWords: 'Hiện các từ đáp án',
     next: 'Tiếp',
@@ -321,12 +335,12 @@ export const dictation: Messages['dictation'] = {
       'Hãy đặt MONGODB_URI trên máy chủ trước khi mở kết quả đã lưu.',
     transcriptNeededTitle: 'Cần có transcript',
     practiceTranscriptNeeded:
-      'Hãy gắn transcript tiếng Anh trước khi mở trình luyện cho video này.',
+      'Hãy gắn transcript tiếng Anh trước khi mở trình luyện cho bài này.',
     resultsTranscriptNeeded:
-      'Hãy gắn transcript tiếng Anh trước khi mở kết quả của video này.',
+      'Hãy gắn transcript tiếng Anh trước khi mở kết quả của bài này.',
     segmentsNotReadyTitle: 'Chưa tách câu',
     segmentsNotReady:
-      'Video này chưa có câu luyện tập. Câu được tách tự động khi lưu transcript - hãy mở lại video trong trang quản trị và lưu phụ đề để tách lại.',
+      'Bài này chưa có câu luyện tập. Câu được tách tự động khi lưu transcript - hãy mở lại bài trong trang quản trị và lưu phụ đề để tách lại.',
   },
   resultsAction: {
     startPractice: 'Bắt đầu luyện',
@@ -336,11 +350,11 @@ export const dictation: Messages['dictation'] = {
   results: {
     headUnit: 'chính xác lần đầu',
     headWins: 'Xong {percent}%: {done}/{total} câu',
-    nextVideoAction: 'Video tiếp theo',
+    nextVideoAction: 'Bài tiếp theo',
     notReadyEyebrow: 'Chưa sẵn sàng',
     notReadyTitle: 'Chưa có câu luyện tập',
     notReadyDescription:
-      'Video này chưa có câu luyện tập được tách từ transcript. Câu được tạo tự động khi lưu transcript.',
+      'Bài này chưa có câu luyện tập được tách từ transcript. Câu được tạo tự động khi lưu transcript.',
     savingEyebrow: 'Đang lưu',
     savingTitle: 'Sắp xong',
     savingDescription:
@@ -425,22 +439,22 @@ export const dictation: Messages['dictation'] = {
     description:
       'Trang này để quay lại các câu chép chính tả yếu: câu bị bỏ qua, đã xem đáp án, phải thử lại nhiều, lỗi lặp lại hoặc độ chính xác thấp.',
     empty:
-      'Chưa có câu yếu nào đến hạn. Hoàn thành một video hoặc cứ làm thật lòng, danh sách sẽ tự đầy lên.',
+      'Chưa có câu yếu nào đến hạn. Hoàn thành một bài hoặc cứ làm thật lòng, danh sách sẽ tự đầy lên.',
     noDatabase:
       'Hãy đặt MONGODB_URI trên máy chủ trước khi dùng các mục ôn tập đã lưu.',
   },
   debrief: {
     eyebrow: 'AI coach',
-    title: 'Nhận xét sau video',
+    title: 'Nhận xét sau bài',
     generating: 'Đang tạo',
     regenerate: 'Tạo lại',
     generate: 'Tạo nhận xét',
     description:
-      'Nhận xét AI chỉ có sau khi hoàn thành video và dựa trên các lượt đã lưu, transcript, từ nghe sót, bẫy nghe và ghi chú của bạn.',
+      'Nhận xét AI chỉ có sau khi hoàn thành bài và dựa trên các lượt đã lưu, transcript, từ nghe sót, bẫy nghe và ghi chú của bạn.',
     notesLabel: 'Ghi chú cho lần nhận xét này',
     notesPlaceholder:
       'Không bắt buộc: phần nào khó, mục tiêu IELTS của bạn, hoặc muốn tập trung vào gì tiếp theo.',
-    locked: 'Hãy hoàn thành video này trước khi nhờ AI coach nhận xét.',
+    locked: 'Hãy hoàn thành bài này trước khi nhờ AI coach nhận xét.',
     unavailable: 'Hiện chưa tạo được nhận xét AI.',
     error: '{error} Thống kê của bạn vẫn được lưu; hãy thử lại sau.',
     vocabulary: 'Từ vựng IELTS',
@@ -450,14 +464,16 @@ export const dictation: Messages['dictation'] = {
     caveats: 'Lưu ý',
   },
   api: {
+    audioNeedsTimedTranscript:
+      'Bài audio cần phụ đề có mốc thời gian (SRT hoặc VTT) để nghe lại được từng câu.',
     ownerMismatch:
       'Thay đổi này thuộc về một tài khoản khác. Hãy tải lại trang.',
     invalidJson: 'Nội dung yêu cầu phải là JSON hợp lệ.',
     invalidVideoId: 'Mã video không hợp lệ.',
     invalidSegmentId: 'Mã câu không hợp lệ.',
-    videoNotFound: 'Không tìm thấy video chép chính tả này.',
+    videoNotFound: 'Không tìm thấy bài chép chính tả này.',
     videoUpdateFailed: 'Không cập nhật được video chép chính tả này.',
-    transcriptRequired: 'Video này cần có transcript trước khi luyện tập.',
+    transcriptRequired: 'Bài này cần có transcript trước khi luyện tập.',
     segmentsRequired: 'Hãy tách câu trước khi bắt đầu luyện tập.',
     sessionNotFound: 'Không tìm thấy buổi luyện tập này.',
     sessionNotActive: 'Buổi luyện tập này không còn hoạt động.',
@@ -482,8 +498,8 @@ export const dictation: Messages['dictation'] = {
     primaryLanguageNotOverridable:
       'Không thể ghi đè ngôn ngữ chính của bài chép chính tả.',
     debriefIncomplete:
-      'Hãy hoàn thành video này, với ít nhất một câu đã lưu, trước khi nhờ nhận xét.',
+      'Hãy hoàn thành bài này, với ít nhất một câu đã lưu, trước khi nhờ nhận xét.',
     debriefUnavailable: 'Hiện chưa tạo được nhận xét AI.',
-    debriefFailed: 'Không tạo được nhận xét cho video này.',
+    debriefFailed: 'Không tạo được nhận xét cho bài này.',
   },
 }

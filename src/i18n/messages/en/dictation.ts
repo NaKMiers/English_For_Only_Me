@@ -9,10 +9,10 @@ export const dictation = {
     labSubtitle: 'Dictation Lab listening module',
     practiceTitle: 'Dictation Practice',
     practiceDescription:
-      'Practice sentence-level YouTube dictation for IELTS listening.',
+      'Practice sentence-level dictation from videos and audio for IELTS listening.',
     resultsTitle: 'Dictation results',
     resultsDescription:
-      'Review one video result and the weak sentences to drill next.',
+      'Review one lesson result and the weak sentences to drill next.',
   },
   errorBoundary: {
     eyebrow: 'Error',
@@ -45,7 +45,7 @@ export const dictation = {
       other: '{count} sentences to Track {number}',
     },
     scrubber: '{done} of {target} sentences toward Track {number}',
-    videosDone: 'Videos done',
+    videosDone: 'Lessons done',
     streak: 'Day streak',
     thisWeek: 'This week',
     reviewDue: 'To review',
@@ -53,11 +53,11 @@ export const dictation = {
     openTopic: 'Open topic',
     pickTopic: 'Pick a topic below to start your first track.',
     side: {
-      show: 'Show recent videos and favorites',
-      hide: 'Hide recent videos and favorites',
+      show: 'Show recent lessons and favorites',
+      hide: 'Hide recent lessons and favorites',
       title: 'Your listening',
       recent: 'Recent',
-      recentEmpty: 'Videos you start show up here.',
+      recentEmpty: 'Lessons you start show up here.',
       latestResults: 'Latest results',
       favorites: 'Favorites',
     },
@@ -75,31 +75,31 @@ export const dictation = {
     shelfHint: {
       playing: 'Topics you have started, closest to gold first.',
       new: 'Not played yet.',
-      gold: 'Every video finished.',
+      gold: 'Every lesson finished.',
     },
-    recordProgress: '{done}/{total} videos',
-    recordLabel: '{title}: {done} of {total} videos done',
+    recordProgress: '{done}/{total} lessons',
+    recordLabel: '{title}: {done} of {total} lessons done',
   },
   topicJourney: {
     title: 'This record',
     unit: {
-      one: 'video done',
-      other: 'videos done',
+      one: 'lesson done',
+      other: 'lessons done',
     },
     ofTotal: 'of {total}',
-    progress: '{done} of {total} videos done',
+    progress: '{done} of {total} lessons done',
     toGold: {
-      one: '{count} video to gold',
-      other: '{count} videos to gold',
+      one: '{count} lesson to gold',
+      other: '{count} lessons to gold',
     },
-    gold: 'Gold record: every video is done.',
+    gold: 'Gold record: every lesson is done.',
   },
   topic: {
     notFound: 'Topic not found',
     metaDescription: 'Dictation practice lessons in {title}.',
   },
   noTopic: {
-    metaDescription: 'Dictation videos not yet filed under a topic.',
+    metaDescription: 'Dictation lessons not yet filed under a topic.',
     description: 'Lessons not yet filed under a topic.',
     empty: 'No uncategorized lessons.',
   },
@@ -118,6 +118,11 @@ export const dictation = {
     search: 'Search',
     level: 'Level',
     allLevels: 'All levels',
+    filters: 'Filters',
+    media: 'Lesson type',
+    allMedia: 'Video and audio',
+    mediaVideo: 'Video',
+    mediaAudio: 'Audio',
     emptySection: 'No lessons in this section yet.',
     clearFilters: 'Clear filters',
     noMatches: 'No lessons match. Clear the filters to see all.',
@@ -125,7 +130,7 @@ export const dictation = {
     topicEmpty: 'This topic has no lessons yet.',
     noLessons: 'No lessons yet',
     noLessonsDescription:
-      'Once an admin adds topics and videos, they show up here to browse and practice.',
+      'Once an admin adds topics and lessons, they show up here to browse and practice.',
     uncategorized: 'Uncategorized',
     video: 'Video',
     levels: 'Levels: {range}',
@@ -146,7 +151,16 @@ export const dictation = {
   },
   thumbnail: {
     alt: 'Thumbnail for {title}',
+    audioAlt: 'Audio lesson: {title}',
     none: 'No thumbnail',
+  },
+  audioPlayer: {
+    label: 'Audio player: {title}',
+    play: 'Play',
+    pause: 'Pause',
+    loadError: 'The audio could not load. You can still type from memory.',
+    railPosition: 'Sentence {current} of {total}.',
+    railHint: 'Click a sentence to go to it.',
   },
   badges: {
     copper: 'Copper',
@@ -269,10 +283,10 @@ export const dictation = {
     journeyLeft: '{topic}: {left} to go',
     journeyGold: '{topic} is done',
     finishWins: '{correct} of {total} written right',
-    nextInTopic: 'Next video in {topic}',
+    nextInTopic: 'Next lesson in {topic}',
     topicDone: 'This topic is done: pick the next record',
-    noTopicNext: 'Pick your next video from the topics',
-    nextVideo: 'Next video',
+    noTopicNext: 'Pick your next lesson from the topics',
+    nextVideo: 'Next lesson',
     allTopicsAction: 'All topics',
     showAnswerWords: 'Show answer words',
     next: 'Next',
@@ -321,12 +335,12 @@ export const dictation = {
       'Set MONGODB_URI on the server before opening saved results.',
     transcriptNeededTitle: 'Transcript is needed',
     practiceTranscriptNeeded:
-      'Attach an English transcript before opening the practice player for this video.',
+      'Attach an English transcript before opening the practice player for this lesson.',
     resultsTranscriptNeeded:
-      'Attach an English transcript before opening results for this video.',
+      'Attach an English transcript before opening results for this lesson.',
     segmentsNotReadyTitle: 'Segments are not ready',
     segmentsNotReady:
-      'This video has no practice segments yet. Segments are built automatically when its transcript is saved - re-open it in admin and save the captions to rebuild.',
+      'This lesson has no practice segments yet. Segments are built automatically when its transcript is saved - re-open it in admin and save the captions to rebuild.',
   },
   resultsAction: {
     startPractice: 'Start practice',
@@ -336,11 +350,11 @@ export const dictation = {
   results: {
     headUnit: 'first-try accuracy',
     headWins: '{percent}% done: {done} of {total} sentences',
-    nextVideoAction: 'Next video',
+    nextVideoAction: 'Next lesson',
     notReadyEyebrow: 'Not ready',
     notReadyTitle: 'No practice segments yet',
     notReadyDescription:
-      'This video has no practice segments built from its transcript yet. Segments are created automatically when the transcript is saved.',
+      'This lesson has no practice segments built from its transcript yet. Segments are created automatically when the transcript is saved.',
     savingEyebrow: 'Saving',
     savingTitle: 'Finishing up',
     savingDescription:
@@ -427,22 +441,22 @@ export const dictation = {
     description:
       'This page is for returning to weak dictation segments: skipped, revealed, high-retry, repeated-mistake, and low-accuracy sentences.',
     empty:
-      'No weak sentences are due. Finish a video or miss a few sentences honestly and the queue will fill itself.',
+      'No weak sentences are due. Finish a lesson or miss a few sentences honestly and the queue will fill itself.',
     noDatabase:
       'Set MONGODB_URI on the server before using saved review items.',
   },
   debrief: {
     eyebrow: 'AI coach',
-    title: 'End-of-video debrief',
+    title: 'End-of-lesson debrief',
     generating: 'Generating',
     regenerate: 'Regenerate',
     generate: 'Generate Debrief',
     description:
-      'AI debrief appears only after video completion and uses saved attempts, transcript data, missed words, traps, and your notes.',
+      'AI debrief appears only after lesson completion and uses saved attempts, transcript data, missed words, traps, and your notes.',
     notesLabel: 'Notes for this debrief',
     notesPlaceholder:
       'Optional: what felt hard, what IELTS target you care about, or what to focus on next.',
-    locked: 'Complete this video before asking the AI coach for a debrief.',
+    locked: 'Complete this lesson before asking the AI coach for a debrief.',
     unavailable: 'AI debrief is unavailable right now.',
     error:
       '{error} Your stats are still saved; retry when the provider is ready.',
@@ -453,15 +467,17 @@ export const dictation = {
     caveats: 'Caveats',
   },
   api: {
+    audioNeedsTimedTranscript:
+      'Audio lessons need timed captions (SRT or VTT), so each sentence can be replayed.',
     ownerMismatch:
       'This change was made for a different account. Reload the page.',
     invalidJson: 'Request body must be valid JSON.',
     invalidVideoId: 'Invalid video id.',
     invalidSegmentId: 'Invalid segment id.',
-    videoNotFound: 'This dictation video was not found.',
+    videoNotFound: 'This dictation lesson was not found.',
     videoUpdateFailed: 'Could not update this dictation video.',
     transcriptRequired:
-      'This video needs an active transcript before practice.',
+      'This lesson needs an active transcript before practice.',
     segmentsRequired: 'Build sentence segments before starting practice.',
     sessionNotFound: 'This dictation session was not found.',
     sessionNotActive: 'This dictation session is not active.',
@@ -488,7 +504,7 @@ export const dictation = {
     primaryLanguageNotOverridable:
       'The primary dictation language cannot be overridden.',
     debriefIncomplete:
-      'Complete this video, with at least one saved sentence, before asking for a debrief.',
+      'Complete this lesson, with at least one saved sentence, before asking for a debrief.',
     debriefUnavailable: 'AI debrief is unavailable right now.',
     debriefFailed: 'Could not generate this dictation debrief.',
   },

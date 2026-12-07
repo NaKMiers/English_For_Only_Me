@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { isAudioLesson } from '@/modules/dictation/mediaKind'
+
 import type { ApiErrorDecision } from './videoRouteDecisions'
 
 const objectIdSchema = z
@@ -213,4 +215,28 @@ export function getSegmentEditGuardDecision({
     }
 
   return null
+}
+
+/**
+ * Timing gate for manual edits: an audio lesson's sentence must keep a real
+ * time window (both times, start before end), or Replay has nothing to play.
+ * Checked on the values the edit leaves behind: an omitted time keeps the
+ * stored one. True when this edit would break the window.
+ */
+export function editBreaksAudioTiming({
+  edit,
+  segment,
+  video,
+}: {
+  edit: { action: string; endMs?: number | null; startMs?: number | null }
+  segment: { endMs?: number | null; startMs?: number | null }
+  video: { sourceType?: 'youtube' | 'audio' | null } | null
+}) {
+  if (!video || !isAudioLesson(video) || edit.action !== 'edit') return false
+
+  const startMs =
+    edit.startMs === undefined ? (segment.startMs ?? null) : edit.startMs
+  const endMs = edit.endMs === undefined ? (segment.endMs ?? null) : edit.endMs
+
+  return startMs === null || endMs === null || endMs <= startMs
 }

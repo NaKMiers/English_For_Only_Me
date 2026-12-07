@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useMessages } from '@/i18n/client'
+import type { BrowseMedia } from '@/modules/dictation/content/browseQuery'
 import { DICTATION_LEVELS } from '@/modules/dictation/levels'
 
 const controlClass =
@@ -21,24 +22,26 @@ const controlClass =
 
 /**
  * URL-driven browse toolbar: debounced live search (no OK button). The level
- * filter folds behind a small filter button next to the field and stays
- * open while a level is set. Writes to the query string so back/forward and
+ * and Video / Audio filters fold behind a small filter button next to the
+ * field and stay open while either is set. Writes to the query string so back/forward and
  * shareable links work; any change resets to page 1. The list always keeps
  * the course order, so there is no sort control.
  */
 export function BrowseToolbar({
   search: initialSearch,
   level,
+  media = null,
 }: {
   search: string
   level: string | null
+  media?: BrowseMedia | null
 }) {
   const text = useMessages().dictation.browse
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [search, setSearch] = useState(initialSearch)
-  const [showLevel, setShowLevel] = useState(Boolean(level))
+  const [showFilters, setShowFilters] = useState(Boolean(level || media))
 
   function commit(changes: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString())
@@ -71,30 +74,45 @@ export function BrowseToolbar({
         onChange={event => setSearch(event.target.value)}
         className={`${controlClass} min-w-40 flex-1`}
       />
-      {showLevel || level ? (
-        <Select
-          value={level ?? ''}
-          onValueChange={value => commit({ level: value ?? '' })}
-        >
-          <SelectTrigger aria-label={text.level}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">{text.allLevels}</SelectItem>
-            {DICTATION_LEVELS.map(l => (
-              <SelectItem
-                key={l}
-                value={l}
-              >
-                {l}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {showFilters || level || media ? (
+        <>
+          <Select
+            value={level ?? ''}
+            onValueChange={value => commit({ level: value ?? '' })}
+          >
+            <SelectTrigger aria-label={text.level}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">{text.allLevels}</SelectItem>
+              {DICTATION_LEVELS.map(l => (
+                <SelectItem
+                  key={l}
+                  value={l}
+                >
+                  {l}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={media ?? ''}
+            onValueChange={value => commit({ media: value ?? '' })}
+          >
+            <SelectTrigger aria-label={text.media}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">{text.allMedia}</SelectItem>
+              <SelectItem value="video">{text.mediaVideo}</SelectItem>
+              <SelectItem value="audio">{text.mediaAudio}</SelectItem>
+            </SelectContent>
+          </Select>
+        </>
       ) : (
         <IconButton
-          label={text.level}
-          onClick={() => setShowLevel(true)}
+          label={text.filters}
+          onClick={() => setShowFilters(true)}
         >
           <SlidersHorizontal
             aria-hidden="true"

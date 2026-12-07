@@ -24,7 +24,7 @@ export const common: Messages['common'] = {
       shortTitle: 'Chính tả',
       skill: 'Nghe',
       description:
-        'Luyện nghe chép từng câu từ YouTube, sửa lỗi, ôn tập và ghi nhớ cho phần Listening IELTS.',
+        'Luyện nghe chép từng câu từ video và audio, sửa lỗi, ôn tập và ghi nhớ cho phần Listening IELTS.',
     },
     vocabulary: {
       title: 'Từ vựng',

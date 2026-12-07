@@ -277,6 +277,25 @@ export const admin = {
     segmenting: 'Segmenting',
     transcriptReady: 'Transcript Ready',
   },
+  audioImport: {
+    sourceLabel: 'Lesson source',
+    sourceYoutube: 'YouTube',
+    sourceAudio: 'Audio file',
+    intro:
+      'Upload an mp3 or m4a, then add its timed captions (SRT/VTT) below. Each caption line becomes one sentence to replay.',
+    saveTitle: 'Save an audio lesson',
+    savedTitle: 'Saved audio lesson',
+    saved: 'Audio saved. Add timed captions below to prepare it for practice.',
+    chooseFile: 'Choose audio',
+    fileHint: 'mp3 or m4a, up to {size} MB',
+    fileType: 'Choose an mp3 or m4a file.',
+    fileTooLarge: 'The file is empty or larger than {size} MB.',
+    fileMissing: 'Choose an audio file first.',
+    titleLabel: 'Title',
+    uploading: 'Uploading',
+    save: 'Save Audio',
+    audioLesson: 'Audio lesson',
+  },
   importForm: {
     urlOnlyDraft: 'URL-only draft',
     previewRefreshFailed:
@@ -438,5 +457,13 @@ export const admin = {
       'Only YouTube watch, youtu.be, shorts, and embed URLs are supported.',
     videoNotFound: 'This YouTube video was not found or is unavailable.',
     metadataFailed: 'Could not read this video from YouTube. Try again.',
+    audioTitleRequired: 'Give the audio lesson a title.',
+    audioFileInvalid: 'Upload the audio file again, then save.',
+    audioImportFailed: 'Could not save this audio lesson.',
+    audioAlreadySaved: 'This audio file is already a lesson.',
+    audioUploadFailed: 'Could not upload this audio file. Try again.',
+    uploadNotConfigured: 'Audio uploads are not set up on this server.',
+    audioIndexMigrationNeeded:
+      'The database still has the old YouTube-only index. Run bun run dictation:migrate-audio --apply, then save again.',
   },
 }

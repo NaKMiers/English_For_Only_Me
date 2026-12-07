@@ -20,6 +20,7 @@ const video = (
   thumbnailUrl: null,
   title: `Video ${id}`,
   youtubeVideoId: null,
+  mediaKind: 'youtube',
   ...extra,
 })
 
@@ -79,7 +80,7 @@ describe('TopicJourney', () => {
 
     // The floating Continue (outside the strip) is the way on.
     expectLandingBudget(container, { ctas: 0, nextStops: 0 })
-    expect(screen.getByText('2 videos to gold')).toBeInTheDocument()
+    expect(screen.getByText('2 lessons to gold')).toBeInTheDocument()
     expect(screen.queryByRole('link')).toBeNull()
   })
 })

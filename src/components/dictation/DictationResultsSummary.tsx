@@ -15,6 +15,7 @@ import type {
 import { getDictationResultsAction } from '@/modules/dictation/videoReadiness'
 
 import { DictationVideoThumbnail } from './DictationVideoThumbnail'
+import type { DictationMediaKind } from '@/modules/dictation/types'
 
 /** The results page's one next stop: the next video in the topic. */
 export interface ResultsNextStop {
@@ -28,6 +29,7 @@ interface Props {
   /** False for a video outside any topic: no "topic is done" line. */
   hasTopic?: boolean
   isEmpty: boolean
+  mediaKind?: DictationMediaKind
   /** The video's topic step, e.g. "TED: 3 to go" (none off-topic). */
   journeyStep?: string | null
   /** Null: the next stop falls back to the dictation landing. */
@@ -44,6 +46,7 @@ export function DictationResultsSummary({
   hasTopic = true,
   isEmpty,
   journeyStep = null,
+  mediaKind = 'youtube',
   next = null,
   progress,
   stats,
@@ -99,6 +102,7 @@ export function DictationResultsSummary({
             <DictationVideoThumbnail
               title={title}
               thumbnailUrl={thumbnailUrl}
+              mediaKind={mediaKind}
               youtubeVideoId={youtubeVideoId}
               sizes="96px"
               className="w-24 shrink-0"
@@ -133,6 +137,7 @@ export function DictationResultsSummary({
         <DictationVideoThumbnail
           title={title}
           thumbnailUrl={thumbnailUrl}
+          mediaKind={mediaKind}
           youtubeVideoId={youtubeVideoId}
           sizes="224px"
           className="w-full"

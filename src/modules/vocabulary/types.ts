@@ -195,7 +195,8 @@ export interface VocabRecallDuePageRecord {
 export interface VocabWordSourceVideoRecord {
   id: string
   title: string
-  youtubeUrl: string
+  /** Null when the source is an audio lesson. */
+  youtubeUrl: string | null
 }
 
 export interface VocabWordListRecord {

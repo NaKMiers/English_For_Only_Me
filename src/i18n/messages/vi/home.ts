@@ -37,14 +37,14 @@ export const home: Messages['home'] = {
   progress: {
     dictation: 'Chép chính tả',
     dictationDetail:
-      'Tuần này nghe {minutes} phút, xong {done}/{total} video đã lưu.',
+      'Tuần này nghe {minutes} phút, xong {done}/{total} bài đã lưu.',
     streak: 'Chuỗi {count} ngày',
     vocabulary: 'Từ vựng',
     vocabularyDetail: 'Đã thuộc {known} từ, hôm nay học {today} từ.',
     due: '{count} cần ôn',
   },
   facts: {
-    savedVideos: '{count} video đã lưu',
+    savedVideos: '{count} bài đã lưu',
     grammarPath: 'Lộ trình A1 đến C2',
     ielts: 'Listening, Reading, Writing',
     wordsKnown: 'Đã thuộc {count} từ',
@@ -57,7 +57,7 @@ export const home: Messages['home'] = {
     madeForYou: 'dành riêng cho bạn',
     listen: 'Nghe',
     minutesThisWeek: '{count} phút tuần này',
-    videos: '{count} video',
+    videos: '{count} bài',
     dictation: 'Chính tả',
     weakWords: 'Từ hay sai',
     readWrite: 'Đọc và viết',
@@ -78,7 +78,7 @@ export const home: Messages['home'] = {
     pickLesson: 'Chọn một bài học',
     dayStreak: 'Chuỗi ngày học',
     minutesThisMonth: 'Số phút tháng này',
-    videosDone: 'Video đã xong',
+    videosDone: 'Bài đã xong',
     moods: {
       ready: {
         label: 'Sẵn sàng',

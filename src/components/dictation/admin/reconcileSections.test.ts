@@ -11,6 +11,7 @@ function video(id: string) {
     status: 'ready' as const,
     thumbnailUrl: null,
     youtubeVideoId: null,
+    mediaKind: 'youtube' as const,
   }
 }
 

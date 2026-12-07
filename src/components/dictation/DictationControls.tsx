@@ -20,6 +20,8 @@ interface Props {
   canGoNext: boolean
   canGoPrevious: boolean
   canReplay: boolean
+  /** False for an audio lesson: no hide-video button, no video size. */
+  hasVideo?: boolean
   isVideoHidden: boolean
   onAnswerTextSizeChange: (size: AnswerTextSize) => void
   onGoNext: () => void
@@ -44,6 +46,7 @@ export function DictationControls({
   canGoNext,
   canGoPrevious,
   canReplay,
+  hasVideo = true,
   isVideoHidden,
   onAnswerTextSizeChange,
   onGoNext,
@@ -113,28 +116,30 @@ export function DictationControls({
           onRestart={() => setIsRestartConfirmOpen(true)}
           onRewind={onGoToFirstSegment}
           onToggleChange={onToggleChange}
-          onVideoSizeChange={onVideoSizeChange}
+          onVideoSizeChange={hasVideo ? onVideoSizeChange : undefined}
           playbackSpeed={playbackSpeed}
           toggles={toggles}
-          videoSize={videoSize}
+          videoSize={hasVideo ? videoSize : undefined}
         />
-        <IconButton
-          label={isVideoHidden ? text.showVideo : text.hideVideo}
-          onClick={onToggleVideo}
-          className={ICON_BUTTON_CLASS_NAME}
-        >
-          {isVideoHidden ? (
-            <Eye
-              aria-hidden="true"
-              className="size-4"
-            />
-          ) : (
-            <EyeOff
-              aria-hidden="true"
-              className="size-4"
-            />
-          )}
-        </IconButton>
+        {hasVideo ? (
+          <IconButton
+            label={isVideoHidden ? text.showVideo : text.hideVideo}
+            onClick={onToggleVideo}
+            className={ICON_BUTTON_CLASS_NAME}
+          >
+            {isVideoHidden ? (
+              <Eye
+                aria-hidden="true"
+                className="size-4"
+              />
+            ) : (
+              <EyeOff
+                aria-hidden="true"
+                className="size-4"
+              />
+            )}
+          </IconButton>
+        ) : null}
       </div>
 
       <ConfirmDialog

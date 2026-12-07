@@ -48,6 +48,7 @@ describe('VideoListPage', () => {
             thumbnailUrl: null,
             title: 'Lesson one',
             youtubeVideoId: null,
+            mediaKind: 'youtube',
           },
         ]}
         messages={en}

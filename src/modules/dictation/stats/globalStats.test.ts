@@ -49,6 +49,8 @@ function makeVideo(
     updatedAt: now,
     youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     youtubeVideoId: 'dQw4w9WgXcQ',
+    audioUrl: null,
+    audioPublicId: null,
     ...overrides,
   }
 }

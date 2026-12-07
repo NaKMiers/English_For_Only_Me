@@ -21,6 +21,7 @@ import type { DictationGlobalStatsRecord } from '@/modules/dictation/types'
 import { DictationVideoThumbnail } from '../DictationVideoThumbnail'
 import { formatDuration } from '../formatDuration'
 import { listeningTrack } from './listeningJourney'
+import type { DictationMediaKind } from '@/modules/dictation/types'
 
 /** Where the next stop points: a video to resume, due review or a topic. */
 export interface ListeningNextStop {
@@ -30,7 +31,11 @@ export interface ListeningNextStop {
   image?: string | null
   kind: 'video' | 'review' | 'topic'
   /** The video's thumbnail fields, for `video`. */
-  thumbnail?: { thumbnailUrl: string | null; youtubeVideoId: string | null }
+  thumbnail?: {
+    mediaKind: DictationMediaKind
+    thumbnailUrl: string | null
+    youtubeVideoId: string | null
+  }
   title: string
 }
 
@@ -104,8 +109,12 @@ export function ListeningJourneyHero({
   // The stop's picture: the video's thumbnail, or the topic's tile image.
   const media =
     next?.kind === 'video' &&
-    (next.thumbnail?.thumbnailUrl || next.thumbnail?.youtubeVideoId) ? (
+    next.thumbnail &&
+    (next.thumbnail.mediaKind === 'audio' ||
+      next.thumbnail.thumbnailUrl ||
+      next.thumbnail.youtubeVideoId) ? (
       <DictationVideoThumbnail
+        mediaKind={next.thumbnail.mediaKind}
         priority
         sizes="160px"
         thumbnailUrl={next.thumbnail.thumbnailUrl}

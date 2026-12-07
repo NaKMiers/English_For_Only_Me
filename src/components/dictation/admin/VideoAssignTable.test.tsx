@@ -38,6 +38,7 @@ function row(
     durationSeconds: null,
     thumbnailUrl: null,
     youtubeVideoId: null,
+    mediaKind: 'youtube',
     order: 0,
     ...overrides,
   }

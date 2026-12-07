@@ -3,9 +3,11 @@ import type { DictationLevel } from '@/modules/dictation/levels'
 
 export function toDictationVideoRecord(video: {
   _id: unknown
-  sourceType?: 'youtube'
+  sourceType?: DictationVideoRecord['sourceType'] | null
   title: string
-  youtubeUrl: string
+  youtubeUrl?: string | null
+  audioUrl?: string | null
+  audioPublicId?: string | null
   sourceUrl?: string | null
   youtubeVideoId?: string | null
   channelTitle?: string | null
@@ -32,8 +34,10 @@ export function toDictationVideoRecord(video: {
     id: String(video._id),
     sourceType: video.sourceType ?? 'youtube',
     title: video.title,
-    youtubeUrl: video.youtubeUrl,
+    youtubeUrl: video.youtubeUrl ?? null,
     youtubeVideoId: video.youtubeVideoId ?? null,
+    audioUrl: video.audioUrl ?? null,
+    audioPublicId: video.audioPublicId ?? null,
     sourceUrl: video.sourceUrl ?? null,
     channelTitle: video.channelTitle ?? null,
     thumbnailUrl: video.thumbnailUrl ?? null,

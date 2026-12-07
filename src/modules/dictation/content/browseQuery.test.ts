@@ -14,6 +14,7 @@ describe('parseBrowseQuery', () => {
     expect(parseBrowseQuery({})).toEqual({
       search: '',
       level: null,
+      media: null,
       sort: 'order',
       page: 1,
     })
@@ -34,7 +35,19 @@ describe('parseBrowseQuery', () => {
 
   it('accepts valid CEFR level and sort', () => {
     const q = parseBrowseQuery({ level: 'B1', sort: 'title', page: '2' })
-    expect(q).toEqual({ search: '', level: 'B1', sort: 'title', page: 2 })
+    expect(q).toEqual({
+      search: '',
+      level: 'B1',
+      media: null,
+      sort: 'title',
+      page: 2,
+    })
+  })
+
+  it('accepts video and audio, and drops anything else', () => {
+    expect(parseBrowseQuery({ media: 'audio' }).media).toBe('audio')
+    expect(parseBrowseQuery({ media: ['video', 'audio'] }).media).toBe('video')
+    expect(parseBrowseQuery({ media: 'podcast' }).media).toBeNull()
   })
 })
 
@@ -44,6 +57,7 @@ describe('isBrowseQueryActive', () => {
     expect(isBrowseQueryActive(parseBrowseQuery({ sort: 'title' }))).toBe(false)
     expect(isBrowseQueryActive(parseBrowseQuery({ search: 'a' }))).toBe(true)
     expect(isBrowseQueryActive(parseBrowseQuery({ level: 'A1' }))).toBe(true)
+    expect(isBrowseQueryActive(parseBrowseQuery({ media: 'audio' }))).toBe(true)
   })
 })
 
@@ -57,6 +71,20 @@ describe('buildVideoMongoFilter', () => {
     expect(buildVideoMongoFilter(parseBrowseQuery({ level: 'C1' }))).toEqual({
       level: 'C1',
     })
+  })
+})
+
+describe('buildVideoMongoFilter media', () => {
+  it('lists only audio lessons', () => {
+    expect(buildVideoMongoFilter(parseBrowseQuery({ media: 'audio' }))).toEqual(
+      { sourceType: 'audio' }
+    )
+  })
+
+  it('counts rows without a sourceType as videos', () => {
+    expect(buildVideoMongoFilter(parseBrowseQuery({ media: 'video' }))).toEqual(
+      { sourceType: { $ne: 'audio' } }
+    )
   })
 })
 
@@ -103,5 +131,11 @@ describe('buildBrowseHref', () => {
     expect(
       buildBrowseHref('/dictation/news', { ...base, search: 'cat' }, 3)
     ).toBe('/dictation/news?search=cat&page=3')
+  })
+
+  it('keeps the media filter on every page', () => {
+    expect(
+      buildBrowseHref('/dictation/news', { ...base, media: 'audio' }, 2)
+    ).toBe('/dictation/news?media=audio&page=2')
   })
 })

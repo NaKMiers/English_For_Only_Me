@@ -101,7 +101,7 @@ async function getSourceVideosByEntryId({
       {
         id: String(video._id),
         title: video.title,
-        youtubeUrl: video.youtubeUrl,
+        youtubeUrl: video.youtubeUrl ?? null,
       } satisfies VocabWordSourceVideoRecord,
     ])
   )

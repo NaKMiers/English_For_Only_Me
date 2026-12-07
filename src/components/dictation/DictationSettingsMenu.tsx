@@ -44,10 +44,11 @@ interface Props {
   /** Jumps back to the first sentence. */
   onRewind?: () => void
   onToggleChange?: (key: keyof PracticeToggles, value: boolean) => void
-  onVideoSizeChange: (size: VideoSize) => void
+  /** Omit (with `videoSize`) for an audio lesson: there is no video to size. */
+  onVideoSizeChange?: (size: VideoSize) => void
   playbackSpeed: number
   toggles?: PracticeToggles
-  videoSize: VideoSize
+  videoSize?: VideoSize
 }
 
 const GROUP_LABEL_CLASS_NAME =
@@ -147,25 +148,29 @@ export function DictationSettingsMenu({
           ))}
         </DropdownMenuRadioGroup>
 
-        <DropdownMenuSeparator />
+        {onVideoSizeChange && videoSize ? (
+          <>
+            <DropdownMenuSeparator />
 
-        <DropdownMenuRadioGroup
-          value={videoSize}
-          onValueChange={value => onVideoSizeChange(value as VideoSize)}
-        >
-          <DropdownMenuLabel className={GROUP_LABEL_CLASS_NAME}>
-            {text.videoSize}
-          </DropdownMenuLabel>
-          {VIDEO_SIZE_OPTIONS.map(size => (
-            <DropdownMenuRadioItem
-              key={size}
-              value={size}
-              className={RADIO_ITEM_CLASS_NAME}
+            <DropdownMenuRadioGroup
+              value={videoSize}
+              onValueChange={value => onVideoSizeChange(value as VideoSize)}
             >
-              {videoSizeLabels[size]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+              <DropdownMenuLabel className={GROUP_LABEL_CLASS_NAME}>
+                {text.videoSize}
+              </DropdownMenuLabel>
+              {VIDEO_SIZE_OPTIONS.map(size => (
+                <DropdownMenuRadioItem
+                  key={size}
+                  value={size}
+                  className={RADIO_ITEM_CLASS_NAME}
+                >
+                  {videoSizeLabels[size]}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </>
+        ) : null}
 
         {toggles && onToggleChange ? (
           <>

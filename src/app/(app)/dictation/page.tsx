@@ -148,6 +148,7 @@ export default async function DictationPage() {
             href: resume.practiceHref,
             kind: 'video',
             thumbnail: {
+              mediaKind: resume.mediaKind,
               thumbnailUrl: resume.thumbnailUrl ?? null,
               youtubeVideoId: resume.youtubeVideoId ?? null,
             },

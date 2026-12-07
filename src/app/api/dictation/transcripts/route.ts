@@ -17,7 +17,10 @@ import {
   persistRebuiltSegments,
   toCueRecords,
 } from '@/modules/dictation/services/rebuildTranscriptSegments'
-import { parseTranscriptRequest } from '@/modules/dictation/services/transcriptRouteDecisions'
+import {
+  getAudioTranscriptGate,
+  parseTranscriptRequest,
+} from '@/modules/dictation/services/transcriptRouteDecisions'
 import {
   getAccessErrorMessage,
   type ApiErrorDecision,
@@ -155,6 +158,20 @@ export async function POST(request: Request) {
         status: 404,
         body: {
           message: t.dictation.api.videoNotFound,
+        },
+      })
+
+    if (
+      getAudioTranscriptGate({
+        qualityFlags: parsed.data.normalized.qualityFlags,
+        role: parsed.data.role,
+        video,
+      })
+    )
+      return jsonError({
+        status: 400,
+        body: {
+          message: t.dictation.api.audioNeedsTimedTranscript,
         },
       })
 

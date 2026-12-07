@@ -153,3 +153,32 @@ describe('useDictationShortcuts - modifier tap', () => {
     view.unmount()
   })
 })
+
+describe('useDictationShortcuts - controls that own Enter', () => {
+  test('Enter on a control inside [data-native-enter] does not check', () => {
+    const check = vi.fn()
+    const host = document.createElement('div')
+    const button = document.createElement('button')
+
+    host.setAttribute('data-native-enter', '')
+    host.append(button)
+    document.body.append(host)
+
+    const { unmount } = renderHook(() =>
+      useDictationShortcuts({ enabled: true, handlers: { check } })
+    )
+
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' })
+    )
+    expect(check).not.toHaveBeenCalled()
+
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' })
+    )
+    expect(check).toHaveBeenCalledTimes(1)
+
+    unmount()
+    host.remove()
+  })
+})

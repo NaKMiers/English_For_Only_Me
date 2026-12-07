@@ -87,6 +87,15 @@ export function useDictationShortcuts({
 
       if (!action) return
 
+      // Controls that own Enter (the audio bar's Play and sentence rail) get
+      // their native click instead of grading the answer.
+      if (
+        action === 'check' &&
+        event.target instanceof Element &&
+        event.target.closest('[data-native-enter]')
+      )
+        return
+
       const handler = handlersRef.current[action]
 
       if (!handler) return
