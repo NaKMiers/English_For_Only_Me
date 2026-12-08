@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
+import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary/folders'
 import { DICTATION_LEVELS } from '@/modules/dictation/levels'
 
 /** Folder every dictation audio upload is signed into. */
-export const DICTATION_AUDIO_FOLDER = 'dictation/audio'
+export const DICTATION_AUDIO_FOLDER = CLOUDINARY_FOLDERS.dictationAudio
 
 /** Browser-side cap on one lesson file (Cloudinary free plan allows 100 MB). */
 export const DICTATION_AUDIO_MAX_BYTES = 50 * 1024 * 1024

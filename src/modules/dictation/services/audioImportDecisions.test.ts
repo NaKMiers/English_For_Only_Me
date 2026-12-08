@@ -11,8 +11,8 @@ const CLOUD = { cloudName: 'demo-cloud' }
 const VALID = {
   title: '  A short story  ',
   audioUrl:
-    'https://res.cloudinary.com/demo-cloud/video/upload/v1/dictation/audio/abc.mp3',
-  audioPublicId: 'dictation/audio/abc',
+    'https://res.cloudinary.com/demo-cloud/video/upload/v1/english-for-only-me/dictation/audio/abc.mp3',
+  audioPublicId: 'english-for-only-me/dictation/audio/abc',
   durationSeconds: 92.6,
   level: 'B1',
 }
@@ -54,10 +54,18 @@ describe('parseAudioImportRequest', () => {
     ['an image upload', { audioUrl: VALID.audioUrl.replace('video', 'image') }],
     ['a public id outside the folder', { audioPublicId: 'ielts/audio/abc' }],
     [
+      'the old top-level dictation folder',
+      {
+        audioPublicId: 'dictation/audio/abc',
+        audioUrl:
+          'https://res.cloudinary.com/demo-cloud/video/upload/v1/dictation/audio/abc.mp3',
+      },
+    ],
+    [
       'a URL for another file than the public id',
       {
         audioUrl:
-          'https://res.cloudinary.com/demo-cloud/video/upload/v1/dictation/audio/other.mp3',
+          'https://res.cloudinary.com/demo-cloud/video/upload/v1/english-for-only-me/dictation/audio/other.mp3',
       },
     ],
     ['a URL with a query', { audioUrl: `${VALID.audioUrl}?x=1` }],
@@ -79,17 +87,21 @@ describe('parseAudioImportRequest', () => {
 
 describe('isOwnAudioUrl', () => {
   test('rejects garbage', () => {
-    expect(isOwnAudioUrl('not a url', 'demo-cloud', 'dictation/audio/a')).toBe(
-      false
-    )
+    expect(
+      isOwnAudioUrl(
+        'not a url',
+        'demo-cloud',
+        'english-for-only-me/dictation/audio/a'
+      )
+    ).toBe(false)
   })
 
   test('accepts a delivery URL without a version segment', () => {
     expect(
       isOwnAudioUrl(
-        'https://res.cloudinary.com/demo-cloud/video/upload/dictation/audio/a.m4a',
+        'https://res.cloudinary.com/demo-cloud/video/upload/english-for-only-me/dictation/audio/a.m4a',
         'demo-cloud',
-        'dictation/audio/a'
+        'english-for-only-me/dictation/audio/a'
       )
     ).toBe(true)
   })
@@ -145,7 +157,7 @@ describe('parseAudioReplaceRequest', () => {
   test('applies the same file rules as an import', () => {
     expect(
       parseAudioReplaceRequest(
-        { ...file, audioPublicId: 'dictation/audio/other' },
+        { ...file, audioPublicId: 'english-for-only-me/dictation/audio/other' },
         CLOUD
       ).ok
     ).toBe(false)

@@ -13,9 +13,9 @@ const { DictationAudioImportForm, titleFromFileName } =
   await import('./DictationAudioImportForm')
 
 const UPLOADED = {
-  audioPublicId: 'dictation/audio/a',
+  audioPublicId: 'english-for-only-me/dictation/audio/a',
   audioUrl:
-    'https://res.cloudinary.com/demo/video/upload/v1/dictation/audio/a.mp3',
+    'https://res.cloudinary.com/demo/video/upload/v1/english-for-only-me/dictation/audio/a.mp3',
   durationSeconds: 12,
 }
 

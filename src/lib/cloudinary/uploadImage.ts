@@ -3,6 +3,7 @@ import 'server-only'
 import { getCloudinaryUrl } from '@/constants/environments'
 
 import { createSignature, parseCloudinaryUrl } from './cloudinaryConfig'
+import { CLOUDINARY_FOLDERS } from './folders'
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 const IMAGE_MIME_PREFIX = 'image/'
@@ -36,7 +37,7 @@ export async function uploadImageToCloudinary(file: File): Promise<string> {
   const config = parseCloudinaryUrl(getCloudinaryUrl())
   const timestamp = Math.floor(Date.now() / 1000).toString()
   const signedParams = {
-    folder: 'english-for-only-me/topic-thumbnails',
+    folder: CLOUDINARY_FOLDERS.topicThumbnails,
     timestamp,
   }
   const signature = createSignature(signedParams, config.apiSecret)

@@ -12,9 +12,9 @@ vi.mock('@/requests/dictationImportsApi', () => ({
 const { DictationAudioReplace } = await import('./DictationAudioReplace')
 
 const UPLOADED = {
-  audioPublicId: 'dictation/audio/new',
+  audioPublicId: 'english-for-only-me/dictation/audio/new',
   audioUrl:
-    'https://res.cloudinary.com/demo/video/upload/v2/dictation/audio/new.mp3',
+    'https://res.cloudinary.com/demo/video/upload/v2/english-for-only-me/dictation/audio/new.mp3',
   durationSeconds: 30,
 }
 

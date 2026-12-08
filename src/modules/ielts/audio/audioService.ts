@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 
 import { getQwenApiKey, getQwenTtsModel } from '@/constants/environments'
 import { synthesizeSpeechPcm } from '@/lib/ai/qwenSpeech'
+import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary/folders'
 import { uploadAudioBuffer } from '@/lib/cloudinary/uploadAudio'
 import { IeltsTestModel } from '@/models/ielts/IeltsTestModel'
 
@@ -117,7 +118,7 @@ export async function generateSectionAudio({
     try {
       const uploaded = await uploadAudioBuffer(assembled.wav, {
         fetcher,
-        folder: 'ielts/audio',
+        folder: CLOUDINARY_FOLDERS.ieltsAudio,
         publicId: `${record.slug}-v${record.version}-${key}-${hash}`,
         signal,
       })

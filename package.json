@@ -16,6 +16,7 @@
     "db:sync-indexes": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/syncIndexes.ts",
     "content:revalidate": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/revalidateContent.ts",
     "srt": "uv run --project tools/audio-srt python tools/audio-srt/audio_to_srt.py",
+    "cloudinary:move-folders": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/moveCloudinaryFolders.ts",
     "dictation:migrate-audio": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/migrateDictationAudio.ts",
     "dictation:reset-segment-progress": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/resetSharedSegmentProgress.ts",
     "resegment": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/resegmentAllTranscripts.ts",

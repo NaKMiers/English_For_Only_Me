@@ -22,7 +22,7 @@ describe('createSignedUploadParams', () => {
     const params = {
       eager: 'f_mp3',
       eager_async: 'false',
-      folder: 'ielts/audio',
+      folder: 'english-for-only-me/ielts/audio',
       timestamp: TIMESTAMP,
     }
 
@@ -40,10 +40,10 @@ describe('createSignedUploadParams', () => {
 
     expect(signed.resourceType).toBe('image')
     expect(signed.params).toEqual({
-      folder: 'ielts/images',
+      folder: 'english-for-only-me/ielts/images',
       timestamp: TIMESTAMP,
       signature: createSignature(
-        { folder: 'ielts/images', timestamp: TIMESTAMP },
+        { folder: 'english-for-only-me/ielts/images', timestamp: TIMESTAMP },
         'secret456'
       ),
     })
@@ -52,7 +52,7 @@ describe('createSignedUploadParams', () => {
   test('signs a dictation audio upload into its folder without a transcode', () => {
     const signed = createSignedUploadParams(
       'audio',
-      { folder: 'dictation/audio', eagerMp3: false },
+      { folder: 'english-for-only-me/dictation/audio', eagerMp3: false },
       { now: NOW }
     )
 
@@ -60,10 +60,10 @@ describe('createSignedUploadParams', () => {
       'https://api.cloudinary.com/v1_1/demo-cloud/video/upload'
     )
     expect(signed.params).toEqual({
-      folder: 'dictation/audio',
+      folder: 'english-for-only-me/dictation/audio',
       timestamp: TIMESTAMP,
       signature: createSignature(
-        { folder: 'dictation/audio', timestamp: TIMESTAMP },
+        { folder: 'english-for-only-me/dictation/audio', timestamp: TIMESTAMP },
         'secret456'
       ),
     })
@@ -79,23 +79,29 @@ describe('destroyCloudinaryAsset', () => {
     const fetcher = respond({ result: 'ok' })
 
     await expect(
-      destroyCloudinaryAsset('dictation/audio/abc', 'video', {
-        fetcher,
-        now: NOW,
-      })
+      destroyCloudinaryAsset(
+        'english-for-only-me/dictation/audio/abc',
+        'video',
+        {
+          fetcher,
+          now: NOW,
+        }
+      )
     ).resolves.toBe(true)
 
     const [url, init] = fetcher.mock.calls[0]
     const form = init?.body as FormData
 
     expect(url).toBe('https://api.cloudinary.com/v1_1/demo-cloud/video/destroy')
-    expect(form.get('public_id')).toBe('dictation/audio/abc')
+    expect(form.get('public_id')).toBe(
+      'english-for-only-me/dictation/audio/abc'
+    )
     expect(form.get('api_key')).toBe('key123')
     expect(form.get('signature')).toBe(
       createSignature(
         {
           invalidate: 'true',
-          public_id: 'dictation/audio/abc',
+          public_id: 'english-for-only-me/dictation/audio/abc',
           timestamp: TIMESTAMP,
         },
         'secret456'

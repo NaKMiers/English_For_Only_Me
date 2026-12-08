@@ -13,17 +13,17 @@ vi.mock('@/models/dictation/DictationVideoModel', () => ({
 const { replaceLessonAudio } = await import('./replaceLessonAudio')
 
 const NEW_FILE = {
-  audioPublicId: 'dictation/audio/new',
+  audioPublicId: 'english-for-only-me/dictation/audio/new',
   audioUrl:
-    'https://res.cloudinary.com/demo/video/upload/dictation/audio/new.mp3',
+    'https://res.cloudinary.com/demo/video/upload/english-for-only-me/dictation/audio/new.mp3',
   durationSeconds: 40,
 }
 
 const BEFORE = {
   _id: 'v1',
-  audioPublicId: 'dictation/audio/old',
+  audioPublicId: 'english-for-only-me/dictation/audio/old',
   audioUrl:
-    'https://res.cloudinary.com/demo/video/upload/dictation/audio/old.mp3',
+    'https://res.cloudinary.com/demo/video/upload/english-for-only-me/dictation/audio/old.mp3',
   createdAt: new Date('2026-01-01'),
   durationSeconds: 20,
   sourceType: 'audio',
@@ -47,7 +47,7 @@ describe('replaceLessonAudio', () => {
       { $set: NEW_FILE },
       { returnDocument: 'before' }
     )
-    expect(destroyAsset).toHaveBeenCalledWith('dictation/audio/old', 'video')
+    expect(destroyAsset).toHaveBeenCalledWith('english-for-only-me/dictation/audio/old', 'video')
     expect(video).toMatchObject({ id: 'v1', ...NEW_FILE })
   })
 

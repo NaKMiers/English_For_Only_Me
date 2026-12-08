@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createSignature, getCloudinaryConfig } from './cloudinaryConfig'
+import { CLOUDINARY_FOLDERS } from './folders'
 
 export interface CloudinaryAudioUpload {
   url: string
@@ -95,8 +96,8 @@ export interface SignedUploadOptions {
 }
 
 const IELTS_UPLOAD_OPTIONS: Record<SignedUploadKind, SignedUploadOptions> = {
-  audio: { folder: 'ielts/audio', eagerMp3: true },
-  image: { folder: 'ielts/images', eagerMp3: false },
+  audio: { folder: CLOUDINARY_FOLDERS.ieltsAudio, eagerMp3: true },
+  image: { folder: CLOUDINARY_FOLDERS.ieltsImages, eagerMp3: false },
 }
 
 /**
