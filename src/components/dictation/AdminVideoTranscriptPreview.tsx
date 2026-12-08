@@ -50,8 +50,6 @@ function findPlayingSegmentIndex(
   )
 }
 
-const NO_DONE_SEGMENTS: ReadonlySet<string> = new Set()
-
 export function AdminVideoTranscriptPreview({
   segments,
   translationTracks = [],
@@ -162,7 +160,6 @@ export function AdminVideoTranscriptPreview({
     <div className="grid min-w-0 gap-3">
       <DictationMediaPlayer
         currentIndex={activeIndex}
-        doneIds={NO_DONE_SEGMENTS}
         hidden={isVideoHidden}
         onControllerChange={handleControllerChange}
         onHiddenChange={setIsVideoHidden}

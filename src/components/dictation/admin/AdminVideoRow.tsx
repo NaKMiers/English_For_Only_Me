@@ -278,14 +278,17 @@ export function AdminVideoRow({
           {selected && <span className="bg-brand size-2.5" />}
         </span>
       )}
-      <DictationVideoThumbnail
-        title={video.title}
-        mediaKind={video.mediaKind}
-        thumbnailUrl={video.thumbnailUrl}
-        youtubeVideoId={video.youtubeVideoId}
-        sizes="96px"
-        className="rounded-tag w-20 shrink-0 sm:w-24"
-      />
+      {/* Audio lessons have no picture: the row starts at the title. */}
+      {video.mediaKind !== 'audio' && (
+        <DictationVideoThumbnail
+          title={video.title}
+          mediaKind={video.mediaKind}
+          thumbnailUrl={video.thumbnailUrl}
+          youtubeVideoId={video.youtubeVideoId}
+          sizes="96px"
+          className="rounded-tag w-20 shrink-0 sm:w-24"
+        />
+      )}
       <span className="min-w-0 flex-1 truncate font-sans text-sm font-semibold">
         {video.title}
       </span>

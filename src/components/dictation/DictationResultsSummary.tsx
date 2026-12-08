@@ -58,6 +58,8 @@ export function DictationResultsSummary({
   const t = useMessages()
   const text = t.dictation.results
   const action = getDictationResultsAction({ isEmpty, progress, videoId })
+  // Audio lessons have no picture to show.
+  const isAudio = mediaKind === 'audio'
 
   if (!isEmpty)
     return (
@@ -99,14 +101,16 @@ export function DictationResultsSummary({
         titleId="results-head-title"
         wins={
           <div className="flex flex-wrap items-center gap-3">
-            <DictationVideoThumbnail
-              title={title}
-              thumbnailUrl={thumbnailUrl}
-              mediaKind={mediaKind}
-              youtubeVideoId={youtubeVideoId}
-              sizes="96px"
-              className="w-24 shrink-0"
-            />
+            {!isAudio && (
+              <DictationVideoThumbnail
+                title={title}
+                thumbnailUrl={thumbnailUrl}
+                mediaKind={mediaKind}
+                youtubeVideoId={youtubeVideoId}
+                sizes="96px"
+                className="w-24 shrink-0"
+              />
+            )}
             <span className="font-medium">
               {format(text.headWins, {
                 done: stats.completedSegmentCount,
@@ -134,14 +138,16 @@ export function DictationResultsSummary({
           : text.practiceFirstDescription
       }
       media={
-        <DictationVideoThumbnail
-          title={title}
-          thumbnailUrl={thumbnailUrl}
-          mediaKind={mediaKind}
-          youtubeVideoId={youtubeVideoId}
-          sizes="224px"
-          className="w-full"
-        />
+        isAudio ? undefined : (
+          <DictationVideoThumbnail
+            title={title}
+            thumbnailUrl={thumbnailUrl}
+            mediaKind={mediaKind}
+            youtubeVideoId={youtubeVideoId}
+            sizes="224px"
+            className="w-full"
+          />
+        )
       }
       title={
         progress === 'inProgress'

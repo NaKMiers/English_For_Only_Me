@@ -5,7 +5,6 @@ import {
   type MouseEvent,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -35,8 +34,6 @@ interface Props {
   className?: string
   /** 0-based index of the sentence being practised. */
   currentIndex: number
-  /** Sentences the rail fills in as behind the learner in this run. */
-  doneIds: ReadonlySet<string>
   /** Stored length, used until the file's own metadata arrives. */
   durationMs: number | null
   onControllerChange?: (controller: PlayerController) => void
@@ -48,45 +45,6 @@ interface Props {
   segments: AudioRailSegment[]
   timing: SegmentTiming
   title: string
-}
-
-export interface RailBlock {
-  done: boolean
-  id: string
-  index: number
-  /** Percent of the rail, 0-100. */
-  left: number
-  width: number
-}
-
-/**
- * One block per sentence, placed by its time window so the rail reads like
- * the recording itself. A sentence without timing gets no block (the timing
- * gate keeps audio lessons timed, so this is only a guard).
- */
-export function buildRailBlocks(
-  segments: AudioRailSegment[],
-  totalMs: number,
-  doneIds: ReadonlySet<string>
-): RailBlock[] {
-  if (totalMs <= 0) return []
-
-  return segments.flatMap((segment, index) => {
-    if (segment.startMs === null || segment.endMs === null) return []
-
-    const start = Math.min(Math.max(segment.startMs, 0), totalMs)
-    const end = Math.min(Math.max(segment.endMs, start), totalMs)
-
-    return [
-      {
-        done: doneIds.has(segment.id),
-        id: segment.id,
-        index,
-        left: (start / totalMs) * 100,
-        width: ((end - start) / totalMs) * 100,
-      },
-    ]
-  })
 }
 
 /** The sentence under a point of the rail: the one containing it, else the nearest start. */
@@ -121,9 +79,9 @@ export function formatClock(ms: number) {
 }
 
 /**
- * The audio lesson's player: one slim row in place of the video frame.
- * Play/pause, a rail with a block per sentence (finished ones filled, the one
- * being typed in the strong colour, a playhead on top), and the clock.
+ * The audio lesson's player: one simple row in the video card's place.
+ * Play/pause, a plain rail (the part already played fills in, a playhead on
+ * top; a click picks the sentence at that spot), and the clock.
  *
  * Seeing every finished sentence fill in, and how little of the rail is left,
  * is the point: progress you can feel, on the one element the learner keeps
@@ -133,7 +91,6 @@ export function DictationAudioPlayer({
   audioUrl,
   className,
   currentIndex,
-  doneIds,
   durationMs,
   onControllerChange,
   onPause,
@@ -263,10 +220,6 @@ export function DictationAudioPlayer({
   ])
 
   const totalMs = metadataMs ?? durationMs ?? 0
-  const blocks = useMemo(
-    () => buildRailBlocks(segments, totalMs, doneIds),
-    [doneIds, segments, totalMs]
-  )
   const isPlaying = status === 'playing' || status === 'buffering'
   const isError = status === 'error'
   const playheadPercent =
@@ -332,32 +285,17 @@ export function DictationAudioPlayer({
   const railLabel = `${railDoneLabel} ${text.railHint}`
   const railTrack = (
     <>
-      <span className="bg-tint rounded-tag relative block h-2.5 w-full overflow-hidden">
-        {blocks.map(block => (
-          <span
-            key={block.id}
-            data-rail-block={
-              block.index === currentIndex
-                ? 'current'
-                : block.done
-                  ? 'done'
-                  : 'todo'
-            }
-            className={cn(
-              'border-surface absolute inset-y-0 border-r',
-              block.index === currentIndex
-                ? 'bg-cta'
-                : block.done
-                  ? 'bg-accent-blue'
-                  : 'bg-line'
-            )}
-            style={{ left: `${block.left}%`, width: `${block.width}%` }}
-          />
-        ))}
+      {/* One plain track: the part already played fills in. */}
+      <span className="bg-line relative block h-2.5 w-full overflow-hidden rounded-full">
+        <span
+          className="bg-accent-blue absolute inset-y-0 left-0 rounded-full"
+          data-rail-played=""
+          style={{ width: `${playheadPercent}%` }}
+        />
       </span>
       <span
         aria-hidden="true"
-        className="bg-ink-soft ring-surface pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 transition-transform group-hover:scale-125"
+        className="bg-ink-soft ring-surface pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 transition-transform group-hover:scale-125"
         style={{ left: `${playheadPercent}%` }}
       />
     </>
@@ -367,7 +305,7 @@ export function DictationAudioPlayer({
     <section
       aria-label={format(text.label, { title })}
       className={cn(
-        'border-line bg-surface rounded-panel flex min-w-0 items-center gap-2 border p-1.5',
+        'border-line bg-surface rounded-panel flex min-w-0 items-center gap-3 border p-2.5',
         className
       )}
       data-audio-player=""
@@ -387,17 +325,17 @@ export function DictationAudioPlayer({
         label={isPlaying ? text.pause : text.play}
         onClick={togglePlay}
         disabled={isError}
-        className="bg-pastel-sky text-accent-blue border-transparent"
+        className="bg-pastel-sky text-accent-blue size-13 border-transparent"
       >
         {isPlaying ? (
           <Pause
             aria-hidden="true"
-            className="size-4"
+            className="size-5"
           />
         ) : (
           <Play
             aria-hidden="true"
-            className="size-4"
+            className="size-5"
           />
         )}
       </IconButton>
@@ -436,7 +374,7 @@ export function DictationAudioPlayer({
         </div>
       )}
 
-      <span className="text-ink-soft shrink-0 pr-1.5 text-xs tabular-nums">
+      <span className="text-ink-soft shrink-0 pr-2 text-sm tabular-nums">
         {formatClock(timeMs)}
         <span className="max-sm:hidden"> / {formatClock(totalMs)}</span>
       </span>

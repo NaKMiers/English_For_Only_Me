@@ -780,6 +780,50 @@ body {
   }
 }
 
+/* Audio practice cheer (AudioRunJourney): the emoji pops in then bobs, and
+   the line's gradient slowly sweeps across it. Reduced motion keeps both
+   still (the gradient stays, only the movement goes). */
+@media (prefers-reduced-motion: no-preference) {
+  .cheer-pop {
+    animation: cheer-pop 520ms var(--ease-out-soft) backwards;
+  }
+  .cheer-bob {
+    animation: cheer-bob 2.8s ease-in-out infinite;
+  }
+  .cheer-shine {
+    animation:
+      soft-rise 420ms var(--ease-out-soft) 120ms backwards,
+      cheer-shine 4s linear infinite;
+  }
+}
+.cheer-shine {
+  background-size: 200% 100%;
+}
+@keyframes cheer-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15) rotate(4deg);
+  }
+}
+@keyframes cheer-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+@keyframes cheer-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
 /* tw-animate-css enter / exit (dialogs, menus, selects, tooltips): with
    reduced motion keep the fade, drop the zoom and slide. Matched by class
    substring because the classes come with variants (`data-open:animate-in`).

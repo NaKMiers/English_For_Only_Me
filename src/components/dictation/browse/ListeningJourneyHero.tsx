@@ -107,12 +107,12 @@ export function ListeningJourneyHero({
     },
   ]
   // The stop's picture: the video's thumbnail, or the topic's tile image.
+  // Audio lessons have no picture, so their stop shows none.
   const media =
     next?.kind === 'video' &&
     next.thumbnail &&
-    (next.thumbnail.mediaKind === 'audio' ||
-      next.thumbnail.thumbnailUrl ||
-      next.thumbnail.youtubeVideoId) ? (
+    next.thumbnail.mediaKind !== 'audio' &&
+    (next.thumbnail.thumbnailUrl || next.thumbnail.youtubeVideoId) ? (
       <DictationVideoThumbnail
         mediaKind={next.thumbnail.mediaKind}
         priority

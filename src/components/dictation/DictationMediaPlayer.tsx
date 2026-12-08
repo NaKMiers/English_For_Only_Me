@@ -20,8 +20,6 @@ interface Props {
   className?: string
   /** Audio only: the sentence being typed, for the rail. */
   currentIndex: number
-  /** Audio only: finished sentences, filled on the rail. */
-  doneIds: ReadonlySet<string>
   /** YouTube only: the frame is covered but stays mounted. */
   hidden: boolean
   onControllerChange: (controller: PlayerController) => void
@@ -46,7 +44,6 @@ interface Props {
 export function DictationMediaPlayer({
   className,
   currentIndex,
-  doneIds,
   hidden,
   onControllerChange,
   onHiddenChange,
@@ -67,7 +64,6 @@ export function DictationMediaPlayer({
         audioUrl={video.audioUrl}
         className={className}
         currentIndex={currentIndex}
-        doneIds={doneIds}
         durationMs={video.durationSeconds ? video.durationSeconds * 1000 : null}
         onControllerChange={onControllerChange}
         onPause={onPause}

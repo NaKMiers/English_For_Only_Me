@@ -164,6 +164,19 @@ export const dictation: Messages['dictation'] = {
     railPosition: 'Câu {current}/{total}.',
     railHint: 'Bấm vào một câu để chuyển tới câu đó.',
   },
+  runJourney: {
+    stages: {
+      start: 'Bắt đầu thôi! Từng câu một nhé.',
+      warmup: 'Khởi đầu tốt lắm, tiếp nào!',
+      rolling: 'Bạn đang vào nhịp rồi đó!',
+      halfway: 'Qua nửa chặng rồi, tuyệt lắm!',
+      almost: {
+        one: 'Chỉ còn 1 câu nữa thôi!',
+        other: 'Chỉ còn {count} câu nữa thôi!',
+      },
+      done: 'Hoàn thành bài nghe!',
+    },
+  },
   badges: {
     copper: 'Đồng',
     silver: 'Bạc',

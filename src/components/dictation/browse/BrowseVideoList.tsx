@@ -54,6 +54,14 @@ function VideoCard({
   priority: boolean
   className?: string
 }) {
+  const isAudio = video.mediaKind === 'audio'
+  const favorite = (
+    <FavoriteButton
+      videoId={video.id}
+      initialFavorited={video.favorited}
+    />
+  )
+
   return (
     <li
       className={cn(
@@ -72,26 +80,38 @@ function VideoCard({
           id={videoCardId(video.id)}
         />
       )}
-      <div className="pointer-events-none relative">
-        <DictationVideoThumbnail
-          title={video.title}
-          mediaKind={video.mediaKind}
-          thumbnailUrl={video.thumbnailUrl}
-          youtubeVideoId={video.youtubeVideoId}
-          sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw"
-          priority={priority}
-          className="w-full"
-        />
-        <span className="pointer-events-auto absolute top-1 right-1 z-10">
-          <FavoriteButton
-            videoId={video.id}
-            initialFavorited={video.favorited}
-          />
-        </span>
-      </div>
-      <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 px-1 font-sans text-sm leading-tight font-medium">
-        {video.title}
-      </span>
+      {isAudio ? (
+        // Audio lessons have no picture: the title leads and the heart sits
+        // beside it instead of over the thumbnail.
+        <div className="flex min-w-0 items-start gap-1">
+          <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 flex-1 px-1 pt-1 font-sans text-sm leading-tight font-medium">
+            {video.title}
+          </span>
+          <span className="pointer-events-auto relative z-10 shrink-0">
+            {favorite}
+          </span>
+        </div>
+      ) : (
+        <>
+          <div className="pointer-events-none relative">
+            <DictationVideoThumbnail
+              title={video.title}
+              mediaKind={video.mediaKind}
+              thumbnailUrl={video.thumbnailUrl}
+              youtubeVideoId={video.youtubeVideoId}
+              sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw"
+              priority={priority}
+              className="w-full"
+            />
+            <span className="pointer-events-auto absolute top-1 right-1 z-10">
+              {favorite}
+            </span>
+          </div>
+          <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 px-1 font-sans text-sm leading-tight font-medium">
+            {video.title}
+          </span>
+        </>
+      )}
       <div className="pointer-events-none flex min-w-0 flex-wrap items-center gap-1 px-1 pb-0.5">
         {video.level && <PageTag tone="sky">{video.level}</PageTag>}
         <CompletionBadge completions={video.completions} />

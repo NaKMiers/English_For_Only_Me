@@ -162,6 +162,19 @@ export const dictation = {
     railPosition: 'Sentence {current} of {total}.',
     railHint: 'Click a sentence to go to it.',
   },
+  runJourney: {
+    stages: {
+      start: 'Here we go! One sentence at a time.',
+      warmup: 'Nice start, keep going!',
+      rolling: 'You are finding the rhythm!',
+      halfway: 'Past halfway, great work!',
+      almost: {
+        one: 'Only 1 sentence left!',
+        other: 'Only {count} sentences left!',
+      },
+      done: 'Lesson complete!',
+    },
+  },
   badges: {
     copper: 'Copper',
     silver: 'Silver',

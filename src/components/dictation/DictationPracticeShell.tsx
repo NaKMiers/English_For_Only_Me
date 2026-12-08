@@ -18,6 +18,7 @@ import {
   PracticeFinish,
   type PracticeNextVideo,
 } from '@/components/dictation/practice/PracticeFinish'
+import { AudioRunJourney } from '@/components/dictation/practice/AudioRunJourney'
 import { PracticeProgressStrip } from '@/components/dictation/practice/PracticeProgressStrip'
 import { ReviewEnd } from '@/components/dictation/practice/ReviewEnd'
 import { EmptyState } from '@/components/journey/EmptyState'
@@ -930,17 +931,15 @@ export function DictationPracticeShell({
     [playerController, segments, shouldContinuePlayback]
   )
 
-  // Audio rail: this run's progress (the sentences behind the cursor, the
-  // same measure as the video's progress strip, so a replayed lesson starts
-  // empty again), and a click that picks a sentence. It moves whatever the
-  // active tab moves: the typed sentence, or the caption being watched.
-  const railDoneIds = useMemo(() => {
-    if (isReview) return new Set<string>()
-
-    const done = isCompleted ? segments : segments.slice(0, currentIndex)
-
-    return new Set(done.map(segment => segment.id))
-  }, [currentIndex, isCompleted, isReview, segments])
+  // This run's progress for the audio cheer: the sentences behind the cursor
+  // (the same measure as the progress strip, so a replayed lesson starts
+  // over). The rail click picks a sentence; it moves whatever the active tab
+  // moves: the typed sentence, or the caption being watched.
+  const runDoneCount = isReview
+    ? 0
+    : isCompleted
+      ? segments.length
+      : currentIndex
 
   const handleRailSeek = useCallback(
     (index: number) => {
@@ -1623,9 +1622,9 @@ export function DictationPracticeShell({
   // column there. Every other size keeps the two-column split on lg, where the
   // video and the practice/transcript pane each own their scrollbar.
   const isAudio = isAudioLesson(video)
-  // An audio lesson has no frame beside the practice pane: one column, the
-  // player bar on top, like the video's `max` size.
-  const isVideoStacked = isAudio || preferences.videoSize === 'max'
+  // An audio lesson's player has the video card's shape, so it takes the
+  // same grid and sizes as a YouTube lesson.
+  const isVideoStacked = preferences.videoSize === 'max'
   // Before Start, the practice column is one big start panel as tall as the
   // video beside it: the row sizes to the video instead of the viewport.
   const isReadyPanel = activeView === 'practice' && !hasStarted && !isCompleted
@@ -1782,9 +1781,7 @@ export function DictationPracticeShell({
             </TabsList>
           </div>
 
-          {/* The audio rail already fills in each finished sentence, so an
-              audio lesson skips this second progress bar. */}
-          {hasStarted && !isCompleted && !isReview && !isAudio ? (
+          {hasStarted && !isCompleted && !isReview ? (
             <PracticeProgressStrip
               current={currentIndex}
               total={segments.length}
@@ -1796,26 +1793,22 @@ export function DictationPracticeShell({
               'grid min-h-0 min-w-0 flex-1 items-start gap-2 overflow-y-auto',
               !isVideoStacked && 'lg:overflow-hidden',
               isReadyPanel && 'content-start',
-              isAudio
-                ? 'grid-cols-1'
-                : VIDEO_GRID_CLASS_NAME[preferences.videoSize]
+              VIDEO_GRID_CLASS_NAME[preferences.videoSize]
             )}
           >
             <div
               className={cn(
                 'min-w-0 self-start',
-                // The audio bar is one slim row: it stays in view while the
-                // pane below scrolls (sentences, the full transcript).
-                isAudio && 'bg-surface max-sm:bg-board sticky top-0 z-10',
                 !isVideoStacked &&
-                  'lg:h-full lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:pr-1'
+                  'lg:h-full lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:pr-1',
+                // A column, so the audio cheer can center in the space left.
+                isAudio && 'lg:flex lg:flex-col'
               )}
             >
               <DictationMediaPlayer
                 // The rail marks what the active tab is on: the typed
                 // sentence, or the caption being watched.
                 currentIndex={activeCaptionIndex}
-                doneIds={railDoneIds}
                 hidden={preferences.isVideoHidden}
                 onControllerChange={handleControllerChange}
                 onHiddenChange={hidden =>
@@ -1841,6 +1834,16 @@ export function DictationPracticeShell({
                 video={video}
                 videoSize={preferences.videoSize}
               />
+              {/* An audio lesson's player is one row: the space a video frame
+                  would take holds one centered cheer instead (wide screens
+                  only, so on a phone the answer box stays high). */}
+              {isAudio && !isReview && !isVideoStacked ? (
+                <AudioRunJourney
+                  className="py-6 max-lg:hidden lg:my-auto"
+                  done={runDoneCount}
+                  total={segments.length}
+                />
+              ) : null}
             </div>
 
             <div

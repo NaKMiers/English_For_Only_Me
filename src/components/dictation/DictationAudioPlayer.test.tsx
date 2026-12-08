@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { PlayerController } from '@/modules/dictation/player/playerController'
 
 import {
-  buildRailBlocks,
   DictationAudioPlayer,
   findSegmentAtMs,
   formatClock,
@@ -47,7 +46,6 @@ function renderPlayer(
     <DictationAudioPlayer
       audioUrl="https://res.cloudinary.com/demo/video/upload/a.mp3"
       currentIndex={1}
-      doneIds={new Set(['s1'])}
       durationMs={10000}
       onControllerChange={next => {
         controller = next
@@ -66,36 +64,6 @@ function renderPlayer(
 }
 
 describe('rail helpers', () => {
-  test('places one block per timed sentence by its time window', () => {
-    expect(buildRailBlocks(SEGMENTS, 10000, new Set(['s2']))).toEqual([
-      { done: false, id: 's1', index: 0, left: 0, width: 20 },
-      { done: true, id: 's2', index: 1, left: 20, width: 30 },
-      { done: false, id: 's3', index: 2, left: 60, width: 40 },
-    ])
-  })
-
-  test('skips untimed sentences and an unknown length', () => {
-    expect(
-      buildRailBlocks(
-        [{ id: 'x', startMs: null, endMs: null }],
-        1000,
-        new Set()
-      )
-    ).toEqual([])
-    expect(buildRailBlocks(SEGMENTS, 0, new Set())).toEqual([])
-  })
-
-  test('clamps a sentence that runs past the file', () => {
-    const [block] = buildRailBlocks(
-      [{ id: 'a', startMs: 900, endMs: 5000 }],
-      1000,
-      new Set()
-    )
-
-    expect(block.left).toBe(90)
-    expect(block.width).toBeCloseTo(10)
-  })
-
   test('finds the sentence under a time, else the nearest start', () => {
     expect(findSegmentAtMs(SEGMENTS, 2500)).toBe(1)
     // In the gap between s2 and s3: s3 starts nearest.
@@ -119,13 +87,13 @@ describe('DictationAudioPlayer', () => {
     expect(controller()?.canReplay).toBe(true)
   })
 
-  test('marks finished, current and remaining sentences on the rail', () => {
+  test('draws one plain rail, with no block per sentence', () => {
     const { view } = renderPlayer()
-    const states = [
-      ...view.container.querySelectorAll('[data-rail-block]'),
-    ].map(block => block.getAttribute('data-rail-block'))
 
-    expect(states).toEqual(['done', 'current', 'todo'])
+    expect(view.container.querySelector('[data-rail-block]')).toBeNull()
+    expect(view.container.querySelectorAll('[data-rail-played]')).toHaveLength(
+      1
+    )
     expect(screen.getByRole('button', { name: /Sentence 2 of 3/ })).toBeTruthy()
   })
 
@@ -250,7 +218,6 @@ describe('DictationAudioPlayer', () => {
       <DictationAudioPlayer
         audioUrl="https://res.cloudinary.com/demo/video/upload/a.mp3"
         currentIndex={2}
-        doneIds={new Set(['s1', 's2'])}
         durationMs={10000}
         playbackSpeed={1}
         segments={SEGMENTS}

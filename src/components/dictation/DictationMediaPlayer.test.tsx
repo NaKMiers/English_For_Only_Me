@@ -13,7 +13,6 @@ function renderMedia(
   return render(
     <DictationMediaPlayer
       currentIndex={0}
-      doneIds={new Set()}
       hidden={false}
       onControllerChange={() => {}}
       onHiddenChange={() => {}}

@@ -52,14 +52,16 @@ export async function AdminTrashPanel({
             key={video.id}
             className="border-line bg-tint rounded-control flex min-w-0 items-center gap-3 border p-2"
           >
-            <DictationVideoThumbnail
-              title={video.title}
-              mediaKind={video.mediaKind}
-              thumbnailUrl={video.thumbnailUrl}
-              youtubeVideoId={video.youtubeVideoId}
-              sizes="96px"
-              className="rounded-tag w-20 shrink-0 opacity-70 grayscale sm:w-24"
-            />
+            {video.mediaKind !== 'audio' && (
+              <DictationVideoThumbnail
+                title={video.title}
+                mediaKind={video.mediaKind}
+                thumbnailUrl={video.thumbnailUrl}
+                youtubeVideoId={video.youtubeVideoId}
+                sizes="96px"
+                className="rounded-tag w-20 shrink-0 opacity-70 grayscale sm:w-24"
+              />
+            )}
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="truncate font-sans text-sm font-semibold">
                 {video.title}

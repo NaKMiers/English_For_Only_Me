@@ -20,7 +20,7 @@ interface Props {
   canGoNext: boolean
   canGoPrevious: boolean
   canReplay: boolean
-  /** False for an audio lesson: no hide-video button, no video size. */
+  /** False for an audio lesson: no hide-video button (the size still applies). */
   hasVideo?: boolean
   isVideoHidden: boolean
   onAnswerTextSizeChange: (size: AnswerTextSize) => void
@@ -116,10 +116,10 @@ export function DictationControls({
           onRestart={() => setIsRestartConfirmOpen(true)}
           onRewind={onGoToFirstSegment}
           onToggleChange={onToggleChange}
-          onVideoSizeChange={hasVideo ? onVideoSizeChange : undefined}
+          onVideoSizeChange={onVideoSizeChange}
           playbackSpeed={playbackSpeed}
           toggles={toggles}
-          videoSize={hasVideo ? videoSize : undefined}
+          videoSize={videoSize}
         />
         {hasVideo ? (
           <IconButton
