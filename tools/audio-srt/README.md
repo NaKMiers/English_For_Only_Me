@@ -15,6 +15,36 @@ it. A transcribed draft gets about one word wrong in every 20 to 50; the
 words Whisper was unsure about are listed in `story.review.txt` with their
 time, so you know where to listen.
 
+## Getting the script text
+
+Each part folder under `tools/audios/camN/test-T/part-P/` has an empty
+`<id>.txt` next to its audio. Fill them from dailydictation.com:
+
+```bash
+bun run transcripts -- cam21 --dry-run   # which lesson URL each part maps to
+bun run transcripts -- cam21             # write the transcripts of cam 21
+```
+
+It only fills empty `.txt` files (`--force` redoes the others). If a lesson
+fails it saves the page to `tools/audios/.debug/<id>.html` and `.png`.
+
+## Uploading the lessons
+
+Once a part folder has its `.mp3`, `.srt` and `<id>.name.txt` (the lesson
+title), upload them to the dictation catalog. The mp3 goes to Cloudinary, the
+lesson and its captions to the database in `.env`, and the lesson into its
+"Cam N" section of the IELTS Listening topic:
+
+```bash
+bun run dictation:upload-audio -- cam21           # dry run: shows the plan
+bun run dictation:upload-audio -- cam21 --apply   # upload for real
+bun run dictation:upload-audio -- recent --apply  # the Recent Actual Test folders
+```
+
+It is safe to re-run: a lesson with the same title in the same section is
+skipped. A section that does not exist yet is created ("Cam N", or the folder's
+name for a Recent Actual Test folder).
+
 ## Run
 
 From the repo root. The first run creates the tool's own Python 3.12 env
