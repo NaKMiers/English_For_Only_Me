@@ -240,12 +240,16 @@ async function attachTranscript(video: VideoDoc, rawText: string) {
     }))
 
   if (sameWords) {
-    sameWords.isActive = true
-    sameWords.rawText = parsed.data.rawText
-    sameWords.rawCues = normalized.rawCues
-    sameWords.qualityStatus = normalized.qualityStatus
-    sameWords.qualityFlags = normalized.qualityFlags
-    sameWords.cueCount = normalized.cueCount
+    // set(): a plain cue array is not assignable to the Mongoose DocumentArray
+    // type, but set() casts it the way create() does.
+    sameWords.set({
+      isActive: true,
+      rawText: parsed.data.rawText,
+      rawCues: normalized.rawCues,
+      qualityStatus: normalized.qualityStatus,
+      qualityFlags: normalized.qualityFlags,
+      cueCount: normalized.cueCount,
+    })
     await sameWords.save()
   }
 
