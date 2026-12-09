@@ -3,8 +3,13 @@ import path from 'node:path'
 
 import { matchesFilters } from './transcriptTargets'
 
+export const IELTS_TOPIC_SLUG = 'ielts-listening'
+
 export interface AudioPart {
+  /** Unique id, also the Cloudinary public id (topic prefix for non-IELTS). */
   id: string
+  /** The file's base name, which is also its key in titles.json. */
+  fileId: string
   /** Which section the lesson goes in: "cam:21" or "title:<normalised name>". */
   sectionKey: string
   /** The section title to create when the topic has no such section yet. */
@@ -79,7 +84,11 @@ export function sectionKeyFromTitle(title: string): string {
 
   if (cam !== null) return `cam:${cam}`
 
-  const normalised = normalizeSectionTitle(title)
+  // A section named only "15" is the same as "Section 15".
+  const normalised = normalizeSectionTitle(title).replace(
+    /^(\d+)$/,
+    'section $1'
+  )
   const recent = /^recent actual test (\d+)(?: to)? (\d+)$/.exec(normalised)
 
   return recent ? `recent:${recent[1]}-${recent[2]}` : `title:${normalised}`
@@ -149,6 +158,7 @@ async function findCamParts(
 
         parts.push({
           id,
+          fileId: id,
           sectionKey: camSectionKey(cam),
           sectionTitle: `Cam ${cam}`,
           order: partOrder(test, part),
@@ -191,6 +201,7 @@ async function findFlatParts(
 
       parts.push({
         id,
+        fileId: id,
         sectionKey: sectionKeyFromTitle(sectionTitle),
         sectionTitle,
         order,
@@ -205,13 +216,134 @@ async function findFlatParts(
   return parts
 }
 
-// Every part that has its audio: the Cambridge books (camN/test-T/part-P/)
-// first, then the flat Recent Actual Test folders. Missing pieces are reported
-// by the caller.
-export async function findAudioParts(
+// The other topics keep one folder in tools/audios named like the topic slug:
+// either the lessons sit right in it (one "Main" section) or in a folder per
+// section ("section 1", "section 2", ...). The lesson order is the "order"
+// in the topic's titles.json.
+const FLAT_TOPIC_SECTION = 'Main'
+
+// Topics whose folder in tools/audios is not named like the topic slug.
+const TOPIC_FOLDERS: Record<string, string> = {
+  'medical-english-oet': 'medical-english',
+}
+
+export function topicFolderName(topicSlug: string): string {
+  return TOPIC_FOLDERS[topicSlug] ?? topicSlug
+}
+
+async function readTopicOrder(root: string): Promise<Map<string, number>> {
+  const orders = new Map<string, number>()
+  const file = path.join(root, 'titles.json')
+
+  if (!(await exists(file))) return orders
+
+  const index = JSON.parse(await readFile(file, 'utf8')) as Record<
+    string,
+    { order?: number }
+  >
+
+  for (const [id, entry] of Object.entries(index))
+    if (typeof entry.order === 'number') orders.set(id, entry.order)
+
+  return orders
+}
+
+// The id is the Cloudinary public id, which must stay URL-safe: a folder such as
+// "section 1" must not leave a space in it.
+export function topicPartId(topicSlug: string, fileId: string): string {
+  return `${topicSlug}-${fileId}`.replace(/[^A-Za-z0-9._-]+/g, '-')
+}
+
+// titles.json keys are "<folder>/<file>" in some topics (the same file name
+// can then sit in two folders), plain "<file>" in the others.
+function titlesKey(
+  orders: Map<string, number>,
+  folder: string,
+  fileName: string
+) {
+  return orders.has(`${folder}/${fileName}`)
+    ? `${folder}/${fileName}`
+    : fileName
+}
+
+async function findTopicParts(
   root: string,
+  topicSlug: string,
   filters: string[]
 ): Promise<AudioPart[]> {
+  const topicRoot = path.join(root, topicFolderName(topicSlug))
+
+  if (!(await exists(topicRoot))) return []
+
+  const orders = await readTopicOrder(topicRoot)
+  const entries = await readdir(topicRoot, { withFileTypes: true })
+  const folders = entries
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name)
+    .sort(byNumber)
+  const hasFlatMp3 = entries.some(
+    entry => entry.isFile() && entry.name.endsWith('.mp3')
+  )
+  const sections: { folder: string; title: string }[] = [
+    ...(hasFlatMp3 ? [{ folder: '', title: FLAT_TOPIC_SECTION }] : []),
+    ...folders.map(folder => ({
+      folder,
+      title: titleFromFolderName(folder.replace(/\s+/g, '-')),
+    })),
+  ]
+  const parts: AudioPart[] = []
+
+  for (const section of sections) {
+    const dir = path.join(topicRoot, section.folder)
+    const folderFilter = section.folder.toLowerCase().replace(/\s+/g, '-')
+    const fileIds = (await readdir(dir))
+      .filter(file => file.endsWith('.mp3'))
+      .map(file => file.slice(0, -'.mp3'.length))
+      .filter(
+        id =>
+          matchesFilters(id, filters) ||
+          (folderFilter !== '' && matchesFilters(folderFilter, filters))
+      )
+      .sort(
+        (a, b) =>
+          (orders.get(titlesKey(orders, section.folder, a)) ?? Infinity) -
+            (orders.get(titlesKey(orders, section.folder, b)) ?? Infinity) ||
+          a.localeCompare(b)
+      )
+
+    for (const [order, fileName] of fileIds.entries()) {
+      const base = path.join(dir, fileName)
+      const key = titlesKey(orders, section.folder, fileName)
+
+      parts.push({
+        id: topicPartId(topicSlug, key.replace('/', '-')),
+        fileId: key,
+        sectionKey: sectionKeyFromTitle(section.title),
+        sectionTitle: section.title,
+        order,
+        mp3Path: `${base}.mp3`,
+        srtPath: `${base}.srt`,
+        name: await readName(`${base}.name.txt`),
+        hasSrt: await exists(`${base}.srt`),
+      })
+    }
+  }
+
+  return parts
+}
+
+// Every part that has its audio. The IELTS Listening topic: the Cambridge books
+// (camN/test-T/part-P/) first, then the flat Recent Actual Test folders. Any
+// other topic: its own folder (see findTopicParts). Missing pieces are
+// reported by the caller.
+export async function findAudioParts(
+  root: string,
+  filters: string[],
+  topicSlug: string = IELTS_TOPIC_SLUG
+): Promise<AudioPart[]> {
+  if (topicSlug !== IELTS_TOPIC_SLUG)
+    return findTopicParts(root, topicSlug, filters)
+
   return [
     ...(await findCamParts(root, filters)),
     ...(await findFlatParts(root, filters)),

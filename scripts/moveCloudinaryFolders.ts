@@ -178,10 +178,18 @@ async function main() {
   mkdirSync(outDir, { recursive: true })
 
   const lookup = (id: string) => moved.get(id)
+  const renameAndCount = async (oldPublicId: string, move: FolderMove) => {
+    const asset = await renameAsset(oldPublicId, move)
+
+    filesRenamed++
+
+    return asset
+  }
   const referenced = new Set<string>()
   const problems: string[] = []
   let fieldsChanged = 0
   let docsChanged = 0
+  let filesRenamed = 0
   let transformsDropped = 0
 
   for (const name of COLLECTIONS) {
@@ -228,7 +236,7 @@ async function main() {
         moved.set(
           newId,
           apply
-            ? await renameAsset(result.oldPublicId, result.move)
+            ? await renameAndCount(result.oldPublicId, result.move)
             : {
                 publicId: newId,
                 resourceType: result.move.resourceType,
@@ -278,7 +286,7 @@ async function main() {
 
   console.info(`files no document uses: ${orphans.length}`)
 
-  if (apply) for (const [id, move] of orphans) await renameAsset(id, move)
+  if (apply) for (const [id, move] of orphans) await renameAndCount(id, move)
 
   console.info(
     `documents changed: ${docsChanged}, fields: ${fieldsChanged}, f_mp3 URLs pointed at the original: ${transformsDropped}`
@@ -293,6 +301,12 @@ async function main() {
     console.info(
       'Dry run: nothing was renamed or written. Re-run with --apply.'
     )
+    return
+  }
+
+  // A re-run on a finished move: no backup, no folder calls, no cache ping.
+  if (!filesRenamed && !docsChanged) {
+    console.info('Nothing to move: every file and stored URL is already done.')
     return
   }
 

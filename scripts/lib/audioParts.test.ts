@@ -33,6 +33,7 @@ describe('camNumberFromSectionTitle', () => {
 describe('section keys', () => {
   it('matches Cam sections by number and the others by normalised name', () => {
     expect(sectionKeyFromTitle('Cam 21 (2026)')).toBe('cam:21')
+    expect(sectionKeyFromTitle('15')).toBe(sectionKeyFromTitle('Section 15'))
     expect(sectionKeyFromTitle('Recent Actual Test 1 To 8')).toBe(
       sectionKeyFromTitle('recent-actual-test-1-to-8')
     )
@@ -161,5 +162,48 @@ describe('findAudioParts', () => {
     })
     expect(parts[0]?.hasSrt).toBe(true)
     expect(await findAudioParts(root, ['cam3'])).toEqual([])
+  })
+
+  it('reads another topic: flat lessons go to Main, section folders to their section', async () => {
+    const flat = path.join(root, 'numbers')
+    const sectioned = path.join(root, 'toefl-listening')
+
+    await mkdir(flat, { recursive: true })
+    await mkdir(path.join(sectioned, 'section 2'), { recursive: true })
+    await mkdir(path.join(sectioned, 'section 10'), { recursive: true })
+    for (const id of ['b', 'a'])
+      await writeFile(path.join(flat, `${id}.mp3`), 'a')
+    await writeFile(
+      path.join(flat, 'titles.json'),
+      JSON.stringify({ a: { order: 2 }, b: { order: 1 } })
+    )
+    await writeFile(path.join(flat, 'a.name.txt'), 'Alpha\n')
+    await writeFile(path.join(sectioned, 'section 2', 'x.mp3'), 'a')
+    await writeFile(path.join(sectioned, 'section 10', 'y.mp3'), 'a')
+
+    const numbers = await findAudioParts(root, [], 'numbers')
+
+    expect(numbers.map(part => part.id)).toEqual(['numbers-b', 'numbers-a'])
+    expect(numbers[1]).toMatchObject({
+      fileId: 'a',
+      name: 'Alpha',
+      order: 1,
+      sectionKey: 'title:main',
+      sectionTitle: 'Main',
+    })
+
+    const toefl = await findAudioParts(root, [], 'toefl-listening')
+
+    expect(toefl.map(part => part.sectionTitle)).toEqual([
+      'Section 2',
+      'Section 10',
+    ])
+    expect(
+      (await findAudioParts(root, ['section-10'], 'toefl-listening')).map(
+        part => part.id
+      )
+    ).toEqual(['toefl-listening-y'])
+    expect(toefl.every(part => /^[\w.-]+$/.test(part.id))).toBe(true)
+    expect(await findAudioParts(root, [], 'spelling-names')).toEqual([])
   })
 })

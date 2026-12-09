@@ -74,7 +74,7 @@ async function main() {
     else filters.push(arg.toLowerCase())
   }
 
-  const parts = await findAudioParts(AUDIOS_ROOT, filters)
+  const parts = await findAudioParts(AUDIOS_ROOT, filters, topicSlug)
 
   if (parts.length === 0) fail('No audio parts matched.')
 

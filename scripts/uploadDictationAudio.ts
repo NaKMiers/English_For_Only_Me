@@ -29,7 +29,11 @@ import {
 } from '@/modules/dictation/services/transcriptRouteDecisions'
 import { DEFAULT_DICTATION_LANGUAGE } from '@/modules/dictation/translations/languages'
 
-import { type AudioPart, findAudioParts } from './lib/audioParts'
+import {
+  type AudioPart,
+  findAudioParts,
+  IELTS_TOPIC_SLUG,
+} from './lib/audioParts'
 import { readSectionCatalog } from './lib/dictationCatalog'
 
 /**
@@ -45,6 +49,12 @@ import { readSectionCatalog } from './lib/dictationCatalog'
  *   bun run dictation:upload-audio -- cam21            # dry run
  *   bun run dictation:upload-audio -- cam21 --apply    # upload for real
  *   bun run dictation:upload-audio -- recent --apply   # the Recent Actual Test folders
+ *   bun run dictation:upload-audio -- --topic numbers  # a whole other topic
+ *   bun run dictation:upload-audio -- --topic toefl-listening section-1
+ *
+ * Other topics read tools/audios/<topic slug>/ (lessons directly in it go to a
+ * "Main" section, a "section N" folder goes to the section "Section N") and
+ * the sections must already exist in the admin, or they are created.
  *
  * Safe to re-run: a lesson with the same title in the same section is left
  * alone (or only gets its captions when they are missing), and the Cloudinary
@@ -54,22 +64,25 @@ mongoose.set('autoIndex', false)
 mongoose.set('autoCreate', false)
 
 const AUDIOS_ROOT = path.resolve('tools/audios')
-const DEFAULT_TOPIC_SLUG = 'ielts-listening'
+const DEFAULT_TOPIC_SLUG = IELTS_TOPIC_SLUG
 const UPLOAD_ATTEMPTS = 3
 
 interface Options {
   filters: string[]
   apply: boolean
+  replaceCaptions: boolean
   topicSlug: string
 }
 
 const USAGE = `Usage: bun run dictation:upload-audio -- [cam21 | cam21-test-1 | cam21-test-1-part-2 | recent ...] [options]
 
   --apply        upload and write (default is a dry run that writes nothing)
+  --replace-captions  also swap the captions of lessons already uploaded for the
+                 current .srt (the audio is not uploaded again)
   --topic <slug> topic the Cam sections live in (default ${DEFAULT_TOPIC_SLUG})
   --help         this text`
 
-type Action = 'create' | 'resume' | 'skip' | 'blocked'
+type Action = 'create' | 'resume' | 'recaption' | 'skip' | 'blocked'
 
 interface PlannedPart {
   part: AudioPart
@@ -86,6 +99,7 @@ function parseArgs(argv: string[]): Options {
   const options: Options = {
     filters: [],
     apply: false,
+    replaceCaptions: false,
     topicSlug: DEFAULT_TOPIC_SLUG,
   }
 
@@ -96,6 +110,7 @@ function parseArgs(argv: string[]): Options {
       console.info(USAGE)
       process.exit(0)
     } else if (arg === '--apply') options.apply = true
+    else if (arg === '--replace-captions') options.replaceCaptions = true
     else if (arg === '--topic')
       options.topicSlug = argv[(i += 1)] || fail('--topic needs a slug')
     else if (arg.startsWith('-')) fail(`Unknown option ${arg}\n\n${USAGE}`)
@@ -193,25 +208,46 @@ async function attachTranscript(video: VideoDoc, rawText: string) {
   )
     throw new Error('The SRT has no timings.')
 
+  const normalized = parsed.data.normalized
+  // The source hash only covers the words, so an SRT with the same words but
+  // new timings would collide with the saved transcript: update that one.
+  const sameWords = await DictationTranscriptModel.findOne({
+    videoId: video._id,
+    language: normalized.language,
+    sourceHash: normalized.sourceHash,
+  })
+
   await DictationTranscriptModel.updateMany(
-    { videoId: video._id, isActive: true },
+    { videoId: video._id, isActive: true, _id: { $ne: sameWords?._id } },
     { $set: { isActive: false } }
   )
 
-  const transcript = await DictationTranscriptModel.create({
-    videoId: video._id,
-    sourceType: parsed.data.normalized.sourceType,
-    language: parsed.data.normalized.language,
-    isActive: true,
-    rawText: parsed.data.rawText,
-    rawCues: parsed.data.normalized.rawCues,
-    sourceHash: parsed.data.normalized.sourceHash,
-    qualityStatus: parsed.data.normalized.qualityStatus,
-    qualityFlags: parsed.data.normalized.qualityFlags,
-    cueCount: parsed.data.normalized.cueCount,
-    segmentCount: 0,
-    createdBy: 'manual',
-  })
+  const transcript =
+    sameWords ??
+    (await DictationTranscriptModel.create({
+      videoId: video._id,
+      sourceType: normalized.sourceType,
+      language: normalized.language,
+      isActive: true,
+      rawText: parsed.data.rawText,
+      rawCues: normalized.rawCues,
+      sourceHash: normalized.sourceHash,
+      qualityStatus: normalized.qualityStatus,
+      qualityFlags: normalized.qualityFlags,
+      cueCount: normalized.cueCount,
+      segmentCount: 0,
+      createdBy: 'manual',
+    }))
+
+  if (sameWords) {
+    sameWords.isActive = true
+    sameWords.rawText = parsed.data.rawText
+    sameWords.rawCues = normalized.rawCues
+    sameWords.qualityStatus = normalized.qualityStatus
+    sameWords.qualityFlags = normalized.qualityFlags
+    sameWords.cueCount = normalized.cueCount
+    await sameWords.save()
+  }
 
   video.activeTranscriptId = transcript._id
   video.transcriptStatus = 'manualAdded'
@@ -250,8 +286,13 @@ async function attachTranscript(video: VideoDoc, rawText: string) {
 
 async function planPart(
   part: AudioPart,
-  sectionId: string | undefined
+  sectionId: string | undefined,
+  replaceCaptions: boolean
 ): Promise<PlannedPart> {
+  // The id becomes the Cloudinary public id: anything that would need URL
+  // escaping is rejected after the upload, so refuse it before uploading.
+  if (!/^[A-Za-z0-9._-]+$/.test(part.id))
+    return { part, action: 'blocked', note: 'id is not URL-safe' }
   if (!part.name) return { part, action: 'blocked', note: 'no <id>.name.txt' }
   if (!part.hasSrt) return { part, action: 'blocked', note: 'no .srt yet' }
   if (!sectionId) return { part, action: 'create', note: 'new section' }
@@ -266,7 +307,9 @@ async function planPart(
 
   if (!existing) return { part, action: 'create', note: '' }
   if (existing.activeTranscriptId)
-    return { part, action: 'skip', note: 'already uploaded with captions' }
+    return replaceCaptions
+      ? { part, action: 'recaption', note: 'captions will be replaced' }
+      : { part, action: 'skip', note: 'already uploaded with captions' }
 
   return { part, action: 'resume', note: 'lesson exists, captions missing' }
 }
@@ -282,7 +325,7 @@ async function applyPart(
   const rawText = await readFile(part.srtPath, 'utf8')
   let video: VideoDoc | null = null
 
-  if (planned.action === 'resume')
+  if (planned.action === 'resume' || planned.action === 'recaption')
     video = await DictationVideoModel.findOne({
       title: part.name,
       sectionId,
@@ -323,7 +366,11 @@ async function applyPart(
 
 async function main() {
   const options = parseArgs(process.argv.slice(2))
-  const parts = await findAudioParts(AUDIOS_ROOT, options.filters)
+  const parts = await findAudioParts(
+    AUDIOS_ROOT,
+    options.filters,
+    options.topicSlug
+  )
 
   if (parts.length === 0) fail('No audio parts matched.')
 
@@ -341,7 +388,11 @@ async function main() {
 
     for (const part of parts)
       planned.push(
-        await planPart(part, catalog.sectionByKey.get(part.sectionKey))
+        await planPart(
+          part,
+          catalog.sectionByKey.get(part.sectionKey),
+          options.replaceCaptions
+        )
       )
 
     console.info(

@@ -11,7 +11,11 @@ import {
   isDictationLevel,
 } from '@/modules/dictation/levels'
 
-import { findAudioParts } from './lib/audioParts'
+import {
+  findAudioParts,
+  IELTS_TOPIC_SLUG,
+  topicFolderName,
+} from './lib/audioParts'
 import { readSectionCatalog } from './lib/dictationCatalog'
 
 /**
@@ -30,7 +34,7 @@ mongoose.set('autoIndex', false)
 mongoose.set('autoCreate', false)
 
 const AUDIOS_ROOT = path.resolve('tools/audios')
-const DEFAULT_TOPIC_SLUG = 'ielts-listening'
+const DEFAULT_TOPIC_SLUG = IELTS_TOPIC_SLUG
 
 const USAGE = `Usage: bun run dictation:set-levels -- [cam21 | cam21-test-1 | recent ...] [options]
 
@@ -43,9 +47,15 @@ function fail(message: string): never {
   process.exit(1)
 }
 
-async function readLevels(): Promise<Map<string, DictationLevel>> {
+async function readLevels(
+  topicSlug: string
+): Promise<Map<string, DictationLevel>> {
+  const folder =
+    topicSlug === IELTS_TOPIC_SLUG
+      ? AUDIOS_ROOT
+      : path.join(AUDIOS_ROOT, topicFolderName(topicSlug))
   const index = JSON.parse(
-    await readFile(path.join(AUDIOS_ROOT, 'titles.json'), 'utf8')
+    await readFile(path.join(folder, 'titles.json'), 'utf8')
   ) as Record<string, { level?: string }>
   const levels = new Map<string, DictationLevel>()
 
@@ -74,8 +84,8 @@ async function main() {
     else filters.push(arg.toLowerCase())
   }
 
-  const parts = await findAudioParts(AUDIOS_ROOT, filters)
-  const levels = await readLevels()
+  const parts = await findAudioParts(AUDIOS_ROOT, filters, topicSlug)
+  const levels = await readLevels(topicSlug)
 
   if (parts.length === 0) fail('No audio parts matched.')
 
@@ -108,7 +118,7 @@ async function main() {
     const counts = { set: 0, same: 0, kept: 0, noLesson: 0, noLevel: 0 }
 
     for (const part of parts) {
-      const level = levels.get(part.id)
+      const level = levels.get(part.fileId)
       const sectionId = sectionByKey.get(part.sectionKey)
       const video =
         sectionId && part.name
