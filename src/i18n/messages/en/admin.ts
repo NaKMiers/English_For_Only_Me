@@ -152,12 +152,19 @@ export const admin = {
     thumbnailTarget: 'new topic',
     titlePlaceholder: 'Title (e.g. Short Stories)',
     descriptionPlaceholder: 'Description (optional)',
-    videoBadge: 'Video badge',
     submit: 'Create topic',
   },
+  mediaKind: {
+    label: 'Topic type',
+    video: 'Video',
+    audio: 'Audio',
+  },
   thumbnail: {
+    unreadable: 'Could not read this image. Try a JPG, PNG or WebP.',
     upload: 'Upload thumbnail for {title}',
     uploading: 'Uploading',
+    dropHere: 'Drop the image here',
+    dragHint: 'Click or drop an image',
     failed: 'Thumbnail upload failed.',
   },
   topicCard: {
@@ -166,6 +173,8 @@ export const admin = {
     collapse: 'Collapse topic',
     videoTag: 'Video',
     videoCount: { one: '{count} video', other: '{count} videos' },
+    audioTag: 'Audio',
+    audioCount: { one: '{count} audio', other: '{count} audios' },
     deleteTitle: 'Delete topic?',
     deleteMessage:
       'Delete "{title}"? Its (empty) sections are removed along with it.',
@@ -173,7 +182,6 @@ export const admin = {
     titleLabel: 'Title',
     descriptionLabel: 'Description',
     renameHint: "Renaming updates the topic's URL ({path}).",
-    videoBadge: 'Video badge',
     saveChanges: 'Save changes',
     dragHint:
       'Drag the ⠿ handles to reorder sections; drag a video into a section or another topic to move it.',

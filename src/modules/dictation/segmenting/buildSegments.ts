@@ -85,9 +85,11 @@ function cueToTimedWords(cue: DictationCueRecord): TimedWord[] {
   let charsSoFar = 0
 
   return words.map(text => {
-    const startMs = cue.startMs! + Math.round((charsSoFar / totalChars) * durationMs)
+    const startMs =
+      cue.startMs! + Math.round((charsSoFar / totalChars) * durationMs)
     charsSoFar += text.length
-    const endMs = cue.startMs! + Math.round((charsSoFar / totalChars) * durationMs)
+    const endMs =
+      cue.startMs! + Math.round((charsSoFar / totalChars) * durationMs)
 
     return { text, startMs, endMs, cueIndex: cue.index }
   })
@@ -97,7 +99,9 @@ function cueToTimedWords(cue: DictationCueRecord): TimedWord[] {
 function splitWordsIntoSentences(words: TimedWord[]): TimedWord[][] {
   if (words.length === 0) return []
 
-  const sentences = splitTextIntoSentences(words.map(word => word.text).join(' '))
+  const sentences = splitTextIntoSentences(
+    words.map(word => word.text).join(' ')
+  )
   const groups: TimedWord[][] = []
   let wordIndex = 0
 
@@ -271,7 +275,10 @@ function splitSentenceWords(words: TimedWord[], out: TimedWord[][]) {
   else out.push(words)
 }
 
-function createSegmentFromWords(words: TimedWord[], order: number): SegmentDraft {
+function createSegmentFromWords(
+  words: TimedWord[],
+  order: number
+): SegmentDraft {
   const text = normalizeSegmentText(words.map(word => word.text).join(' '))
   const timedWords = words.filter(
     word => word.startMs !== null && word.endMs !== null
@@ -300,7 +307,9 @@ function createSegmentFromWords(words: TimedWord[], order: number): SegmentDraft
     qualityFlags: dedupeFlags([
       // Clause-cut chunks legitimately end mid-sentence, so the missing-period
       // warning would fire on nearly every one - drop it here.
-      ...getTextQualityFlags(text).filter(flag => flag !== 'missingPunctuation'),
+      ...getTextQualityFlags(text).filter(
+        flag => flag !== 'missingPunctuation'
+      ),
       ...timingFlags,
     ]),
     startMs: allTimed ? (words[0]?.startMs ?? null) : null,

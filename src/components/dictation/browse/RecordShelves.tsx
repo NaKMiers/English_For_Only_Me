@@ -1,4 +1,4 @@
-import { Disc3, Medal, Music, Sparkles, type LucideIcon } from 'lucide-react'
+import { Headphones, Music, Video } from 'lucide-react'
 import Link from 'next/link'
 
 import { format } from '@/i18n/format'
@@ -10,6 +10,8 @@ import { getTopicTileImageUrl } from './topicThumbnailUrl'
 
 /** One topic as a record: what the shelves need to draw it. */
 export interface RecordTopic {
+  /** Video topic (true) or audio topic: the two get their own groups. */
+  hasVideoMedia: boolean
   href: string
   id: string
   levelRange: string | null
@@ -24,12 +26,6 @@ interface Props {
   labels: Messages['dictation']
   shelves: Record<TopicShelf, ShelvedTopic<RecordTopic>[]>
 }
-
-const SHELVES: { icon: LucideIcon; key: TopicShelf; tone: string }[] = [
-  { icon: Disc3, key: 'playing', tone: 'text-accent-blue' },
-  { icon: Sparkles, key: 'new', tone: 'text-accent-purple' },
-  { icon: Medal, key: 'gold', tone: 'text-accent-orange' },
-]
 
 // Vinyl grooves: fixed illustration colours, the same in both themes.
 const GROOVES =
@@ -67,7 +63,7 @@ export function RecordDisc({
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-28 place-items-center rounded-full p-[5px] shadow-sm transition-shadow group-hover:shadow-md sm:size-32',
+        'grid size-36 place-items-center rounded-full p-[6px] shadow-sm transition-shadow group-hover:shadow-md sm:size-44',
         gold && 'ring-accent-orange/30 ring-4',
         className
       )}
@@ -86,7 +82,9 @@ export function RecordDisc({
       >
         <span
           className={cn(
-            'grid size-12 place-items-center overflow-hidden rounded-full border-2 font-sans text-lg font-medium sm:size-14',
+            // The label takes two thirds of the record: less vinyl, a
+            // bigger picture of the topic.
+            'grid size-[68%] place-items-center overflow-hidden rounded-full border-2 font-sans text-lg font-medium',
             gold
               ? 'border-pastel-lemon bg-pastel-lemon text-accent-orange'
               : 'border-pastel-sky bg-pastel-sky text-accent-blue'
@@ -100,10 +98,10 @@ export function RecordDisc({
               alt=""
               className="size-full object-cover"
               decoding="async"
-              height={64}
+              height={128}
               loading="lazy"
               src={image}
-              width={64}
+              width={128}
             />
           ) : muted ? (
             <Music className="size-5" />
@@ -130,7 +128,7 @@ function Record({
   const initial = topic.title.trim().charAt(0).toUpperCase() || '?'
 
   return (
-    <li className="w-32 shrink-0 sm:w-36">
+    <li className="min-w-0">
       <Link
         aria-label={format(t.recordLabel, { done, title: topic.title, total })}
         className="record-link soft-press hover-pop group hover:bg-surface/80 rounded-panel grid justify-items-center gap-2.5 p-2 text-center"
@@ -146,10 +144,10 @@ function Record({
           turning={shelf === 'playing'}
         />
         <span className="grid w-full gap-0.5">
-          <span className="line-clamp-2 font-sans text-sm leading-snug font-medium">
+          <span className="line-clamp-2 font-sans text-base leading-snug font-medium">
             {topic.title}
           </span>
-          <span className="text-ink-soft text-xs tabular-nums">
+          <span className="text-ink-soft text-sm tabular-nums">
             {format(t.recordProgress, { done, total })}
             {topic.levelRange ? ` · ${topic.levelRange}` : ''}
           </span>
@@ -159,62 +157,73 @@ function Record({
   )
 }
 
+/** Order of the one grid: started topics, then new ones, then gold ones. */
+const SHELF_ORDER: TopicShelf[] = ['playing', 'new', 'gold']
+
+const GRID_CLASS_NAME =
+  'motion-stagger grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-3 gap-y-4 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]'
+
 /**
- * The topics as records on three shelves: the ones on the turntable (started,
- * closest to gold first), the new ones, and the gold records the learner has
- * finished. Each record's ring fills as its videos are done, so the page
- * shows at a glance how much has been listened to. Empty shelves are left out.
+ * Every topic as a record: video topics in one group, audio topics in
+ * another (a single grid when there is only one kind). Inside each group the
+ * started ones come first (closest to gold first, their record turning),
+ * then the new ones, then the gold records. Each record's ring fills as its
+ * videos are done, so the page shows at a glance how much has been listened
+ * to.
  */
 export function RecordShelves({ labels, shelves }: Props) {
-  const t = labels.journey
+  const items = SHELF_ORDER.flatMap(key => shelves[key])
+  const groups = [
+    {
+      icon: Video,
+      items: items.filter(item => item.topic.hasVideoMedia),
+      key: 'video',
+      label: labels.browse.card.groupVideos,
+    },
+    {
+      icon: Headphones,
+      items: items.filter(item => !item.topic.hasVideoMedia),
+      key: 'audio',
+      label: labels.browse.card.groupAudio,
+    },
+  ].filter(group => group.items.length > 0)
+  const renderList = (list: typeof items) => (
+    <ul className={GRID_CLASS_NAME}>
+      {list.map(item => (
+        <Record
+          item={item}
+          key={item.topic.id}
+          labels={labels}
+        />
+      ))}
+    </ul>
+  )
+
+  if (groups.length < 2) return renderList(items)
 
   return (
-    <div className="grid gap-4">
-      {SHELVES.map(({ icon: Icon, key, tone }) => {
-        const items = shelves[key]
-
-        if (items.length === 0) return null
-
-        return (
-          <section
-            aria-labelledby={`shelf-${key}`}
-            className={cn(
-              'rounded-panel grid gap-3 p-3 sm:p-4',
-              key === 'gold'
-                ? 'from-pastel-lemon/70 to-pastel-cream/40 bg-linear-120'
-                : 'bg-tint-soft'
-            )}
-            key={key}
+    <div className="grid gap-5">
+      {groups.map(group => (
+        <section
+          aria-labelledby={`record-group-${group.key}`}
+          className="grid gap-2"
+          data-record-group={group.key}
+          key={group.key}
+        >
+          <h3
+            className="text-ink-soft flex items-center gap-1.5 text-sm font-medium"
+            id={`record-group-${group.key}`}
           >
-            <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Icon
-                aria-hidden="true"
-                className={cn('size-5 shrink-0', tone)}
-              />
-              <h3
-                className="font-sans text-base font-medium"
-                id={`shelf-${key}`}
-              >
-                {t.shelves[key]}
-              </h3>
-              <span className="bg-surface text-ink-soft rounded-full px-2.5 py-0.5 text-xs tabular-nums">
-                {items.length}
-              </span>
-              <span className="text-ink-soft text-xs">{t.shelfHint[key]}</span>
-            </header>
-            {/* The shelf: records stand side by side and wrap. */}
-            <ul className="motion-stagger flex flex-wrap gap-x-2 gap-y-3">
-              {items.map(item => (
-                <Record
-                  item={item}
-                  key={item.topic.id}
-                  labels={labels}
-                />
-              ))}
-            </ul>
-          </section>
-        )
-      })}
+            <group.icon
+              aria-hidden="true"
+              className="size-4"
+            />
+            {group.label}
+            <span className="tabular-nums">· {group.items.length}</span>
+          </h3>
+          {renderList(group.items)}
+        </section>
+      ))}
     </div>
   )
 }

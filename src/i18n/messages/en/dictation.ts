@@ -67,16 +67,6 @@ export const dictation = {
     },
     dueDetail: 'Spaced review',
     startReview: 'Start review',
-    shelves: {
-      playing: 'On the turntable',
-      new: 'New records',
-      gold: 'Gold records',
-    },
-    shelfHint: {
-      playing: 'Topics you have started, closest to gold first.',
-      new: 'Not played yet.',
-      gold: 'Every lesson finished.',
-    },
     recordProgress: '{done}/{total} lessons',
     recordLabel: '{title}: {done} of {total} lessons done',
   },
@@ -141,6 +131,8 @@ export const dictation = {
     addFavorite: 'Add favorite',
     removeFavorite: 'Remove favorite',
     card: {
+      groupVideos: 'Videos',
+      groupAudio: 'Audio',
       practiceVideo: 'Practice {title}',
       completed: 'Completed',
       continue: 'Continue',

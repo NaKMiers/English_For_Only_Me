@@ -118,10 +118,7 @@ const DictationTranscriptSchema = new Schema(
 )
 
 DictationTranscriptSchema.index({ videoId: 1, isActive: 1 })
-DictationTranscriptSchema.index(
-  { videoId: 1, sourceHash: 1 },
-  { unique: true }
-)
+DictationTranscriptSchema.index({ videoId: 1, sourceHash: 1 }, { unique: true })
 
 export type DictationTranscriptDocument = InferSchemaType<
   typeof DictationTranscriptSchema

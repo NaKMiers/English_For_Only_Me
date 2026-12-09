@@ -2,13 +2,12 @@
 
 import { useActionState } from 'react'
 
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { ActionButton } from '@/components/ui/ActionButton'
 import { useMessages } from '@/i18n/client'
 import { createTopicAction } from '@/modules/dictation/content/adminActions'
 
+import { AdminTopicMediaKind } from './AdminTopicMediaKind'
 import { AdminTopicThumbnailFields } from './AdminTopicThumbnailFields'
 
 const input =
@@ -36,10 +35,13 @@ export function AdminCreateTopicForm() {
         {t.admin.createTopic.heading}
       </h2>
       <div className="grid gap-3 md:grid-cols-[auto_1fr]">
-        <AdminTopicThumbnailFields
-          key={formResetKey}
-          title={t.admin.createTopic.thumbnailTarget}
-        />
+        <div className="grid content-start gap-3">
+          <AdminTopicThumbnailFields
+            key={formResetKey}
+            title={t.admin.createTopic.thumbnailTarget}
+          />
+          <AdminTopicMediaKind key={formResetKey} />
+        </div>
         <div className="grid gap-3">
           <Input
             name="title"
@@ -54,15 +56,7 @@ export function AdminCreateTopicForm() {
           />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <Label className="font-sans text-sm font-semibold">
-          <Checkbox
-            name="hasVideoMedia"
-            value="on"
-            defaultChecked
-          />
-          {t.admin.createTopic.videoBadge}
-        </Label>
+      <div className="flex flex-wrap items-center justify-end gap-4">
         <ActionButton
           type="submit"
           tone="primary"

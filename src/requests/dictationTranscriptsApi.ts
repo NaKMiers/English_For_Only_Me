@@ -50,7 +50,10 @@ export async function attachDictationTranslationTrackApi(
   payload: Omit<DictationTranscriptPayload, 'role'>,
   input: string = DICTATION_TRANSCRIPTS_API_PATH
 ) {
-  return attachDictationTranscriptApi({ ...payload, role: 'translation' }, input)
+  return attachDictationTranscriptApi(
+    { ...payload, role: 'translation' },
+    input
+  )
 }
 
 export async function deleteDictationTranscriptApi(

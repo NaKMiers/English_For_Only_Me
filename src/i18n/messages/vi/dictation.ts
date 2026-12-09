@@ -69,16 +69,6 @@ export const dictation: Messages['dictation'] = {
     },
     dueDetail: 'Ôn tập ngắt quãng',
     startReview: 'Bắt đầu ôn',
-    shelves: {
-      playing: 'Đang nghe',
-      new: 'Đĩa mới',
-      gold: 'Đĩa vàng',
-    },
-    shelfHint: {
-      playing: 'Chủ đề đã bắt đầu, gần thành đĩa vàng xếp trước.',
-      new: 'Chưa nghe lần nào.',
-      gold: 'Đã xong mọi bài.',
-    },
     recordProgress: '{done}/{total} bài',
     recordLabel: '{title}: xong {done}/{total} bài',
   },
@@ -143,6 +133,8 @@ export const dictation: Messages['dictation'] = {
     addFavorite: 'Thêm vào yêu thích',
     removeFavorite: 'Bỏ khỏi yêu thích',
     card: {
+      groupVideos: 'Video',
+      groupAudio: 'Audio',
       practiceVideo: 'Luyện bài {title}',
       completed: 'Đã hoàn thành',
       continue: 'Học tiếp',

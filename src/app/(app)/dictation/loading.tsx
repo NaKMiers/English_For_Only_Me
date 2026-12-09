@@ -23,13 +23,13 @@ export default async function Loading() {
         layout="aside"
         metaphorClassName="h-[70px]"
       />
-      {/* The record shelves: a heading and a row of discs. */}
+      {/* The records: a heading and one grid of discs. */}
       <div className="grid gap-3">
         <Skeleton className="rounded-tag h-6 w-28" />
-        <div className="flex gap-4 overflow-hidden">
-          {Array.from({ length: 5 }).map((_, index) => (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-3 gap-y-4 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]">
+          {Array.from({ length: 8 }).map((_, index) => (
             <Skeleton
-              className="size-32 shrink-0 rounded-full"
+              className="size-36 justify-self-center rounded-full sm:size-44"
               key={index}
             />
           ))}

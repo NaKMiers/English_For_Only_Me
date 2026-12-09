@@ -37,7 +37,14 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
   test('keeps a short sentence as a single segment', () => {
     const result = buildDictationSegments({
       rawText: '',
-      rawCues: [cue(0, 0, 2000, 'As years passed and the wall grew, few returned home.')],
+      rawCues: [
+        cue(
+          0,
+          0,
+          2000,
+          'As years passed and the wall grew, few returned home.'
+        ),
+      ],
     })
 
     expect(result.segments).toHaveLength(1)
@@ -54,7 +61,10 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
       rawCues: [cue(0, 0, 4000, 'Short one. Short two.')],
     })
 
-    expect(result.segments.map(s => s.text)).toEqual(['Short one.', 'Short two.'])
+    expect(result.segments.map(s => s.text)).toEqual([
+      'Short one.',
+      'Short two.',
+    ])
   })
 
   test('splits a sentence spanning cues only at its one comma pause', () => {
@@ -64,9 +74,19 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
     const result = buildDictationSegments({
       rawText: '',
       rawCues: [
-        cue(0, 7128, 11256, 'According to legend, an emperor long ago declared that he would build'),
+        cue(
+          0,
+          7128,
+          11256,
+          'According to legend, an emperor long ago declared that he would build'
+        ),
         cue(1, 11256, 14634, 'a great wall spanning thousands of kilometers'),
-        cue(2, 14634, 18765, 'to protect his new empire and ensure his sustained power.'),
+        cue(
+          2,
+          14634,
+          18765,
+          'to protect his new empire and ensure his sustained power.'
+        ),
       ],
     })
 
@@ -90,7 +110,12 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
     const result = buildDictationSegments({
       rawText: '',
       rawCues: [
-        cue(0, 0, 6000, "One particular gourd crossed the fence and extended into the Jiang's yard, so they cared for it."),
+        cue(
+          0,
+          0,
+          6000,
+          "One particular gourd crossed the fence and extended into the Jiang's yard, so they cared for it."
+        ),
       ],
     })
 
@@ -106,7 +131,12 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
     const result = buildDictationSegments({
       rawText: '',
       rawCues: [
-        cue(0, 0, 6000, 'He ordered many men across China to leave their homes and submit to the grueling labor required for its construction.'),
+        cue(
+          0,
+          0,
+          6000,
+          'He ordered many men across China to leave their homes and submit to the grueling labor required for its construction.'
+        ),
       ],
     })
 
@@ -122,7 +152,12 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
     const result = buildDictationSegments({
       rawText: '',
       rawCues: [
-        cue(0, 0, 8000, 'As the yeasts feed on the fruit sugars they produce a compound called ethanol\u2014 the type of alcohol in alcoholic beverages.'),
+        cue(
+          0,
+          0,
+          8000,
+          'As the yeasts feed on the fruit sugars they produce a compound called ethanol\u2014 the type of alcohol in alcoholic beverages.'
+        ),
       ],
     })
 
@@ -170,8 +205,18 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
     const result = buildDictationSegments({
       rawText: '',
       rawCues: [
-        cue(0, 0, 3000, 'the wall stretched far across the northern frontier of the land'),
-        cue(1, 3500, 6000, 'guarding the empire against every invader from the cold steppes'),
+        cue(
+          0,
+          0,
+          3000,
+          'the wall stretched far across the northern frontier of the land'
+        ),
+        cue(
+          1,
+          3500,
+          6000,
+          'guarding the empire against every invader from the cold steppes'
+        ),
       ],
     })
 
@@ -188,7 +233,12 @@ describe('buildDictationSegments (grammar-based, DailyDictation style)', () => {
     const result = buildDictationSegments({
       rawText: '',
       rawCues: [
-        cue(0, 0, 6000, "One particular gourd crossed the fence and extended into the Jiang's yard, so they cared for it."),
+        cue(
+          0,
+          0,
+          6000,
+          "One particular gourd crossed the fence and extended into the Jiang's yard, so they cared for it."
+        ),
       ],
     })
 

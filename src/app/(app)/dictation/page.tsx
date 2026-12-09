@@ -116,6 +116,7 @@ export default async function DictationPage() {
 
   // Every topic as a record; "Uncategorized" joins as a plain one.
   const recordTopics: RecordTopic[] = topics.map(topic => ({
+    hasVideoMedia: topic.hasVideoMedia ?? false,
     href: `/dictation/${topic.slug}`,
     id: topic.id,
     levelRange: topic.levelRange,
@@ -125,6 +126,8 @@ export default async function DictationPage() {
   }))
   if (noTopicCount > 0)
     recordTopics.push({
+      // Lessons without a topic are YouTube imports: they shelve with videos.
+      hasVideoMedia: true,
       href: '/dictation/no-topic',
       id: NO_TOPIC_KEY,
       levelRange: null,

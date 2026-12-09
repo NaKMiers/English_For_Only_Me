@@ -1,11 +1,16 @@
 'use client'
 
 import { ImagePlus } from 'lucide-react'
-import { useRef, useState, useTransition } from 'react'
+import { type DragEvent, useRef, useState, useTransition } from 'react'
 
 import { format } from '@/i18n/format'
 import { useMessages } from '@/i18n/client'
 import { cn } from '@/lib/utils'
+import {
+  dragHasFiles,
+  getDroppedFile,
+} from '@/components/dictation/AudioFileDrop'
+import { prepareThumbnail } from '@/lib/image/prepareThumbnail'
 import { uploadTopicThumbnailAction } from '@/modules/dictation/content/adminActions'
 
 function getSafePreviewUrl(url: string | null | undefined) {
@@ -32,17 +37,35 @@ export function AdminTopicThumbnailFields({ defaultUrl = null, title }: Props) {
   const [thumbnailUrl, setThumbnailUrl] = useState(defaultUrl ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
+  // A counter, not a flag: dragenter/dragleave fire for every child.
+  const [dragDepth, setDragDepth] = useState(0)
+  const isDragging = dragDepth > 0 && !isPending
   const previewUrl = getSafePreviewUrl(thumbnailUrl)
 
   function upload(file: File | null) {
     if (!file) return
 
+    if (!file.type.startsWith('image/')) {
+      setError(t.admin.api.chooseImage)
+      return
+    }
+
     setError(null)
     startTransition(async () => {
-      const formData = new FormData()
-      formData.set('thumbnailFile', file)
-
       try {
+        // Crop to a square and compress first: a big photo would otherwise
+        // overrun the Server Action body limit (1 MB). A file the browser
+        // cannot read as a picture is reported in plain words.
+        const prepared = await prepareThumbnail(file).catch(() => null)
+
+        if (!prepared) {
+          setError(t.admin.thumbnail.unreadable)
+          return
+        }
+
+        const formData = new FormData()
+        formData.set('thumbnailFile', prepared)
+
         const result = await uploadTopicThumbnailAction(formData)
         if (!result.ok) {
           setError(result.message)
@@ -60,6 +83,21 @@ export function AdminTopicThumbnailFields({ defaultUrl = null, title }: Props) {
     })
   }
 
+  function handleDragOver(event: DragEvent<HTMLButtonElement>) {
+    if (!dragHasFiles(event.dataTransfer)) return
+    // Without this the browser opens the image instead of dropping it here.
+    event.preventDefault()
+    event.dataTransfer.dropEffect = isPending ? 'none' : 'copy'
+  }
+
+  function handleDrop(event: DragEvent<HTMLButtonElement>) {
+    if (!dragHasFiles(event.dataTransfer)) return
+    event.preventDefault()
+    event.stopPropagation()
+    setDragDepth(0)
+    if (!isPending) upload(getDroppedFile(event.dataTransfer))
+  }
+
   return (
     <div className="grid gap-2">
       <input
@@ -71,8 +109,18 @@ export function AdminTopicThumbnailFields({ defaultUrl = null, title }: Props) {
         type="button"
         aria-label={format(t.admin.thumbnail.upload, { title })}
         onClick={() => inputRef.current?.click()}
+        onDragEnter={event => {
+          if (!dragHasFiles(event.dataTransfer)) return
+          event.preventDefault()
+          setDragDepth(depth => depth + 1)
+        }}
+        onDragLeave={() => setDragDepth(depth => Math.max(0, depth - 1))}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        data-dragging={isDragging || undefined}
         className={cn(
           'border-line bg-surface group focus-visible:outline-brand rounded-control relative grid size-28 shrink-0 place-items-center overflow-hidden border transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2',
+          isDragging && 'border-accent-blue bg-pastel-sky border-dashed',
           isPending && 'pointer-events-none opacity-70'
         )}
       >
@@ -83,11 +131,16 @@ export function AdminTopicThumbnailFields({ defaultUrl = null, title }: Props) {
             style={{ backgroundImage: `url("${previewUrl}")` }}
           />
         ) : (
-          <span className="grid place-items-center p-2 text-center">
+          <span className="grid place-items-center gap-1 p-2 text-center">
             <ImagePlus
               aria-hidden="true"
-              className="size-8"
+              className={cn('size-8', isDragging && 'text-accent-blue')}
             />
+            <span className="text-ink-soft text-[11px] leading-tight font-medium">
+              {isDragging
+                ? t.admin.thumbnail.dropHere
+                : t.admin.thumbnail.dragHint}
+            </span>
           </span>
         )}
         {isPending && (

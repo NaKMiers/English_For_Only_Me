@@ -10,7 +10,12 @@ import { ListeningJourneyHero } from './ListeningJourneyHero'
 import { RecordShelves, type RecordTopic } from './RecordShelves'
 import { shelveTopics } from './listeningJourney'
 
-const topic = (id: string, total: number): RecordTopic => ({
+const topic = (
+  id: string,
+  total: number,
+  hasVideoMedia = true
+): RecordTopic => ({
+  hasVideoMedia,
   href: `/dictation/${id}`,
   id,
   levelRange: 'A1-B1',
@@ -151,7 +156,7 @@ describe('DictationSide', () => {
 })
 
 describe('RecordShelves', () => {
-  test('puts started, new and finished topics on their shelves', () => {
+  test('draws every topic in one grid: started, then new, then gold', () => {
     const html = renderToStaticMarkup(
       <RecordShelves
         labels={en.dictation}
@@ -165,10 +170,41 @@ describe('RecordShelves', () => {
       />
     )
 
-    expect(html).toContain('On the turntable')
-    expect(html).toContain('New records')
-    expect(html).toContain('Gold records')
+    // One list, no shelf headings.
+    expect(html.match(/<ul/g)).toHaveLength(1)
+    expect(html).not.toContain('On the turntable')
+
+    const order = [...html.matchAll(/aria-label="(Topic \w): /g)].map(
+      match => match[1]
+    )
+
+    // a started, c new, b gold.
+    expect(order).toEqual(['Topic a', 'Topic c', 'Topic b'])
     expect(html).toContain('aria-label="Topic a: 1 of 4 lessons done"')
     expect(html).toContain('aria-label="Topic b: 2 of 2 lessons done"')
+  })
+
+  test('video topics and audio topics get their own groups, video first', () => {
+    const html = renderToStaticMarkup(
+      <RecordShelves
+        labels={en.dictation}
+        shelves={shelveTopics(
+          [topic('a', 4, false), topic('v', 3), topic('b', 2, false)],
+          new Map([['b', 1]])
+        )}
+      />
+    )
+    const groups = [...html.matchAll(/data-record-group="(\w+)"/g)].map(
+      match => match[1]
+    )
+    const order = [...html.matchAll(/aria-label="(Topic \w): /g)].map(
+      match => match[1]
+    )
+
+    expect(groups).toEqual(['video', 'audio'])
+    // Video group first; inside audio, the started topic b leads.
+    expect(order).toEqual(['Topic v', 'Topic b', 'Topic a'])
+    expect(html).toContain('Videos')
+    expect(html).toContain('Audio')
   })
 })

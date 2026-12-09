@@ -5,7 +5,6 @@ import type { ReactNode } from 'react'
 import { useState, useTransition } from 'react'
 
 import { AdminMenuTrigger } from '@/components/admin/AdminMenuTrigger'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ActionButton } from '@/components/ui/ActionButton'
+import { getTopicTileImageUrl } from '@/components/dictation/browse/topicThumbnailUrl'
 import { PageTag } from '@/components/ui/PageTag'
 import { format, plural } from '@/i18n/format'
 import { useMessages } from '@/i18n/client'
@@ -32,6 +32,7 @@ import {
 } from '@/modules/dictation/content/adminActions'
 
 import { ConfirmSubmitButton } from './ConfirmSubmitButton'
+import { AdminTopicMediaKind } from './AdminTopicMediaKind'
 import { AdminTopicThumbnailFields } from './AdminTopicThumbnailFields'
 import { AdminVideoRow } from './AdminVideoRow'
 import {
@@ -506,53 +507,81 @@ export function AdminTopicCard({ topic }: { topic: AdminTopicData }) {
                 )}
               />
             </span>
+            {/* Small rounded square: the topic's picture, or an empty one. */}
+            <span
+              aria-hidden="true"
+              className="border-line bg-tint rounded-tag size-9 shrink-0 overflow-hidden border bg-cover bg-center"
+              data-topic-thumbnail={topic.thumbnailUrl ? 'image' : 'empty'}
+              style={
+                getTopicTileImageUrl(topic.thumbnailUrl)
+                  ? {
+                      backgroundImage: `url("${getTopicTileImageUrl(topic.thumbnailUrl)}")`,
+                    }
+                  : undefined
+              }
+            />
             <span className="text-brand font-sans text-lg font-semibold">
               {topic.title}
             </span>
-            {topic.hasVideoMedia && (
-              <PageTag tone="yellow">{t.admin.topicCard.videoTag}</PageTag>
-            )}
             <PageTag tone="pale">
-              {plural(t.admin.topicCard.videoCount, topic.videoCount)}
+              {plural(
+                topic.hasVideoMedia
+                  ? t.admin.topicCard.videoCount
+                  : t.admin.topicCard.audioCount,
+                topic.videoCount
+              )}
             </PageTag>
             <span className="text-ink-soft text-xs">/{topic.slug}</span>
           </button>
         </div>
-        <AdminCardActionsMenu
-          label={format(t.admin.menu.triggerFor, { title: topic.title })}
-        >
-          <DropdownMenuItem onClick={() => setEditing(v => !v)}>
-            {editing ? <X aria-hidden="true" /> : <Pencil aria-hidden="true" />}
-            {editing ? t.common.actions.close : t.common.actions.edit}
-          </DropdownMenuItem>
-          {/* Delete only shows for an empty topic. */}
-          {topic.videoCount === 0 ? (
-            <>
-              <DropdownMenuSeparator />
-              <form action={deleteTopicAction}>
-                <input
-                  type="hidden"
-                  name="id"
-                  value={topic.id}
-                />
-                <ConfirmSubmitButton
-                  confirmTitle={t.admin.topicCard.deleteTitle}
-                  confirmMessage={format(t.admin.topicCard.deleteMessage, {
-                    title: topic.title,
-                  })}
-                  confirmLabel={t.admin.topicCard.deleteConfirm}
-                  className={menuDangerButton}
-                >
-                  <Trash2
-                    aria-hidden="true"
-                    className="size-4"
+        <div className="flex shrink-0 items-center gap-2">
+          {/* The kind badge sits at the right end of the topic row: yellow
+              Video, sky Audio. */}
+          {topic.hasVideoMedia ? (
+            <PageTag tone="yellow">{t.admin.topicCard.videoTag}</PageTag>
+          ) : (
+            <PageTag tone="sky">{t.admin.topicCard.audioTag}</PageTag>
+          )}
+          <AdminCardActionsMenu
+            label={format(t.admin.menu.triggerFor, { title: topic.title })}
+          >
+            <DropdownMenuItem onClick={() => setEditing(v => !v)}>
+              {editing ? (
+                <X aria-hidden="true" />
+              ) : (
+                <Pencil aria-hidden="true" />
+              )}
+              {editing ? t.common.actions.close : t.common.actions.edit}
+            </DropdownMenuItem>
+            {/* Delete only shows for an empty topic. */}
+            {topic.videoCount === 0 ? (
+              <>
+                <DropdownMenuSeparator />
+                <form action={deleteTopicAction}>
+                  <input
+                    type="hidden"
+                    name="id"
+                    value={topic.id}
                   />
-                  {t.common.actions.delete}
-                </ConfirmSubmitButton>
-              </form>
-            </>
-          ) : null}
-        </AdminCardActionsMenu>
+                  <ConfirmSubmitButton
+                    confirmTitle={t.admin.topicCard.deleteTitle}
+                    confirmMessage={format(t.admin.topicCard.deleteMessage, {
+                      title: topic.title,
+                    })}
+                    confirmLabel={t.admin.topicCard.deleteConfirm}
+                    className={menuDangerButton}
+                  >
+                    <Trash2
+                      aria-hidden="true"
+                      className="size-4"
+                    />
+                    {t.common.actions.delete}
+                  </ConfirmSubmitButton>
+                </form>
+              </>
+            ) : null}
+          </AdminCardActionsMenu>
+        </div>
       </div>
 
       {editing && (
@@ -572,10 +601,13 @@ export function AdminTopicCard({ topic }: { topic: AdminTopicData }) {
             value={topic.id}
           />
           <div className="grid gap-3 md:grid-cols-[auto_1fr]">
-            <AdminTopicThumbnailFields
-              defaultUrl={topic.thumbnailUrl}
-              title={topic.title}
-            />
+            <div className="grid content-start gap-3">
+              <AdminTopicThumbnailFields
+                defaultUrl={topic.thumbnailUrl}
+                title={topic.title}
+              />
+              <AdminTopicMediaKind defaultVideo={topic.hasVideoMedia} />
+            </div>
             <div className="grid gap-3">
               <Label className="grid gap-1 font-sans text-sm font-semibold">
                 {t.admin.topicCard.titleLabel}
@@ -601,15 +633,7 @@ export function AdminTopicCard({ topic }: { topic: AdminTopicData }) {
               path: `/dictation/${topic.slug}`,
             })}
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Label className="font-sans text-sm font-semibold">
-              <Checkbox
-                name="hasVideoMedia"
-                value="on"
-                defaultChecked={topic.hasVideoMedia}
-              />
-              {t.admin.topicCard.videoBadge}
-            </Label>
+          <div className="flex flex-wrap items-center justify-end gap-4">
             <ActionButton
               type="submit"
               tone="primary"

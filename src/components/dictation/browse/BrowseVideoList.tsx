@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Headphones, Video } from 'lucide-react'
 import Link from 'next/link'
 
 import { CompletionBadge } from '@/components/dictation/CompletionBadge'
@@ -9,6 +9,7 @@ import type { Messages } from '@/i18n/messages'
 import { en } from '@/i18n/messages/en'
 import { cn } from '@/lib/utils'
 
+import { AudioCardBand } from './AudioCardBand'
 import { FavoriteButton } from './FavoriteButton'
 import type { DictationMediaKind } from '@/modules/dictation/types'
 
@@ -19,6 +20,9 @@ import type { DictationMediaKind } from '@/modules/dictation/types'
 // For the same reason the card text arrives as `labels` (from the page's
 // `getMessages()`) instead of a hook.
 const PRIORITY_CARD_COUNT = 4
+
+const GRID_CLASS_NAME =
+  'motion-stagger grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
 
 export type BrowseCardLabels = Messages['dictation']['browse']['card']
 
@@ -81,16 +85,19 @@ function VideoCard({
         />
       )}
       {isAudio ? (
-        // Audio lessons have no picture: the title leads and the heart sits
-        // beside it instead of over the thumbnail.
-        <div className="flex min-w-0 items-start gap-1">
-          <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 flex-1 px-1 pt-1 font-sans text-sm leading-tight font-medium">
+        // Audio lessons have no picture: a band in the level's colour with
+        // the lesson's own waveform tells the many audio cards apart.
+        <>
+          <AudioCardBand
+            done={video.completions > 0 && !video.inProgress}
+            id={video.id}
+            level={video.level}
+            trailing={favorite}
+          />
+          <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 px-1 font-sans text-sm leading-tight font-medium">
             {video.title}
           </span>
-          <span className="pointer-events-auto relative z-10 shrink-0">
-            {favorite}
-          </span>
-        </div>
+        </>
       ) : (
         <>
           <div className="pointer-events-none relative">
@@ -166,28 +173,88 @@ export function BrowseVideoList({
       </p>
     )
 
+  const videoItems = videos.filter(video => video.mediaKind !== 'audio')
+  const audioItems = videos.filter(video => video.mediaKind === 'audio')
+  // Videos first, then audio: the two kinds never share a row, so a short
+  // audio card is not stretched to a video card's height.
+  const ordered = [...videoItems, ...audioItems]
+  const renderCard = (video: BrowseVideoItem, index: number) => (
+    <VideoCard
+      key={video.id}
+      video={video}
+      isNext={video.id === nextId}
+      labels={labels}
+      priority={index < priorityCount}
+      className={
+        layout === 'rail' ? 'w-52 shrink-0 snap-start sm:w-56' : undefined
+      }
+    />
+  )
+
+  if (layout === 'rail')
+    return (
+      <ul
+        id={id}
+        // items-start: each card keeps its own height in the row.
+        className={cn(
+          'flex snap-x items-start gap-3 overflow-x-auto pb-1',
+          className
+        )}
+      >
+        {ordered.map(renderCard)}
+      </ul>
+    )
+
+  if (videoItems.length === 0 || audioItems.length === 0)
+    return (
+      <ul
+        id={id}
+        className={cn(GRID_CLASS_NAME, className)}
+      >
+        {ordered.map(renderCard)}
+      </ul>
+    )
+
+  // Both kinds: two groups, each with a small heading and its own grid.
   return (
-    <ul
+    <div
       id={id}
-      className={cn(
-        layout === 'rail'
-          ? 'flex snap-x gap-3 overflow-x-auto pb-1'
-          : 'motion-stagger grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
-        className
-      )}
+      className={cn('grid gap-4', className)}
     >
-      {videos.map((video, index) => (
-        <VideoCard
-          key={video.id}
-          video={video}
-          isNext={video.id === nextId}
-          labels={labels}
-          priority={index < priorityCount}
-          className={
-            layout === 'rail' ? 'w-52 shrink-0 snap-start sm:w-56' : undefined
+      {(
+        [
+          { icon: Video, items: videoItems, key: 'video', offset: 0 },
+          {
+            icon: Headphones,
+            items: audioItems,
+            key: 'audio',
+            offset: videoItems.length,
+          },
+        ] as const
+      ).map(group => (
+        <section
+          aria-label={
+            group.key === 'video' ? labels.groupVideos : labels.groupAudio
           }
-        />
+          className="grid gap-2"
+          data-media-group={group.key}
+          key={group.key}
+        >
+          <h3 className="text-ink-soft flex items-center gap-1.5 px-1 text-xs font-medium">
+            <group.icon
+              aria-hidden="true"
+              className="size-3.5"
+            />
+            {group.key === 'video' ? labels.groupVideos : labels.groupAudio}
+            <span className="tabular-nums">· {group.items.length}</span>
+          </h3>
+          <ul className={GRID_CLASS_NAME}>
+            {group.items.map((video, index) =>
+              renderCard(video, group.offset + index)
+            )}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   )
 }

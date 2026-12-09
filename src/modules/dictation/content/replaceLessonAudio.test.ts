@@ -47,7 +47,10 @@ describe('replaceLessonAudio', () => {
       { $set: NEW_FILE },
       { returnDocument: 'before' }
     )
-    expect(destroyAsset).toHaveBeenCalledWith('english-for-only-me/dictation/audio/old', 'video')
+    expect(destroyAsset).toHaveBeenCalledWith(
+      'english-for-only-me/dictation/audio/old',
+      'video'
+    )
     expect(video).toMatchObject({ id: 'v1', ...NEW_FILE })
   })
 
