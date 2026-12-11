@@ -108,6 +108,19 @@ export async function updateTopicAction(formData: FormData) {
   return { ok: true as const }
 }
 
+/** Show or hide a topic on the learner's /dictation page. */
+export async function setTopicPublicAction(input: {
+  topicId: string
+  isPublic: boolean
+}) {
+  await guardAdmin()
+
+  if (!input.topicId || typeof input.isPublic !== 'boolean') return
+
+  await updateTopic(input.topicId, { isPublic: input.isPublic })
+  revalidateBrowse()
+}
+
 export async function deleteTopicAction(formData: FormData) {
   await guardAdmin()
 

@@ -2,10 +2,10 @@ import { DICTATION_LEVELS } from '@/modules/dictation/levels'
 import type { DictationVideoStatus } from '@/modules/dictation/types'
 
 /**
- * Client-side filter for the admin video list (`/admin/dictation?view=list`).
+ * Client-side filter for the admin videos on `/admin/dictation`.
  * The page loads every manageable video once, so filtering, faceted counts
- * and sorting all run in memory. The filter round-trips through the URL so a
- * refresh or a shared link keeps it.
+ * and sorting all run in memory. The filter is browser state only: it never
+ * goes in the URL, so a refresh starts clean.
  */
 
 export type AdminVideoSort =
@@ -103,8 +103,6 @@ export const ADMIN_QUICK_VIEWS: Array<{
     },
   },
 ]
-
-const SORT_VALUES = ADMIN_VIDEO_SORTS.map(sort => sort.value)
 
 function searchWords(search: string) {
   return search.toLowerCase().split(/\s+/).filter(Boolean)
@@ -244,59 +242,4 @@ export function countActiveAdminFilters(filter: AdminVideoFilter) {
     Number(Boolean(filter.topicId)) +
     Number(Boolean(filter.sectionId))
   )
-}
-
-function list(params: URLSearchParams, key: string) {
-  return (params.get(key) ?? '').split(',').filter(Boolean)
-}
-
-/** Read the filter from the URL, dropping anything unknown. */
-export function parseAdminVideoFilter(
-  params: URLSearchParams
-): AdminVideoFilter {
-  const sort = params.get('sort') as AdminVideoSort | null
-  const topicId = params.get('topic') ?? ''
-
-  return {
-    search: (params.get('q') ?? '').slice(0, 100),
-    levels: list(params, 'level').filter(level =>
-      (ADMIN_LEVEL_OPTIONS as readonly string[]).includes(level)
-    ),
-    statuses: list(params, 'status').filter(
-      (status): status is DictationVideoStatus =>
-        (ADMIN_VIDEO_STATUSES as string[]).includes(status)
-    ),
-    topicId,
-    // A section only means something inside a picked topic.
-    sectionId:
-      topicId && topicId !== ADMIN_FILTER_NONE
-        ? (params.get('section') ?? '')
-        : '',
-    sort: sort && SORT_VALUES.includes(sort) ? sort : 'order',
-  }
-}
-
-/**
- * Write the filter into `params` (other keys, like `view`, stay). Defaults
- * are left out so a clean list has a clean URL.
- */
-export function writeAdminVideoFilter(
-  params: URLSearchParams,
-  filter: AdminVideoFilter
-): URLSearchParams {
-  const next = new URLSearchParams(params)
-  const values: Record<string, string> = {
-    q: filter.search.trim(),
-    level: filter.levels.join(','),
-    status: filter.statuses.join(','),
-    topic: filter.topicId,
-    section: filter.sectionId,
-    sort: filter.sort === 'order' ? '' : filter.sort,
-  }
-
-  for (const [key, value] of Object.entries(values))
-    if (value) next.set(key, value)
-    else next.delete(key)
-
-  return next
 }

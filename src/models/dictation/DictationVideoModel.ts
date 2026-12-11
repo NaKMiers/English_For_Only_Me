@@ -32,6 +32,14 @@ const DictationVideoSchema = new Schema(
       trim: true,
       maxlength: 240,
     },
+    // The series label the source site shows above the title, such as
+    // "Cam 21 - Test 1 - Part 1". Null when the lesson has none.
+    label: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: null,
+    },
     // Null for audio lessons. Unique only among string values (partial index
     // below), so any number of audio rows can leave it empty.
     youtubeUrl: {

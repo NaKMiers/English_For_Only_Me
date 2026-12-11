@@ -1,6 +1,5 @@
-import { FolderTree, Headphones, List, Upload } from 'lucide-react'
+import { Headphones, Upload } from 'lucide-react'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 import { AppTopbar } from '@/components/common/AppTopbar'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -25,8 +24,6 @@ import { hasMongoDbUri } from '@/constants/environments'
 import { format } from '@/i18n/format'
 import { getMessages } from '@/i18n/server'
 import { connectDatabase } from '@/lib/db/connectDatabase'
-import { cn } from '@/lib/utils'
-import { parseAdminVideoFilter } from '@/modules/dictation/content/adminVideoFilter'
 import { getDictationMediaKind } from '@/modules/dictation/mediaKind'
 import {
   buildAdminTopicBoard,
@@ -35,9 +32,7 @@ import {
 import {
   listAllSections,
   listArchivedVideos,
-  listFiledVideos,
   listManageableVideos,
-  listNoTopicVideos,
   listTopics,
 } from '@/modules/dictation/content/contentRepository'
 import type {
@@ -55,17 +50,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-type View = 'topics' | 'list'
-
-interface Props {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}
-
-const VIEWS: Array<{ Icon: typeof List; view: View }> = [
-  { Icon: FolderTree, view: 'topics' },
-  { Icon: List, view: 'list' },
-]
-
 function placementOf(
   video: DictationVideoApiRecord,
   topicTitle: Map<string, string>,
@@ -79,43 +63,34 @@ function placementOf(
   return section ? format(template, { topic, section }) : topic
 }
 
-/** Topics view: four flat queries, grouped in memory - not two per topic. */
-async function loadTopicBoard(
+/**
+ * The topic board, from flat queries grouped in memory (not two per topic).
+ * Every manageable video is either filed under a topic or in the no-topic pool.
+ */
+function buildBoard(
   topicRows: DictationTopicApiRecord[],
-  sections: DictationSectionApiRecord[]
+  sections: DictationSectionApiRecord[],
+  videos: DictationVideoApiRecord[]
 ) {
-  const [filedVideos, noTopicVideos] = await Promise.all([
-    listFiledVideos(),
-    listNoTopicVideos(),
-  ])
-
   return {
     topics: buildAdminTopicBoard({
       sections,
       topics: topicRows,
-      videos: filedVideos,
+      videos: videos.filter(video => video.topicId),
     }),
-    unassigned: noTopicVideos.map(toAdminSectionVideo),
+    unassigned: videos.filter(video => !video.topicId).map(toAdminSectionVideo),
   }
 }
 
 /**
- * The single dictation admin page: organize topics and sections, bulk-assign
- * videos in a flat list, import new ones and empty the trash. `?view=list`
- * picks the list; anything else shows topics. Only the open view's videos are
- * queried.
+ * The single dictation admin page: organize topics and sections, search,
+ * filter, sort and bulk-assign videos, import new ones and empty the trash.
+ * With no filter in use it shows the topic board; any search, filter or sort
+ * (all in the browser, never in the URL) swaps the board for the matching
+ * videos.
  */
-export default async function AdminDictationPage({ searchParams }: Props) {
+export default async function AdminDictationPage() {
   const t = await getMessages()
-  const params = await searchParams
-  const view: View = params.view === 'list' ? 'list' : 'topics'
-  const initialFilter = parseAdminVideoFilter(
-    new URLSearchParams(
-      Object.entries(params).flatMap(([key, value]) =>
-        typeof value === 'string' ? [[key, value]] : []
-      )
-    )
-  )
 
   let topics: AdminTopicData[] = []
   let unassigned: AdminSectionVideo[] = []
@@ -126,10 +101,11 @@ export default async function AdminDictationPage({ searchParams }: Props) {
 
   if (hasMongoDbUri()) {
     await connectDatabase()
-    const [topicRows, sections, archived] = await Promise.all([
+    const [topicRows, sections, archived, videos] = await Promise.all([
       listTopics(),
       listAllSections(),
       listArchivedVideos(),
+      listManageableVideos(),
     ])
 
     const topicTitle = new Map(topicRows.map(t => [t.id, t.title]))
@@ -149,39 +125,34 @@ export default async function AdminDictationPage({ searchParams }: Props) {
       mediaKind: getDictationMediaKind(video),
     }))
 
-    if (view === 'topics') {
-      ;({ topics, unassigned } = await loadTopicBoard(topicRows, sections))
-    } else {
-      const videos = await listManageableVideos()
-
-      topicOptions = topicRows.map(t => ({ id: t.id, title: t.title }))
-      sectionOptions = sections.map(s => ({
-        id: s.id,
-        topicId: s.topicId,
-        title: s.title,
-      }))
-      rows = videos.map(video => ({
-        id: video.id,
-        title: video.title,
-        channelTitle: video.channelTitle,
-        level: video.level,
-        status: video.status,
-        createdAt: new Date(video.createdAt).getTime(),
-        durationSeconds: video.durationSeconds,
-        topicId: video.topicId,
-        sectionId: video.sectionId,
-        topicTitle: video.topicId
-          ? (topicTitle.get(video.topicId) ?? null)
-          : null,
-        sectionTitle: video.sectionId
-          ? (sectionTitle.get(video.sectionId) ?? null)
-          : null,
-        thumbnailUrl: video.thumbnailUrl,
-        youtubeVideoId: video.youtubeVideoId,
-        mediaKind: getDictationMediaKind(video),
-        order: video.order,
-      }))
-    }
+    ;({ topics, unassigned } = buildBoard(topicRows, sections, videos))
+    topicOptions = topicRows.map(t => ({ id: t.id, title: t.title }))
+    sectionOptions = sections.map(s => ({
+      id: s.id,
+      topicId: s.topicId,
+      title: s.title,
+    }))
+    rows = videos.map(video => ({
+      id: video.id,
+      title: video.title,
+      channelTitle: video.channelTitle,
+      level: video.level,
+      status: video.status,
+      createdAt: new Date(video.createdAt).getTime(),
+      durationSeconds: video.durationSeconds,
+      topicId: video.topicId,
+      sectionId: video.sectionId,
+      topicTitle: video.topicId
+        ? (topicTitle.get(video.topicId) ?? null)
+        : null,
+      sectionTitle: video.sectionId
+        ? (sectionTitle.get(video.sectionId) ?? null)
+        : null,
+      thumbnailUrl: video.thumbnailUrl,
+      youtubeVideoId: video.youtubeVideoId,
+      mediaKind: getDictationMediaKind(video),
+      order: video.order,
+    }))
   }
 
   return (
@@ -209,62 +180,28 @@ export default async function AdminDictationPage({ searchParams }: Props) {
             iconClassName="bg-pastel-sky text-accent-blue"
             title={t.admin.dictationPage.title}
           />
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav
-              aria-label={t.admin.dictationPage.viewNav}
-              className="border-line bg-surface flex gap-0.5 rounded-full border p-1"
-            >
-              {VIEWS.map(({ Icon, view: option }) => (
-                <Link
-                  key={option}
-                  href={
-                    option === 'list'
-                      ? '/admin/dictation?view=list'
-                      : '/admin/dictation'
-                  }
-                  aria-current={option === view ? 'page' : undefined}
-                  className={cn(
-                    'soft-press flex min-h-11 items-center gap-2 rounded-full px-3 font-sans text-sm font-medium sm:min-h-9',
-                    option === view
-                      ? 'bg-cta text-cta-fg'
-                      : 'hover:bg-tint hover-pop'
-                  )}
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className="size-4"
-                  />
-                  {t.admin.dictationPage.views[option]}
-                </Link>
-              ))}
-            </nav>
-          </div>
         </header>
 
-        {view === 'topics' ? (
-          <>
-            <AdminCreateTopicForm />
+        <VideoAssignTable
+          videos={rows}
+          topics={topicOptions}
+          sections={sectionOptions}
+          board={
+            <div className="grid gap-5">
+              <AdminCreateTopicForm />
 
-            <AdminUnassignedPanel videos={unassigned} />
+              <AdminUnassignedPanel videos={unassigned} />
 
-            {topics.length === 0 ? (
-              <p className="text-ink-soft text-sm">
-                {t.admin.dictationPage.noTopics}
-              </p>
-            ) : (
-              <AdminTopicList topics={topics} />
-            )}
-          </>
-        ) : (
-          <>
-            <VideoAssignTable
-              initialFilter={initialFilter}
-              videos={rows}
-              topics={topicOptions}
-              sections={sectionOptions}
-            />
-          </>
-        )}
+              {topics.length === 0 ? (
+                <p className="text-ink-soft text-sm">
+                  {t.admin.dictationPage.noTopics}
+                </p>
+              ) : (
+                <AdminTopicList topics={topics} />
+              )}
+            </div>
+          }
+        />
 
         <AdminTrashPanel videos={trash} />
       </section>

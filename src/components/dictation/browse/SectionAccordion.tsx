@@ -6,7 +6,7 @@ import type { Messages } from '@/i18n/messages'
 import { en } from '@/i18n/messages/en'
 
 import { BrowseDisclosure } from './BrowseDisclosure'
-import type { BrowseVideoItem } from './BrowseVideoList'
+import { BrowseVideoList, type BrowseVideoItem } from './BrowseVideoList'
 import { BrowseVideoListClient } from './BrowseVideoListClient'
 
 export { BrowseVideoList, type BrowseVideoItem } from './BrowseVideoList'
@@ -82,7 +82,10 @@ export function SectionAccordion({
   groups: BrowseSectionGroup[]
   /** The topic's next video, ringed in pink in its section. */
   nextId?: string | null
-  /** The section holding the next video starts open; the rest fold. */
+  /**
+   * The section holding the next video starts open; the rest fold. A topic
+   * with one section has nothing to fold: its cards show without a toggle.
+   */
   openKey?: string | null
   /** From the page's `getMessages()`: this stays a server component. */
   labels?: BrowseLabels
@@ -94,6 +97,16 @@ export function SectionAccordion({
         body={labels.topicEmpty}
         icon={<Headphones />}
         title={labels.nothingHere}
+      />
+    )
+
+  if (groups.length === 1)
+    return (
+      <BrowseVideoList
+        videos={groups[0].videos}
+        emptyLabel={labels.emptySection}
+        labels={labels.card}
+        nextId={nextId}
       />
     )
 

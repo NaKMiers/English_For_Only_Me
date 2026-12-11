@@ -21,6 +21,7 @@
     "dictation:migrate-audio": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/migrateDictationAudio.ts",
     "dictation:upload-audio": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/uploadDictationAudio.ts",
     "dictation:set-levels": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/setDictationAudioLevels.ts",
+    "dictation:set-labels": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/setDictationLessonLabels.ts",
     "dictation:upload-translations": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/uploadDictationTranslations.ts",
     "dictation:reset-segment-progress": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/resetSharedSegmentProgress.ts",
     "resegment": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/resegmentAllTranscripts.ts",

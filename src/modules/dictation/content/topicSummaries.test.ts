@@ -12,6 +12,7 @@ const topic = (id: string, over: Partial<DictationTopicApiRecord> = {}) =>
     description: null,
     thumbnailUrl: null,
     hasVideoMedia: false,
+    isPublic: true,
     order: 0,
     createdAt: new Date(0),
     updatedAt: new Date(0),

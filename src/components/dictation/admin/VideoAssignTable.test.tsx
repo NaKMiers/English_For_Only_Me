@@ -7,8 +7,6 @@ import {
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { EMPTY_ADMIN_VIDEO_FILTER } from '@/modules/dictation/content/adminVideoFilter'
-
 import { type AdminVideoRow, VideoAssignTable } from './VideoAssignTable'
 
 vi.mock('@/modules/dictation/content/adminActions', () => ({
@@ -53,7 +51,6 @@ const videos = [
 function renderTable() {
   render(
     <VideoAssignTable
-      initialFilter={EMPTY_ADMIN_VIDEO_FILTER}
       sections={[]}
       topics={[{ id: 't1', title: 'Science' }]}
       videos={videos}
@@ -67,7 +64,8 @@ const shownTitles = () =>
     .map(grip => grip.getAttribute('aria-label')?.replace('Reorder ', ''))
 
 describe('VideoAssignTable filters', () => {
-  it('searches channel names and writes the filter into the URL', () => {
+  it('searches channel names and never touches the URL', () => {
+    window.history.replaceState(null, '', '/admin/dictation')
     renderTable()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search videos' }), {
       target: { value: 'hub' },
@@ -75,7 +73,7 @@ describe('VideoAssignTable filters', () => {
 
     expect(shownTitles()).toEqual(['How bridges stand'])
     expect(screen.getByText('1 of 3 videos')).toBeInTheDocument()
-    expect(window.location.search).toBe('?q=hub')
+    expect(window.location.search).toBe('')
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove filter “hub”' }))
 
@@ -113,5 +111,32 @@ describe('VideoAssignTable filters', () => {
     expect(
       screen.getByRole('button', { name: 'Apply to 1' })
     ).toBeInTheDocument()
+  })
+
+  it('shows the board until a search, filter or sort is in use', () => {
+    render(
+      <VideoAssignTable
+        board={<p>Topic board</p>}
+        sections={[]}
+        topics={[{ id: 't1', title: 'Science' }]}
+        videos={videos}
+      />
+    )
+
+    expect(screen.getByText('Topic board')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Reorder / })).toBeNull()
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search videos' }), {
+      target: { value: 'cats' },
+    })
+
+    expect(screen.queryByText('Topic board')).toBeNull()
+    expect(shownTitles()).toEqual(['Why cats purr'])
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remove filter “cats”' })
+    )
+
+    expect(screen.getByText('Topic board')).toBeInTheDocument()
   })
 })

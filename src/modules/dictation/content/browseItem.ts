@@ -23,6 +23,8 @@ export function toBrowseItem(
   return {
     id: video.id,
     title: video.title,
+    label: video.label,
+    sentenceCount: video.sentenceCount,
     level: video.level,
     practiceHref: hasDictationTranscript(video)
       ? `/dictation/videos/${video.id}/practice`

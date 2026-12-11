@@ -45,6 +45,7 @@ function makeVideo(
     tags: [],
     thumbnailUrl: null,
     title: 'Listening video',
+    label: null,
     transcriptStatus: 'manualNeeded',
     updatedAt: now,
     youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',

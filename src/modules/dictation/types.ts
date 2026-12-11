@@ -99,6 +99,8 @@ export interface DictationVideoApiRecord {
   id: string
   sourceType: DictationMediaKind
   title: string
+  /** Series label shown above the title ("Cam 21 - Test 1 - Part 1"). */
+  label: string | null
   /** Null for audio lessons. */
   youtubeUrl: string | null
   youtubeVideoId: string | null
@@ -134,6 +136,8 @@ export interface DictationTopicApiRecord {
   description: string | null
   thumbnailUrl: string | null
   hasVideoMedia: boolean
+  /** Listed for learners on /dictation; hidden topics are admin-only. */
+  isPublic: boolean
   order: number
   createdAt: Date
   updatedAt: Date

@@ -100,10 +100,6 @@ export const dictation = {
   browse: {
     breadcrumb: 'Breadcrumb',
     allTopics: 'All topics',
-    pagination: 'Pagination',
-    prev: '← Prev',
-    next: 'Next →',
-    page: 'Page {page} of {total}',
     searchLabel: 'Search lessons',
     search: 'Search',
     level: 'Level',
@@ -139,6 +135,10 @@ export const dictation = {
       practice: 'Practice',
       noTranscript: 'No transcript',
       empty: 'No lessons here yet.',
+      sentences: {
+        one: '{count} sentence',
+        other: '{count} sentences',
+      },
     },
   },
   thumbnail: {

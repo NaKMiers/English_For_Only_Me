@@ -102,10 +102,6 @@ export const dictation: Messages['dictation'] = {
   browse: {
     breadcrumb: 'Đường dẫn',
     allTopics: 'Tất cả chủ đề',
-    pagination: 'Phân trang',
-    prev: '← Trước',
-    next: 'Sau →',
-    page: 'Trang {page}/{total}',
     searchLabel: 'Tìm bài học',
     search: 'Tìm kiếm',
     level: 'Trình độ',
@@ -141,6 +137,10 @@ export const dictation: Messages['dictation'] = {
       practice: 'Luyện tập',
       noTranscript: 'Chưa có transcript',
       empty: 'Chưa có bài nào ở đây.',
+      sentences: {
+        one: '{count} câu',
+        other: '{count} câu',
+      },
     },
   },
   thumbnail: {

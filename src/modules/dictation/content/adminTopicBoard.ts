@@ -80,6 +80,7 @@ export function buildAdminTopicBoard({
       thumbnailUrl: topic.thumbnailUrl,
       order: topic.order,
       hasVideoMedia: topic.hasVideoMedia,
+      isPublic: topic.isPublic,
       videoCount: topicVideos.length,
       sections: (sectionsByTopic.get(topic.id) ?? []).map(section => ({
         id: section.id,

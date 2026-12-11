@@ -7,8 +7,6 @@ import {
   countAdminVideoFacets,
   EMPTY_ADMIN_VIDEO_FILTER,
   filterAdminVideos,
-  parseAdminVideoFilter,
-  writeAdminVideoFilter,
 } from './adminVideoFilter'
 
 function video(
@@ -135,39 +133,6 @@ describe('countAdminVideoFacets', () => {
     expect(counts.statuses).toEqual({ ready: 1 })
     expect(counts.topics).toEqual({ t1: 1 })
     expect(counts.sections).toEqual({ s1: 1 })
-  })
-})
-
-describe('URL round trip', () => {
-  it('writes only non-defaults, keeps other keys and reads them back', () => {
-    const value = filter({
-      search: ' cats ',
-      levels: ['B2', 'none'],
-      statuses: ['failed'],
-      topicId: 't1',
-      sectionId: 's1',
-      sort: 'newest',
-    })
-    const params = writeAdminVideoFilter(
-      new URLSearchParams('view=list&level=A1'),
-      value
-    )
-
-    expect(params.toString()).toBe(
-      'view=list&level=B2%2Cnone&q=cats&status=failed&topic=t1&section=s1&sort=newest'
-    )
-    expect(parseAdminVideoFilter(params)).toEqual({ ...value, search: 'cats' })
-    expect(
-      writeAdminVideoFilter(params, EMPTY_ADMIN_VIDEO_FILTER).toString()
-    ).toBe('view=list')
-  })
-
-  it('drops unknown values and a section without a topic', () => {
-    expect(
-      parseAdminVideoFilter(
-        new URLSearchParams('level=Z9,B1&status=archived&section=s1&sort=x')
-      )
-    ).toEqual(filter({ levels: ['B1'] }))
   })
 })
 

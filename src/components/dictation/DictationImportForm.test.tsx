@@ -131,6 +131,7 @@ function videoRecord(): DictationVideoApiRecord {
     thumbnailUrl: null,
     topicId: null,
     title: 'A listening practice video',
+    label: null,
     transcriptStatus: 'manualNeeded',
     updatedAt: new Date(),
     youtubeUrl: 'https://www.youtube.com/watch?v=abc123abc12',

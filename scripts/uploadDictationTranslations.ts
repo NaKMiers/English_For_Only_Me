@@ -20,7 +20,8 @@ import { readSectionCatalog } from './lib/dictationCatalog'
  *
  * Writes to the database in MONGODB_URI. DRY-RUN by default: prints the plan
  * and writes nothing. Pass --apply to do it. Re-running is safe: a track that
- * is already saved is left alone, and a changed .vi.srt replaces the old track.
+ * is already saved is left alone, and a .vi.srt with changed words or timings
+ * replaces the old track.
  *
  *   bun run dictation:upload-translations -- cam21            # dry run
  *   bun run dictation:upload-translations -- cam21 --apply    # upload
@@ -146,10 +147,14 @@ async function main() {
         language: normalized.language,
         isActive: false,
       })
-        .select('sourceHash')
+        .select('sourceHash rawText')
         .lean()
+      // The source hash only covers the words: also compare the raw text, so a
+      // .vi.srt with the same words but new timings replaces the saved track.
       const action: Action = existing.some(
-        track => track.sourceHash === normalized.sourceHash
+        track =>
+          track.sourceHash === normalized.sourceHash &&
+          track.rawText === rawText
       )
         ? 'same'
         : existing.length > 0

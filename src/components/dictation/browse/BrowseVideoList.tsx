@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { CompletionBadge } from '@/components/dictation/CompletionBadge'
 import { DictationVideoThumbnail } from '@/components/dictation/DictationVideoThumbnail'
 import { PageTag } from '@/components/ui/PageTag'
-import { format } from '@/i18n/format'
+import { format, plural } from '@/i18n/format'
 import type { Messages } from '@/i18n/messages'
 import { en } from '@/i18n/messages/en'
 import { cn } from '@/lib/utils'
@@ -34,6 +34,10 @@ export function videoCardId(videoId: string) {
 export interface BrowseVideoItem {
   id: string
   title: string
+  /** Series label ("Cam 21 - Test 1 - Part 1"): the card's heading when set. */
+  label?: string | null
+  /** Practice sentences in the lesson; hidden when 0. */
+  sentenceCount?: number
   level: string | null
   practiceHref: string | null
   favorited: boolean
@@ -42,6 +46,31 @@ export interface BrowseVideoItem {
   thumbnailUrl: string | null
   youtubeVideoId: string | null
   mediaKind: DictationMediaKind
+}
+
+/**
+ * A labelled lesson reads like the source site: the series label is the
+ * heading and the lesson's own name sits under it. Without a label the name
+ * is the heading.
+ */
+function CardTitle({ video }: { video: BrowseVideoItem }) {
+  if (!video.label)
+    return (
+      <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 px-1 font-sans text-sm leading-tight font-medium">
+        {video.title}
+      </span>
+    )
+
+  return (
+    <span className="pointer-events-none grid min-w-0 gap-0.5 px-1">
+      <span className="line-clamp-2 font-sans text-sm leading-tight font-semibold">
+        {video.label}
+      </span>
+      <span className="text-ink-soft line-clamp-2 min-h-[2.5em] text-xs leading-tight">
+        {video.title}
+      </span>
+    </span>
+  )
 }
 
 function VideoCard({
@@ -79,7 +108,9 @@ function VideoCard({
       {video.practiceHref && (
         <Link
           href={video.practiceHref}
-          aria-label={format(labels.practiceVideo, { title: video.title })}
+          aria-label={format(labels.practiceVideo, {
+            title: video.label ? `${video.label}: ${video.title}` : video.title,
+          })}
           className="absolute inset-0 z-0"
           id={videoCardId(video.id)}
         />
@@ -94,9 +125,7 @@ function VideoCard({
             level={video.level}
             trailing={favorite}
           />
-          <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 px-1 font-sans text-sm leading-tight font-medium">
-            {video.title}
-          </span>
+          <CardTitle video={video} />
         </>
       ) : (
         <>
@@ -114,14 +143,17 @@ function VideoCard({
               {favorite}
             </span>
           </div>
-          <span className="pointer-events-none line-clamp-2 min-h-[2.5em] min-w-0 px-1 font-sans text-sm leading-tight font-medium">
-            {video.title}
-          </span>
+          <CardTitle video={video} />
         </>
       )}
       <div className="pointer-events-none flex min-w-0 flex-wrap items-center gap-1 px-1 pb-0.5">
         {video.level && <PageTag tone="sky">{video.level}</PageTag>}
         <CompletionBadge completions={video.completions} />
+        {video.sentenceCount ? (
+          <span className="text-ink-soft text-xs tabular-nums">
+            {plural(labels.sentences, video.sentenceCount)}
+          </span>
+        ) : null}
         {video.practiceHref ? (
           // The card is the link; only the state shows here: a tick once
           // done (the medal above counts repeats).

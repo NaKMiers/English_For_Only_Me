@@ -1,7 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 
+const { setTopicPublicAction } = vi.hoisted(() => ({
+  setTopicPublicAction: vi.fn(),
+}))
+
 vi.mock('@/modules/dictation/content/adminActions', () => ({
+  setTopicPublicAction,
   deleteTopicAction: vi.fn(),
   deleteVideoAction: vi.fn(),
   moveVideoAction: vi.fn(),
@@ -27,6 +32,7 @@ function topic(
     thumbnailUrl: null,
     order: 0,
     hasVideoMedia: true,
+    isPublic: true,
     videoCount: 78,
     sections: [],
     ungrouped: [],
@@ -61,5 +67,23 @@ describe('AdminTopicCard header', () => {
         .querySelector('[data-topic-thumbnail]')
         ?.getAttribute('data-topic-thumbnail')
     ).toBe('empty')
+  })
+})
+
+describe('AdminTopicCard public switch', () => {
+  test('hiding a topic saves isPublic false', () => {
+    render(<AdminTopicCard topic={topic({})} />)
+
+    const toggle = screen.getByRole('switch', {
+      name: 'Show TED on the Dictation page',
+    })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+    fireEvent.click(toggle)
+
+    expect(setTopicPublicAction).toHaveBeenCalledWith({
+      topicId: 't1',
+      isPublic: false,
+    })
   })
 })

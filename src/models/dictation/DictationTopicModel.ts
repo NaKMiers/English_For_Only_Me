@@ -45,6 +45,14 @@ const DictationTopicSchema = new Schema(
       required: true,
       default: false,
     },
+    // Shown to learners on /dictation. Off hides the topic from the browse
+    // grid and its page (admins still see both). Topics saved before this
+    // field existed have none and count as public.
+    isPublic: {
+      type: Boolean,
+      required: true,
+      default: true,
+    },
     order: {
       type: Number,
       required: true,

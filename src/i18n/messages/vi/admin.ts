@@ -42,11 +42,6 @@ export const admin: Messages['admin'] = {
   dictationPage: {
     metaTitle: 'Quản trị · Chép chính tả',
     title: 'Chép chính tả',
-    viewNav: 'Chế độ xem',
-    views: {
-      topics: 'Chủ đề & mục',
-      list: 'Danh sách',
-    },
     importVideo: 'Nhập video',
     noTopics: 'Chưa có chủ đề nào. Hãy tạo một chủ đề ở trên.',
   },
@@ -172,6 +167,8 @@ export const admin: Messages['admin'] = {
     reorder: 'Sắp xếp lại {title}',
     expand: 'Mở rộng chủ đề',
     collapse: 'Thu gọn chủ đề',
+    public: 'Công khai',
+    publicFor: 'Hiện {title} trên trang Chép chính tả',
     videoTag: 'Video',
     videoCount: { one: '{count} video', other: '{count} video' },
     audioTag: 'Audio',
@@ -236,6 +233,8 @@ export const admin: Messages['admin'] = {
     applyTo: 'Áp dụng cho {count}',
     reorderCustomOnly: 'Chỉ kéo để sắp xếp được khi ở Thứ tự tùy chỉnh.',
     noMatches: 'Không có video nào khớp bộ lọc.',
+    filteredResults:
+      'Đang hiện các video khớp. Xóa tìm kiếm, bộ lọc và cách sắp xếp để xem lại chủ đề.',
     placement: '{topic} · {section}',
   },
   filters: {

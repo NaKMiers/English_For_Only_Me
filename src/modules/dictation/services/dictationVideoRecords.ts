@@ -5,6 +5,7 @@ export function toDictationVideoRecord(video: {
   _id: unknown
   sourceType?: DictationVideoRecord['sourceType'] | null
   title: string
+  label?: string | null
   youtubeUrl?: string | null
   audioUrl?: string | null
   audioPublicId?: string | null
@@ -34,6 +35,7 @@ export function toDictationVideoRecord(video: {
     id: String(video._id),
     sourceType: video.sourceType ?? 'youtube',
     title: video.title,
+    label: video.label ?? null,
     youtubeUrl: video.youtubeUrl ?? null,
     youtubeVideoId: video.youtubeVideoId ?? null,
     audioUrl: video.audioUrl ?? null,

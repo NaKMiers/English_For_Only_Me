@@ -28,6 +28,7 @@ describe('TopicGrid', () => {
             createdAt: now,
             description: null,
             hasVideoMedia: false,
+            isPublic: true,
             id: 't1',
             lessonCount: 2,
             levelRange: 'A1',

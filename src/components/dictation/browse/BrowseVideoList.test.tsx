@@ -80,4 +80,39 @@ describe('BrowseVideoList', () => {
     ])
     expect(container.querySelector('ul')?.className).toContain('items-start')
   })
+
+  test('a labelled lesson shows the label as heading, the name under it', () => {
+    const { container } = render(
+      <BrowseVideoList
+        videos={[
+          {
+            ...item('a1', 'audio'),
+            label: 'Cam 21 - Test 1 - Part 1',
+            title: 'Beginner Sailing Course Inquiry',
+            sentenceCount: 68,
+          },
+        ]}
+      />
+    )
+    const card = container.querySelector('li')
+
+    // Label first, then the name.
+    expect(card?.textContent).toContain(
+      'Cam 21 - Test 1 - Part 1Beginner Sailing Course Inquiry'
+    )
+    expect(screen.getByText('68 sentences')).toBeTruthy()
+    expect(titles(container)).toEqual([
+      'Practice Cam 21 - Test 1 - Part 1: Beginner Sailing Course Inquiry',
+    ])
+  })
+
+  test('no sentence count when the lesson has none', () => {
+    render(
+      <BrowseVideoList
+        videos={[{ ...item('v1', 'youtube'), sentenceCount: 0 }]}
+      />
+    )
+
+    expect(screen.queryByText(/sentence/)).toBeNull()
+  })
 })

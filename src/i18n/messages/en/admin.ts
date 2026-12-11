@@ -40,11 +40,6 @@ export const admin = {
   dictationPage: {
     metaTitle: 'Admin · Dictation',
     title: 'Dictation',
-    viewNav: 'View',
-    views: {
-      topics: 'Topics & Sections',
-      list: 'List',
-    },
     importVideo: 'Import video',
     noTopics: 'No topics yet. Create one above.',
   },
@@ -171,6 +166,8 @@ export const admin = {
     reorder: 'Reorder {title}',
     expand: 'Expand topic',
     collapse: 'Collapse topic',
+    public: 'Public',
+    publicFor: 'Show {title} on the Dictation page',
     videoTag: 'Video',
     videoCount: { one: '{count} video', other: '{count} videos' },
     audioTag: 'Audio',
@@ -236,6 +233,8 @@ export const admin = {
     applyTo: 'Apply to {count}',
     reorderCustomOnly: 'Drag to reorder works in Custom order.',
     noMatches: 'No videos match these filters.',
+    filteredResults:
+      'Showing matching videos. Clear the search, filters and sort to see topics.',
     placement: '{topic} · {section}',
   },
   filters: {

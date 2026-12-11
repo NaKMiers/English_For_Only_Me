@@ -31,6 +31,7 @@ function buildVideo(
     tags: [],
     thumbnailUrl: null,
     title: 'A listening practice video',
+    label: null,
     transcriptStatus: 'manualNeeded',
     updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     youtubeUrl: 'https://www.youtube.com/watch?v=abc123abc12',

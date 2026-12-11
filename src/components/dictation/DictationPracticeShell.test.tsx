@@ -332,6 +332,7 @@ const video: DictationVideoApiRecord = {
   tags: [],
   thumbnailUrl: null,
   title: 'Practice video',
+  label: null,
   topicId: null,
   transcriptStatus: 'manualAdded',
   updatedAt: now,

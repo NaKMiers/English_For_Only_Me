@@ -102,11 +102,14 @@ describe('BrowseVideoList', () => {
   })
 })
 
+const twoSections = [
+  { key: 'intro', title: 'Intro', videos },
+  { key: 'more', title: 'More', videos: [] },
+]
+
 describe('SectionAccordion', () => {
   test('mounts a section list only after its toggle opens it', () => {
-    render(
-      <SectionAccordion groups={[{ key: 'intro', title: 'Intro', videos }]} />
-    )
+    render(<SectionAccordion groups={twoSections} />)
 
     const toggle = screen.getByRole('button', { name: /Intro/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -120,13 +123,20 @@ describe('SectionAccordion', () => {
       screen.getAllByRole('button', { name: 'Add favorite' })
     ).toHaveLength(6)
   })
+
+  test('shows a lone section without a toggle', () => {
+    render(
+      <SectionAccordion groups={[{ key: 'main', title: 'Main', videos }]} />
+    )
+
+    expect(screen.queryByRole('button', { name: /Main/ })).toBeNull()
+    expect(screen.getByText('Lesson 1')).toBeInTheDocument()
+  })
 })
 
 describe('SectionAccordion payload', () => {
   test('a closed section ships plain video records, not rendered cards', () => {
-    const tree = renderServerTree(
-      <SectionAccordion groups={[{ key: 'intro', title: 'Intro', videos }]} />
-    )
+    const tree = renderServerTree(<SectionAccordion groups={twoSections} />)
     const [disclosure] = findElements(tree, BrowseDisclosure)
     const body = disclosure?.props.children
 

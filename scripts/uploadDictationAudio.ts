@@ -16,6 +16,7 @@ import {
   createSection,
   createTopic,
 } from '@/modules/dictation/content/adminContentRepository'
+import { ieltsLessonLabel } from '@/modules/dictation/lessonLabel'
 import { DICTATION_AUDIO_FOLDER } from '@/modules/dictation/schemas/audioImportPayloadSchema'
 import { buildDictationSegments } from '@/modules/dictation/segmenting/buildSegments'
 import { parseAudioImportRequest } from '@/modules/dictation/services/audioImportDecisions'
@@ -348,6 +349,7 @@ async function applyPart(
     video = await DictationVideoModel.create({
       sourceType: 'audio',
       title: parsed.data.title,
+      label: ieltsLessonLabel(part.sectionTitle, part.order),
       youtubeUrl: null,
       youtubeVideoId: null,
       audioUrl: parsed.data.audioUrl,

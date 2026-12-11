@@ -2,7 +2,7 @@
 
 import { ChevronDown, Pencil, Trash2, X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useState, useTransition } from 'react'
+import { useId, useOptimistic, useState, useTransition } from 'react'
 
 import { AdminMenuTrigger } from '@/components/admin/AdminMenuTrigger'
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { ActionButton } from '@/components/ui/ActionButton'
 import { getTopicTileImageUrl } from '@/components/dictation/browse/topicThumbnailUrl'
 import { PageTag } from '@/components/ui/PageTag'
@@ -25,6 +26,7 @@ import {
   deleteTopicAction,
   moveVideoAction,
   removeVideoFromSectionAction,
+  setTopicPublicAction,
   reorderSectionsAction,
   reorderVideosAction,
   updateSectionAction,
@@ -62,6 +64,8 @@ export interface AdminTopicData {
   thumbnailUrl: string | null
   order: number
   hasVideoMedia: boolean
+  /** Listed for learners on /dictation. */
+  isPublic: boolean
   videoCount: number
   sections: AdminSectionData[]
   ungrouped: AdminSectionVideo[]
@@ -371,6 +375,39 @@ function SectionBlock({
   )
 }
 
+/**
+ * Shows or hides the topic on the learner's /dictation page. Flips at once;
+ * the action revalidates the page, so its response carries the saved value.
+ */
+function TopicPublicSwitch({ topic }: { topic: AdminTopicData }) {
+  const t = useMessages()
+  const switchId = useId()
+  const [isPublic, setIsPublic] = useOptimistic(topic.isPublic)
+  const [, startTransition] = useTransition()
+
+  function change(next: boolean) {
+    startTransition(async () => {
+      setIsPublic(next)
+      await setTopicPublicAction({ topicId: topic.id, isPublic: next })
+    })
+  }
+
+  return (
+    <Label
+      className="text-ink-soft flex min-h-9 cursor-pointer items-center gap-2 font-sans text-xs font-semibold"
+      htmlFor={switchId}
+    >
+      <Switch
+        aria-label={format(t.admin.topicCard.publicFor, { title: topic.title })}
+        checked={isPublic}
+        id={switchId}
+        onCheckedChange={change}
+      />
+      {t.admin.topicCard.public}
+    </Label>
+  )
+}
+
 export function AdminTopicCard({ topic }: { topic: AdminTopicData }) {
   const t = useMessages()
   const [editing, setEditing] = useState(false)
@@ -535,6 +572,7 @@ export function AdminTopicCard({ topic }: { topic: AdminTopicData }) {
           </button>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <TopicPublicSwitch topic={topic} />
           {/* The kind badge sits at the right end of the topic row: yellow
               Video, sky Audio. */}
           {topic.hasVideoMedia ? (

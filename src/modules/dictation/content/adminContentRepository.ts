@@ -27,6 +27,7 @@ export interface TopicInput {
   description?: string | null
   thumbnailUrl?: string | null
   hasVideoMedia?: boolean
+  isPublic?: boolean
   order?: number
 }
 
@@ -105,6 +106,7 @@ export async function updateTopic(id: string, patch: Partial<TopicInput>) {
     update.thumbnailUrl = patch.thumbnailUrl?.trim() || null
   if (patch.hasVideoMedia !== undefined)
     update.hasVideoMedia = patch.hasVideoMedia
+  if (patch.isPublic !== undefined) update.isPublic = patch.isPublic
   if (patch.order !== undefined) update.order = patch.order
 
   await DictationTopicModel.updateOne({ _id: id }, { $set: update })
